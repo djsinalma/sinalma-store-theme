@@ -1,0 +1,9 @@
+{%- comment -%}
+  Sin Alma: link back to the main website, shown in the header icon row.
+{%- endcomment -%}
+{%- if settings.sa_main_site_url != blank -%}
+  <a href="{{ settings.sa_main_site_url }}" class="sa-mainsite-link small-hide" data-sa-hover>
+    <span class="sa-mainsite-link__arrow" aria-hidden="true">&#9664;</span>
+    <span>{{ settings.sa_main_site_label | default: 'sinalma.berlin' }}</span>
+  </a>
+{%- endif -%}

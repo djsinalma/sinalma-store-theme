@@ -1,0 +1,247 @@
+{
+  "sections": {
+    "hero": {
+      "type": "sa-hero",
+      "settings": {
+        "eyebrow": "spoil me · official store",
+        "heading": "",
+        "text": "<p>Merch, sounds and freebies for the ones who rave unapologetically. Sin in paradise!</p>",
+        "button_label_1": "shop merch",
+        "button_link_1": "shopify://collections/all",
+        "button_label_2": "free downloads",
+        "button_link_2": "#free-downloads",
+        "press_start": "press start · 1P ready",
+        "show_track": true,
+        "show_stamp": true,
+        "show_hud": true,
+        "hud_left_label": "track",
+        "hud_left_value": "afterhours",
+        "hud_center_label": "lap",
+        "hud_center_value": "fri · 01",
+        "height": "large",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "ticker": {
+      "type": "sa-marquee",
+      "blocks": {
+        "t0": {
+          "type": "item",
+          "settings": {
+            "text": "sin in paradise"
+          }
+        },
+        "t1": {
+          "type": "item",
+          "settings": {
+            "text": "the rave you deserve"
+          }
+        },
+        "t2": {
+          "type": "item",
+          "settings": {
+            "text": "136–160 bpm"
+          }
+        },
+        "t3": {
+          "type": "item",
+          "settings": {
+            "text": "printed on demand"
+          }
+        },
+        "t4": {
+          "type": "item",
+          "settings": {
+            "text": "worldwide shipping"
+          }
+        }
+      },
+      "block_order": [
+        "t0",
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "style": "pink",
+        "separator": "✦",
+        "speed": 36,
+        "tilt": true
+      }
+    },
+    "tracks": {
+      "type": "sa-track-select",
+      "blocks": {
+        "merch": {
+          "type": "track",
+          "settings": {
+            "title": "merch",
+            "text": "Printed on demand, shipped worldwide.",
+            "badge": "new drop",
+            "cta": "go",
+            "accent": "pink"
+          }
+        },
+        "digital": {
+          "type": "track",
+          "settings": {
+            "title": "digital",
+            "text": "Tracks, sample packs and DJ tools. Instant download.",
+            "badge": "",
+            "cta": "go",
+            "accent": "grey"
+          }
+        },
+        "free": {
+          "type": "track",
+          "settings": {
+            "title": "free",
+            "text": "Free downloads. Just drop your email.",
+            "badge": "free",
+            "cta": "unlock",
+            "link": "#free-downloads",
+            "accent": "cyan"
+          }
+        }
+      },
+      "block_order": [
+        "merch",
+        "digital",
+        "free"
+      ],
+      "settings": {
+        "eyebrow": "player 1",
+        "heading": "select your track",
+        "color_scheme": "scheme-1",
+        "padding_top": 72,
+        "padding_bottom": 32
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "latest drops",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "all",
+        "products_to_show": 6,
+        "columns_desktop": 3,
+        "color_scheme": "scheme-1",
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "swipe_on_mobile": false,
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "standard",
+        "columns_mobile": "2",
+        "padding_top": 64,
+        "padding_bottom": 48
+      }
+    },
+    "vault": {
+      "type": "sa-free-downloads",
+      "blocks": {
+        "d1": {
+          "type": "download",
+          "settings": {
+            "type_label": "free track",
+            "title": "afterhours ID 01",
+            "text": "WAV · 148 BPM",
+            "link_label": "download"
+          }
+        },
+        "d2": {
+          "type": "download",
+          "settings": {
+            "type_label": "dj tool",
+            "title": "sin in paradise · intro edit",
+            "text": "MP3 320 · 140 BPM",
+            "link_label": "download"
+          }
+        },
+        "d3": {
+          "type": "download",
+          "settings": {
+            "type_label": "wallpaper",
+            "title": "sin alma phone wallpapers",
+            "text": "PNG pack",
+            "link_label": "download"
+          }
+        }
+      },
+      "block_order": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "settings": {
+        "tag": "vault",
+        "color_scheme": "scheme-2"
+      }
+    },
+    "ticker_2": {
+      "type": "sa-marquee",
+      "blocks": {
+        "t0": {
+          "type": "item",
+          "settings": {
+            "text": "afterhours · every friday"
+          }
+        },
+        "t1": {
+          "type": "item",
+          "settings": {
+            "text": "bunker tapes"
+          }
+        },
+        "t2": {
+          "type": "item",
+          "settings": {
+            "text": "unreleased IDs"
+          }
+        },
+        "t3": {
+          "type": "item",
+          "settings": {
+            "text": "no labels · no genres"
+          }
+        }
+      },
+      "block_order": [
+        "t0",
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "style": "checker",
+        "separator": "■",
+        "speed": 40,
+        "tilt": false
+      }
+    },
+    "mainsite": {
+      "type": "sa-main-site",
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "ticker",
+    "tracks",
+    "featured_collection",
+    "vault",
+    "ticker_2",
+    "mainsite"
+  ]
+}

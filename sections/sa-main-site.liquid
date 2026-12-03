@@ -1,0 +1,110 @@
+{%- comment -%}
+  Sin Alma · Back to sinalma.berlin. Bio, latest release and socials, linking the store to the main site.
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+
+<div class="sa-mainsite color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width section-{{ section.id }}-padding">
+    <div class="sa-mainsite__grid">
+      <div class="sa-mainsite__bio">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+        <div class="rte sa-mainsite__text">{{ section.settings.text }}</div>
+        <div class="sa-mainsite__buttons">
+          {%- if section.settings.site_label != blank -%}
+            <a class="button button--primary" href="{{ section.settings.site_url | default: settings.sa_main_site_url }}">
+              {{- section.settings.site_label | escape -}}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.booking_label != blank -%}
+            <a class="button button--secondary" href="{{ section.settings.booking_url }}">
+              {{- section.settings.booking_label | escape -}}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="sa-mainsite__release">
+        <div class="sa-cassette">
+          <div class="sa-cassette__label">
+            <span class="sa-pixel sa-cassette__tag">{{ section.settings.release_tag | escape }}</span>
+            <span class="sa-cassette__title">{{ section.settings.release_title | escape }}</span>
+            <span class="sa-cassette__sub">{{ section.settings.release_sub | escape }}</span>
+          </div>
+          {%- if section.settings.release_image != blank -%}
+            <div class="sa-cassette__art">
+              {{ section.settings.release_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450, 900', sizes: '(min-width: 990px) 40vw, 90vw' }}
+            </div>
+          {%- else -%}
+            <div class="sa-cassette__reels" aria-hidden="true">
+              <span class="sa-cassette__reel"></span>
+              <span class="sa-cassette__window"></span>
+              <span class="sa-cassette__reel"></span>
+            </div>
+          {%- endif -%}
+          <div class="sa-cassette__actions">
+            {%- if section.settings.listen_url != blank -%}
+              <a class="sa-cassette__btn sa-pixel" href="{{ section.settings.listen_url }}" target="_blank" rel="noopener">&#9654; listen</a>
+            {%- endif -%}
+            {%- if section.settings.watch_url != blank -%}
+              <a class="sa-cassette__btn sa-pixel" href="{{ section.settings.watch_url }}" target="_blank" rel="noopener">&#9673; watch</a>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- if section.settings.show_social -%}
+          {%- render 'social-icons', class: 'sa-mainsite__social' -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Artist & main site",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "the artist" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "sin alma · berlin" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Let Sin Alma lead you into temptation with powerful basslines, hypnotic trance atmospheres and euphoric breakbeat builds. Rooted in Berlin’s underground culture, my music is about desire and euphoria: no labels, no genres, just music to celebrate unapologetically!</p><p>With “afterhours”, I kick off every weekend with a curated live DJ set on Fridays, packed with my own tracks and unreleased IDs. <strong>Sin in paradise!</strong></p>"
+    },
+    { "type": "text", "id": "site_label", "label": "Main site button label", "default": "visit sinalma.berlin" },
+    { "type": "url", "id": "site_url", "label": "Main site link", "info": "Defaults to the main site link in Theme settings." },
+    { "type": "text", "id": "booking_label", "label": "Booking button label", "default": "booking" },
+    { "type": "url", "id": "booking_url", "label": "Booking link", "default": "https://sinalma.berlin/#booking" },
+    { "type": "header", "content": "Latest release" },
+    { "type": "text", "id": "release_tag", "label": "Tag", "default": "out now" },
+    { "type": "text", "id": "release_title", "label": "Title", "default": "a deal with god" },
+    { "type": "text", "id": "release_sub", "label": "Subline", "default": "sin alma feat. emy smith · ultrapink" },
+    { "type": "image_picker", "id": "release_image", "label": "Cover art" },
+    { "type": "url", "id": "listen_url", "label": "Listen link", "default": "https://distrokid.com/hyperfollow/sinalma1/a-deal-with-god" },
+    { "type": "url", "id": "watch_url", "label": "Watch link", "default": "https://youtu.be/MhHa6k6qDKE" },
+    { "type": "checkbox", "id": "show_social", "label": "Show social icons", "default": true, "info": "Links come from Theme settings > Social media." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 72 }
+  ],
+  "presets": [{ "name": "SA · Artist & main site" }]
+}
+{% endschema %}

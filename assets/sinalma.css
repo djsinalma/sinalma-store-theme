@@ -1,0 +1,663 @@
+/* ==========================================================================
+   SIN ALMA · retro arcade layer on top of Dawn
+   Brand: #fc048c pink · #121212 background · #898989 subtle · #00e0ff accent (sparingly)
+   Motif: the 30° slant of the Sin Alma logo, racing checkers, pixel HUD labels.
+   ========================================================================== */
+
+:root {
+  --sa-skew: -12deg;
+  --sa-skew-inv: 12deg;
+  --sa-line: rgba(255, 255, 255, 0.08);
+  --sa-card: #1a1a1a;
+  --sa-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sa-checker: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 12px 12px;
+}
+
+::selection {
+  background: var(--sa-pink);
+  color: var(--sa-bg);
+}
+
+html {
+  scrollbar-color: var(--sa-pink) var(--sa-bg);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Typography ---------------------------------------------------- */
+
+h1, h2, h3, h4, h5, .h0, .h1, .h2, .h3, .h4, .h5 {
+  font-family: var(--sa-font-display);
+  text-transform: lowercase;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+.card__heading,
+.card-information,
+.product__title h1,
+.product__title h2 {
+  text-transform: none;
+}
+
+.card__heading {
+  font-family: var(--sa-font-body);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.sa-pixel,
+.badge,
+.price-item,
+.cart-count-bubble,
+.announcement-bar__message,
+.product-form__submit,
+.sa-eyebrow {
+  font-family: var(--sa-font-pixel);
+  letter-spacing: 0.04em;
+}
+
+.sa-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--sa-pink);
+  margin: 0 0 1.6rem;
+}
+
+.sa-eyebrow::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 0.8rem solid currentColor;
+  border-top: 0.5rem solid transparent;
+  border-bottom: 0.5rem solid transparent;
+  animation: sa-blink 1.1s steps(2, start) infinite;
+}
+
+/* Section titles get a little checkered racing strip */
+.title-wrapper .title,
+.title-wrapper-with-link .title,
+.sa-heading {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 1.4rem;
+}
+
+.title-wrapper .title::after,
+.title-wrapper-with-link .title::after,
+.sa-heading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7.2rem;
+  height: 0.6rem;
+  background: var(--sa-checker);
+  opacity: 0.85;
+  transform: skewX(var(--sa-skew));
+}
+
+.price-item {
+  font-size: 1.2rem;
+  color: var(--sa-pink);
+}
+
+.price--large .price-item {
+  font-size: 1.8rem;
+}
+
+.price__sale .price-item--regular {
+  color: var(--sa-grey);
+}
+
+/* ---------- Links --------------------------------------------------------- */
+
+a:not(.button):not(.card__heading a):not(.full-unstyled-link):hover {
+  text-decoration-color: var(--sa-pink);
+}
+
+.underlined-link:hover,
+.link:hover {
+  color: var(--sa-pink);
+}
+
+/* ---------- Buttons: slanted like the logo, arcade press --------------------- */
+
+.button,
+.shopify-challenge__button,
+.customer button,
+button.shopify-payment-button__button--unbranded {
+  transform: skewX(var(--sa-skew));
+  font-family: var(--sa-font-pixel);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: transform 0.18s var(--sa-ease-pop), box-shadow 0.18s ease, background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.button::before,
+.shopify-challenge__button::before,
+.customer button::before,
+button.shopify-payment-button__button--unbranded::before {
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 0.18s ease;
+}
+
+.button:not([disabled]):hover,
+.shopify-challenge__button:hover,
+.customer button:hover,
+button.shopify-payment-button__button--unbranded:hover {
+  transform: skewX(var(--sa-skew)) translate(-0.3rem, -0.3rem);
+}
+
+.button:not([disabled]):hover::before,
+.shopify-challenge__button:hover::before,
+.customer button:hover::before,
+button.shopify-payment-button__button--unbranded:hover::before {
+  box-shadow: 0.6rem 0.6rem 0 0 var(--sa-cyan);
+}
+
+.button:not([disabled]):active,
+.customer button:active {
+  transform: skewX(var(--sa-skew)) translate(0.1rem, 0.1rem);
+}
+
+.button:not([disabled]):active::before {
+  box-shadow: 0 0 0 0 var(--sa-cyan);
+}
+
+.button--secondary:not([disabled]):hover {
+  background-color: rgba(var(--sa-pink-rgb), 0.12);
+}
+
+.button--secondary:not([disabled]):hover::before {
+  box-shadow: 0.6rem 0.6rem 0 0 var(--sa-pink);
+}
+
+.button--tertiary {
+  transform: none;
+}
+
+/* Dynamic checkout button keeps Shopify branding but sits in the same slant */
+.shopify-payment-button__button--branded {
+  border-radius: 0 !important;
+}
+
+/* ---------- Header ------------------------------------------------------- */
+
+.header-wrapper {
+  border-bottom: 0;
+  position: relative;
+}
+
+.header-wrapper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.4rem;
+  height: 0.4rem;
+  background: linear-gradient(90deg, var(--sa-pink) 0 70%, transparent 70% 72%, var(--sa-pink) 72% 82%,
+      transparent 82% 84%, var(--sa-pink) 84% 90%, transparent 90% 92%, var(--sa-pink) 92%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.header__menu-item {
+  font-family: var(--sa-font-display);
+  text-transform: lowercase;
+  font-size: 1.5rem;
+}
+
+.header__menu-item span {
+  position: relative;
+}
+
+.header__menu-item:hover span,
+.header__active-menu-item {
+  text-decoration: none;
+  color: var(--sa-pink);
+}
+
+.header__menu-item span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.5rem;
+  height: 0.3rem;
+  background: var(--sa-pink);
+  transform: scaleX(0) skewX(var(--sa-skew));
+  transform-origin: left;
+  transition: transform 0.25s var(--sa-ease-pop);
+}
+
+.header__menu-item:hover span::after,
+.header__menu-item[aria-current='page'] span::after {
+  transform: scaleX(1) skewX(var(--sa-skew));
+}
+
+.header__heading-logo-wrapper img {
+  transition: transform 0.3s var(--sa-ease-pop), filter 0.3s ease;
+}
+
+.header__heading-link:hover .header__heading-logo-wrapper img {
+  transform: skewX(-6deg) translateX(0.2rem);
+  filter: drop-shadow(0.3rem 0 0 rgba(var(--sa-pink-rgb), 0.7));
+}
+
+.sa-mainsite-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: 1.2rem;
+  padding: 0.6rem 1.2rem;
+  font-family: var(--sa-font-pixel);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgb(var(--color-foreground));
+  border: 0.15rem solid rgba(255, 255, 255, 0.25);
+  transform: skewX(var(--sa-skew));
+  transition: border-color 0.2s, color 0.2s, transform 0.2s var(--sa-ease-pop);
+  white-space: nowrap;
+}
+
+.sa-mainsite-link:hover {
+  border-color: var(--sa-pink);
+  color: var(--sa-pink);
+  transform: skewX(var(--sa-skew)) translateX(-0.3rem);
+}
+
+.sa-mainsite-link__arrow {
+  font-size: 0.8rem;
+}
+
+.cart-count-bubble {
+  background-color: var(--sa-pink);
+  color: var(--sa-bg);
+  font-size: 0.8rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.2rem var(--sa-bg);
+  animation: sa-coin 0.5s var(--sa-ease-pop);
+}
+
+.header__icon:hover .svg-wrapper,
+.header__icon:hover .icon {
+  color: var(--sa-pink);
+}
+
+/* ---------- Announcement bar --------------------------------------------- */
+
+.announcement-bar__message {
+  font-size: 1rem;
+  text-transform: uppercase;
+  line-height: 1.8;
+}
+
+.utility-bar {
+  border-bottom: 0 !important;
+}
+
+/* ---------- Product cards: arcade cabinet tiles ---------------------------- */
+
+.card-wrapper {
+  --sa-tilt-x: 0deg;
+  --sa-tilt-y: 0deg;
+  perspective: 900px;
+}
+
+.card-wrapper .card {
+  transform: rotateX(var(--sa-tilt-x)) rotateY(var(--sa-tilt-y));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card--standard .card__inner,
+.card--card {
+  border: 0.2rem solid var(--sa-line);
+  transition: border-color 0.2s ease;
+}
+
+.card-wrapper:hover .card--standard .card__inner,
+.card-wrapper:hover .card--card {
+  border-color: var(--sa-pink);
+}
+
+.card-wrapper:hover .card {
+  box-shadow: 0.8rem 0.8rem 0 0 rgba(var(--sa-pink-rgb), 0.18);
+}
+
+.card__media img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+.card-wrapper:hover .card__media img {
+  transform: scale(1.05);
+}
+
+.card__heading a::after {
+  outline: none;
+}
+
+.card-wrapper:hover .card__heading a {
+  color: var(--sa-pink);
+  text-decoration: none;
+}
+
+.badge {
+  border-radius: 0 !important;
+  font-size: 0.9rem;
+  padding: 0.6rem 1rem;
+  text-transform: uppercase;
+  transform: skewX(var(--sa-skew));
+  border: 0;
+}
+
+.card__badge .badge {
+  box-shadow: 0.3rem 0.3rem 0 0 var(--sa-bg);
+}
+
+/* ---------- Product page --------------------------------------------------- */
+
+.product__title h1 {
+  font-family: var(--sa-font-display);
+  text-transform: lowercase;
+}
+
+.product__text.caption-with-letter-spacing,
+.product__text.subtitle {
+  font-family: var(--sa-font-pixel);
+  font-size: 1rem;
+  color: var(--sa-pink);
+}
+
+.product-form__input input[type='radio'] + label {
+  border-radius: 0;
+  transform: skewX(var(--sa-skew));
+  font-weight: 700;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.2s var(--sa-ease-pop);
+}
+
+.product-form__input input[type='radio'] + label:hover {
+  border-color: var(--sa-pink);
+  transform: skewX(var(--sa-skew)) translateY(-0.2rem);
+}
+
+.product-form__input input[type='radio']:checked + label {
+  background-color: var(--sa-pink);
+  border-color: var(--sa-pink);
+  color: var(--sa-bg);
+}
+
+.product__accordion summary .accordion__title {
+  font-family: var(--sa-font-display);
+  text-transform: lowercase;
+}
+
+.product__accordion summary:hover .accordion__title {
+  color: var(--sa-pink);
+}
+
+.accordion {
+  border-color: var(--sa-line) !important;
+}
+
+.product__media-item .media {
+  border: 0.2rem solid var(--sa-line);
+}
+
+.quantity {
+  border-radius: 0;
+}
+
+/* ---------- Forms ---------------------------------------------------------- */
+
+.field__input,
+.select__select,
+.customer .field input,
+.customer select {
+  font-family: var(--sa-font-body);
+}
+
+.field:after,
+.select:after {
+  transition: box-shadow 0.2s ease;
+}
+
+.field:focus-within:after,
+.field__input:focus ~ .field__label {
+  color: var(--sa-pink);
+}
+
+.field__input:focus,
+.field__input:focus-visible {
+  box-shadow: 0 0 0 0.2rem var(--sa-pink) !important;
+}
+
+.newsletter-form__button:hover .svg-wrapper {
+  color: var(--sa-pink);
+}
+
+/* ---------- Footer ------------------------------------------------------------- */
+
+.footer {
+  position: relative;
+  border-top: 0 !important;
+}
+
+.footer::before {
+  content: '';
+  display: block;
+  height: 1.2rem;
+  background: var(--sa-checker);
+  opacity: 0.12;
+}
+
+.footer-block__heading {
+  font-family: var(--sa-font-pixel);
+  font-size: 1.1rem !important;
+  text-transform: uppercase;
+  color: var(--sa-pink);
+}
+
+.footer .list-social__link:hover .svg-wrapper {
+  color: var(--sa-pink);
+  transform: translateY(-0.2rem) rotate(-8deg);
+}
+
+.footer .list-social__link .svg-wrapper {
+  transition: transform 0.2s var(--sa-ease-pop), color 0.2s;
+}
+
+.copyright__content {
+  font-family: var(--sa-font-pixel);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+/* ---------- Cart / drawers ----------------------------------------------------- */
+
+.cart-notification,
+.cart-drawer .drawer__inner {
+  border-color: var(--sa-pink) !important;
+}
+
+.cart-notification {
+  border-width: 0.2rem !important;
+  box-shadow: 0.8rem 0.8rem 0 0 rgba(var(--sa-pink-rgb), 0.25);
+}
+
+.cart-notification__heading {
+  font-family: var(--sa-font-pixel);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  color: var(--sa-pink);
+}
+
+.totals__total-value {
+  font-family: var(--sa-font-pixel);
+  color: var(--sa-pink);
+}
+
+/* ---------- Pages (legal, about) --------------------------------------------- */
+
+.main-page-title {
+  font-family: var(--sa-font-display);
+}
+
+.sa-legal-note {
+  border: 0.2rem dashed var(--sa-cyan);
+  padding: 1.6rem 2rem;
+  margin: 0 0 3rem;
+  font-family: var(--sa-font-pixel);
+  font-size: 1rem;
+  line-height: 1.8;
+  text-transform: uppercase;
+  color: var(--sa-cyan);
+}
+
+/* ---------- Overlays & interactions --------------------------------------------- */
+
+.sa-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+
+.sa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 2.4rem;
+  z-index: 9999;
+  transform: translateX(-50%) skewX(var(--sa-skew));
+  padding: 1.2rem 2rem;
+  background: var(--sa-pink);
+  color: var(--sa-bg);
+  font-family: var(--sa-font-pixel);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  box-shadow: 0.5rem 0.5rem 0 0 var(--sa-cyan);
+  animation: sa-toast-in 0.35s var(--sa-ease-pop);
+}
+
+.sa-plus-one {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-family: var(--sa-font-pixel);
+  font-size: 1.4rem;
+  color: var(--sa-pink);
+  text-shadow: 0.2rem 0.2rem 0 var(--sa-bg);
+  animation: sa-float-up 0.9s ease-out forwards;
+}
+
+.sa-spark {
+  position: fixed;
+  z-index: 9999;
+  width: 0.6rem;
+  height: 0.6rem;
+  pointer-events: none;
+  background: var(--sa-pink);
+  animation: sa-spark 0.6s ease-out forwards;
+}
+
+.sa-spark:nth-child(3n) {
+  background: var(--sa-cyan);
+}
+
+body.sa-sin-mode {
+  animation: sa-sin-mode 0.6s steps(4) 3;
+}
+
+/* ---------- Keyframes --------------------------------------------------------- */
+
+@keyframes sa-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes sa-coin {
+  0% {
+    transform: scale(0.4) rotateY(180deg);
+  }
+  100% {
+    transform: scale(1) rotateY(0);
+  }
+}
+
+@keyframes sa-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 2rem) skewX(var(--sa-skew));
+  }
+}
+
+@keyframes sa-float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -1rem) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6rem) scale(1);
+  }
+}
+
+@keyframes sa-spark {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(90deg) scale(0.3);
+  }
+}
+
+@keyframes sa-sin-mode {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: hue-rotate(40deg) saturate(1.6) contrast(1.1);
+  }
+}
+
+@keyframes sa-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Reduced motion: keep it calm ------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-eyebrow::before,
+  .cart-count-bubble,
+  body.sa-sin-mode,
+  .sa-toast {
+    animation: none !important;
+  }
+
+  .button,
+  .card-wrapper .card,
+  .card__media img {
+    transition: none !important;
+  }
+
+  .card-wrapper .card {
+    transform: none !important;
+  }
+}

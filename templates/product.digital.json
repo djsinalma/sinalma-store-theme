@@ -1,0 +1,152 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "vendor": {
+          "type": "text",
+          "settings": {
+            "text": "sin alma · digital",
+            "text_style": "uppercase"
+          }
+        },
+        "title": {
+          "type": "title"
+        },
+        "price": {
+          "type": "price"
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_type": "button",
+            "swatch_shape": "circle"
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true
+          }
+        },
+        "description": {
+          "type": "description"
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "share_label": "Share"
+          }
+        },
+        "delivery": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "instant download",
+            "icon": "lightning_bolt",
+            "content": "<p>No shipping. After checkout you get a download link on the order page and by email.</p>"
+          }
+        },
+        "license": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "license & right of withdrawal",
+            "icon": "lock",
+            "content": "<p>For personal use only unless stated otherwise. By buying you agree that the download starts right away and that you lose your right of withdrawal once the download has started.</p><p>[Placeholder – have this checked before going live.]</p>"
+          }
+        }
+      },
+      "block_order": [
+        "vendor",
+        "title",
+        "price",
+        "variant_picker",
+        "buy_buttons",
+        "description",
+        "delivery",
+        "license",
+        "share"
+      ],
+      "settings": {
+        "enable_sticky_info": true,
+        "color_scheme": "scheme-1",
+        "media_position": "left",
+        "gallery_layout": "thumbnail_slider",
+        "media_size": "large",
+        "constrain_to_viewport": true,
+        "media_fit": "contain",
+        "image_zoom": "lightbox",
+        "mobile_thumbnails": "hide",
+        "hide_variants": true,
+        "enable_video_looping": false,
+        "padding_top": 36,
+        "padding_bottom": 12
+      }
+    },
+    "disclosures": {
+      "type": "disclosures",
+      "settings": {
+        "padding_top": 36,
+        "padding_bottom": 0
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "more loot",
+        "heading_size": "h2",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "columns_mobile": "2",
+        "padding_top": 36,
+        "padding_bottom": 28
+      }
+    },
+    "ticker": {
+      "type": "sa-marquee",
+      "blocks": {
+        "a": {
+          "type": "item",
+          "settings": {
+            "text": "instant download"
+          }
+        },
+        "b": {
+          "type": "item",
+          "settings": {
+            "text": "unreleased IDs"
+          }
+        },
+        "c": {
+          "type": "item",
+          "settings": {
+            "text": "sin in paradise"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c"
+      ],
+      "settings": {
+        "style": "dark",
+        "separator": "✦",
+        "speed": 30,
+        "tilt": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "disclosures",
+    "ticker",
+    "related-products"
+  ]
+}

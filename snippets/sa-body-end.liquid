@@ -1,0 +1,15 @@
+{%- comment -%}
+  Sin Alma: micro-interactions (add to cart +1, card tilt, secret code) and overlays.
+{%- endcomment -%}
+{%- if settings.sa_scanlines -%}
+  <div class="sa-scanlines" aria-hidden="true"></div>
+{%- endif -%}
+<div class="sa-toast" role="status" aria-live="polite" hidden></div>
+<script>
+  window.sinAlma = {
+    secretCode: {{ settings.sa_secret_code | json }},
+    addedText: {{ settings.sa_added_text | default: '+1 UP' | json }},
+    secretText: {{ settings.sa_secret_text | default: 'SIN MODE UNLOCKED' | json }}
+  };
+</script>
+<script src="{{ 'sinalma.js' | asset_url }}" defer="defer"></script>

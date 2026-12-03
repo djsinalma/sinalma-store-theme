@@ -1,0 +1,12 @@
+{%- comment -%}
+  Sin Alma: shown in the header when no logo is uploaded under Theme settings > Logo.
+{%- endcomment -%}
+<div class="header__heading-logo-wrapper sa-logo-fallback">
+  <img
+    src="{{ 'sa-logo-letters-white.png' | asset_url }}"
+    alt="{{ shop.name | escape }}"
+    width="{{ settings.logo_width }}"
+    height="{{ settings.logo_width | times: 287 | divided_by: 1400 }}"
+    class="header__heading-logo"
+  >
+</div>

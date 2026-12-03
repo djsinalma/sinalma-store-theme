@@ -1,0 +1,172 @@
+{%- comment -%}
+  Sin Alma · Hero "start grid"
+  Logo on a synthwave racetrack, BPM speedometer HUD, slanted CTAs.
+{%- endcomment -%}
+{{ 'section-sa-hero.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="sa-hero color-{{ section.settings.color_scheme }} sa-hero--{{ section.settings.height }}"
+  aria-label="{{ section.settings.eyebrow | default: shop.name | escape }}"
+>
+  {%- if section.settings.image != blank -%}
+    <div class="sa-hero__bg" aria-hidden="true">
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1100, 1500, 2000, 2400', alt: ''
+      }}
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.show_track -%}
+    <div class="sa-hero__sky" aria-hidden="true">
+      {%- if section.settings.show_stamp -%}
+        <img
+          class="sa-hero__sun"
+          src="{{ 'sa-logo-stamp-pink.png' | asset_url }}"
+          alt=""
+          width="600"
+          height="534"
+          loading="eager"
+        >
+      {%- endif -%}
+    </div>
+    <div class="sa-hero__track" aria-hidden="true">
+      <div class="sa-hero__grid"></div>
+      <div class="sa-hero__road"></div>
+    </div>
+  {%- endif -%}
+
+  <div class="sa-hero__inner page-width">
+    {%- if section.settings.show_hud -%}
+      <div class="sa-hero__hud sa-pixel" aria-hidden="true">
+        <div class="sa-hud__item">
+          <span class="sa-hud__label">{{ section.settings.hud_left_label }}</span>
+          <span class="sa-hud__value">{{ section.settings.hud_left_value }}</span>
+        </div>
+        <div class="sa-hud__item sa-hud__item--center">
+          <span class="sa-hud__label">{{ section.settings.hud_center_label }}</span>
+          <span class="sa-hud__value sa-hud__value--blink">{{ section.settings.hud_center_value }}</span>
+        </div>
+        <div class="sa-hud__item sa-hud__item--right sa-bpm" data-sa-bpm data-min="136" data-max="160">
+          <span class="sa-bpm__dial">
+            <span class="sa-bpm__needle" data-sa-bpm-needle></span>
+          </span>
+          <span>
+            <span class="sa-hud__label">BPM</span>
+            <span class="sa-hud__value" data-sa-bpm-value>148</span>
+          </span>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="sa-hero__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="sa-eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="sa-hero__heading h0">{{ section.settings.heading }}</h2>
+      {%- else -%}
+        <h2 class="sa-hero__logo">
+          <img
+            src="{{ 'sa-logo-letters-white.png' | asset_url }}"
+            alt="{{ shop.name | escape }}"
+            width="1400"
+            height="287"
+            loading="eager"
+          >
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <div class="sa-hero__text rte">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.button_label_1 != blank or section.settings.button_label_2 != blank -%}
+        <div class="sa-hero__buttons">
+          {%- if section.settings.button_label_1 != blank -%}
+            <a
+              class="button button--primary"
+              {% if section.settings.button_link_1 != blank %}
+                href="{{ section.settings.button_link_1 }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+            >
+              {{- section.settings.button_label_1 | escape -}}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.button_label_2 != blank -%}
+            <a
+              class="button button--secondary"
+              {% if section.settings.button_link_2 != blank %}
+                href="{{ section.settings.button_link_2 }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+            >
+              {{- section.settings.button_label_2 | escape -}}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.press_start != blank -%}
+        <p class="sa-hero__press sa-pixel" aria-hidden="true">{{ section.settings.press_start }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "SA · Hero start grid",
+  "tag": "div",
+  "class": "section",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "spoil me · official store" },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to show the Sin Alma logo instead."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Merch, sounds and freebies for the ones who rave unapologetically. Sin in paradise!</p>"
+    },
+    { "type": "text", "id": "button_label_1", "label": "Button 1 label", "default": "Shop merch" },
+    { "type": "url", "id": "button_link_1", "label": "Button 1 link" },
+    { "type": "text", "id": "button_label_2", "label": "Button 2 label", "default": "Free downloads" },
+    { "type": "url", "id": "button_link_2", "label": "Button 2 link" },
+    { "type": "text", "id": "press_start", "label": "Blinking line", "default": "press start · 1P ready" },
+    { "type": "header", "content": "Racetrack and HUD" },
+    { "type": "checkbox", "id": "show_track", "label": "Show animated racetrack", "default": true },
+    { "type": "checkbox", "id": "show_stamp", "label": "Show logo stamp as sun", "default": true },
+    { "type": "checkbox", "id": "show_hud", "label": "Show HUD bar", "default": true },
+    { "type": "text", "id": "hud_left_label", "label": "HUD left label", "default": "track" },
+    { "type": "text", "id": "hud_left_value", "label": "HUD left value", "default": "afterhours" },
+    { "type": "text", "id": "hud_center_label", "label": "HUD center label", "default": "lap" },
+    { "type": "text", "id": "hud_center_value", "label": "HUD center value", "default": "fri · 01" },
+    { "type": "header", "content": "Layout" },
+    { "type": "image_picker", "id": "image", "label": "Background image (optional)" },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "full", "label": "Full screen" }
+      ],
+      "default": "large"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "SA · Hero start grid" }]
+}
+{% endschema %}

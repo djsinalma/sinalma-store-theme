@@ -1,0 +1,63 @@
+{%- comment -%}
+  Sin Alma brand layer: fonts, brand tokens and the retro arcade stylesheet.
+  Loaded after base.css in layout/theme.liquid and layout/password.liquid.
+
+  Fonts are self-hosted (no Google servers, GDPR friendly).
+  Planet Kosmos / Helvetica Now: upload your licensed .woff2 files under
+  Content > Files in Shopify admin and paste the URLs in
+  Theme settings > Sin Alma brand. Until then the free fallbacks are used.
+{%- endcomment -%}
+{%- style -%}
+  {%- if settings.sa_display_font_url != blank -%}
+    @font-face {
+      font-family: 'SA Display';
+      src: url('{{ settings.sa_display_font_url }}') format('woff2');
+      font-weight: 400 900;
+      font-display: swap;
+    }
+  {%- else -%}
+    @font-face {
+      font-family: 'SA Display';
+      src: url('{{ 'sa-audiowide.woff2' | asset_url }}') format('woff2');
+      font-weight: 400 900;
+      font-display: swap;
+    }
+  {%- endif -%}
+  {%- if settings.sa_body_font_url != blank -%}
+    @font-face {
+      font-family: 'SA Body';
+      src: url('{{ settings.sa_body_font_url }}') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+  {%- endif -%}
+  {%- if settings.sa_body_bold_font_url != blank -%}
+    @font-face {
+      font-family: 'SA Body';
+      src: url('{{ settings.sa_body_bold_font_url }}') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+  {%- endif -%}
+  @font-face {
+    font-family: 'SA Pixel';
+    src: url('{{ 'sa-press-start-2p.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+
+  :root {
+    --sa-pink: {{ settings.sa_color_primary | default: '#fc048c' }};
+    --sa-pink-rgb: {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'red' }}, {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'green' }}, {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'blue' }};
+    --sa-bg: {{ settings.sa_color_background | default: '#121212' }};
+    --sa-grey: {{ settings.sa_color_subtle | default: '#898989' }};
+    --sa-cyan: {{ settings.sa_color_accent | default: '#00e0ff' }};
+    --sa-font-display: 'SA Display', 'Planet Kosmos', 'Audiowide', 'Arial Black', sans-serif;
+    --sa-font-body: 'SA Body', 'Helvetica Now Text', 'Helvetica Now Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --sa-font-pixel: 'SA Pixel', ui-monospace, 'Courier New', monospace;
+    --font-heading-family: var(--sa-font-display);
+    --font-body-family: var(--sa-font-body);
+  }
+{%- endstyle -%}
+{{ 'sa-press-start-2p.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{{ 'sinalma.css' | asset_url | stylesheet_tag }}

@@ -1,0 +1,269 @@
+.sa-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  background: radial-gradient(120% 70% at 50% 100%, rgba(var(--sa-pink-rgb), 0.28), transparent 60%),
+    linear-gradient(180deg, #0b0b0b 0%, rgb(var(--color-background)) 55%, #1a0410 100%);
+}
+
+.sa-hero--medium { min-height: 56rem; }
+.sa-hero--large { min-height: min(84rem, 92vh); }
+.sa-hero--full { min-height: calc(100vh - 8rem); }
+
+.sa-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.sa-hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+}
+
+/* Sky + stamp sun ------------------------------------------------------------ */
+.sa-hero__sky {
+  position: absolute;
+  inset: 0 0 38% 0;
+  z-index: -1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sa-hero__sun {
+  width: min(42rem, 60vw);
+  height: auto;
+  margin-bottom: -4rem;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 4rem rgba(var(--sa-pink-rgb), 0.8));
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 14px, transparent 14px 18px);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 14px, transparent 14px 18px);
+  animation: sa-sun-float 6s ease-in-out infinite alternate;
+}
+
+/* Racetrack floor ------------------------------------------------------------ */
+.sa-hero__track {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 40%;
+  z-index: -1;
+  perspective: 32rem;
+  perspective-origin: 50% 0%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+}
+
+.sa-hero__grid,
+.sa-hero__road {
+  position: absolute;
+  inset: 0 0 -60% 0;
+  transform: rotateX(62deg);
+  transform-origin: 50% 0;
+}
+
+.sa-hero__grid {
+  background-image: linear-gradient(rgba(var(--sa-pink-rgb), 0.55) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(var(--sa-pink-rgb), 0.55) 2px, transparent 2px);
+  background-size: 6rem 6rem;
+  animation: sa-drive 0.9s linear infinite;
+}
+
+/* centre lane: dashed line + kerb stripes */
+.sa-hero__road {
+  left: calc(50% - 9rem);
+  right: calc(50% - 9rem);
+  background: repeating-linear-gradient(to bottom, #fff 0 3rem, transparent 3rem 6rem) 50% 0 / 0.6rem 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--sa-pink) 0 1.5rem, #fff 1.5rem 3rem) 0 0 / 0.8rem 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--sa-pink) 0 1.5rem, #fff 1.5rem 3rem) 100% 0 / 0.8rem 100% no-repeat,
+    rgba(18, 18, 18, 0.92);
+  animation: sa-drive-road 0.45s linear infinite;
+}
+
+/* Content ------------------------------------------------------------------------ */
+.sa-hero__inner {
+  position: relative;
+  width: 100%;
+  padding-top: 3rem;
+  padding-bottom: 14rem;
+}
+
+.sa-hero__content {
+  max-width: 82rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sa-hero__content .sa-eyebrow {
+  justify-content: center;
+}
+
+.sa-hero__logo {
+  margin: 0 auto 2.4rem;
+  max-width: 72rem;
+}
+
+.sa-hero__logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0.6rem 0.6rem 0 rgba(var(--sa-pink-rgb), 0.9));
+  animation: sa-logo-in 0.9s var(--sa-ease-pop) both;
+}
+
+.sa-hero__heading {
+  margin: 0 0 2.4rem;
+  text-shadow: 0.5rem 0.5rem 0 var(--sa-pink);
+}
+
+.sa-hero__text {
+  font-size: 1.8rem;
+  max-width: 56rem;
+  margin: 0 auto 3.2rem;
+  color: rgba(var(--color-foreground), 0.85);
+}
+
+.sa-hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  justify-content: center;
+}
+
+.sa-hero__press {
+  margin: 3.6rem 0 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  color: var(--sa-grey);
+  animation: sa-blink 1.2s steps(2, start) infinite;
+}
+
+/* HUD -------------------------------------------------------------------------------- */
+.sa-hero__hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.6rem;
+  margin-bottom: 5rem;
+  padding: 1.2rem 1.6rem;
+  border: 0.2rem solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(4px);
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.sa-hud__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sa-hud__item--center {
+  text-align: center;
+}
+
+.sa-hud__item--right {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.2rem;
+  text-align: right;
+}
+
+.sa-hud__item--right > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sa-hud__label {
+  color: var(--sa-grey);
+}
+
+.sa-hud__value {
+  color: var(--sa-pink);
+}
+
+.sa-hud__value--blink {
+  color: #fff;
+}
+
+.sa-bpm__dial {
+  position: relative;
+  width: 4.4rem;
+  height: 2.2rem;
+  border: 0.2rem solid var(--sa-grey);
+  border-bottom: 0;
+  border-radius: 4.4rem 4.4rem 0 0;
+  background: conic-gradient(from -90deg at 50% 100%, transparent 0 140deg, rgba(var(--sa-pink-rgb), 0.5) 140deg 180deg, transparent 180deg);
+}
+
+.sa-bpm__needle {
+  --sa-needle: 0deg;
+  position: absolute;
+  left: calc(50% - 0.1rem);
+  bottom: 0;
+  width: 0.2rem;
+  height: 1.8rem;
+  background: var(--sa-cyan);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--sa-needle));
+}
+
+@media screen and (max-width: 749px) {
+  .sa-hero__hud {
+    grid-template-columns: 1fr 1fr;
+    font-size: 0.8rem;
+  }
+  .sa-hud__item--center {
+    display: none;
+  }
+  .sa-hero__inner {
+    padding-bottom: 10rem;
+  }
+  .sa-hero__text {
+    font-size: 1.6rem;
+  }
+  .sa-hero--large {
+    min-height: 64rem;
+  }
+}
+
+@keyframes sa-drive {
+  to { background-position: 0 6rem; }
+}
+
+@keyframes sa-drive-road {
+  to { background-position: 50% 6rem, 0 3rem, 100% 3rem, 0 0; }
+}
+
+@keyframes sa-sun-float {
+  to { transform: translateY(-1.2rem); }
+}
+
+@keyframes sa-logo-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12rem) skewX(-25deg);
+    filter: drop-shadow(-4rem 0 0 rgba(var(--sa-pink-rgb), 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-hero__grid,
+  .sa-hero__road,
+  .sa-hero__sun,
+  .sa-hero__logo img,
+  .sa-hero__press {
+    animation: none !important;
+  }
+}

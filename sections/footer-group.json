@@ -1,0 +1,54 @@
+{
+  "name": "t:sections.footer.name",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "about": {
+          "type": "text",
+          "settings": {
+            "heading": "sin alma",
+            "subtext": "<p>Berlin underground. Powerful basslines, hypnotic trance and euphoric breakbeats. The rave you deserve.</p><p><a href=\"https://sinalma.berlin\" title=\"sinalma.berlin\">◀ back to sinalma.berlin</a></p>"
+          }
+        },
+        "shop": {
+          "type": "link_list",
+          "settings": {
+            "heading": "shop",
+            "menu": "main-menu"
+          }
+        },
+        "legal": {
+          "type": "link_list",
+          "settings": {
+            "heading": "legal",
+            "menu": "footer"
+          }
+        }
+      },
+      "block_order": [
+        "about",
+        "shop",
+        "legal"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "newsletter_enable": true,
+        "newsletter_heading": "join the afterhours list",
+        "enable_follow_on_shop": false,
+        "show_social": true,
+        "enable_country_selector": true,
+        "enable_language_selector": false,
+        "payment_enable": true,
+        "show_policy": true,
+        "margin_top": 0,
+        "padding_top": 48,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

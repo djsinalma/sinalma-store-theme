@@ -1,0 +1,68 @@
+{%- comment -%}
+  Sin Alma · Ticker tape. Scrolling slanted marquee.
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+
+{%- capture items -%}
+  {%- for block in section.blocks -%}
+    <span class="sa-marquee__item" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</span>
+    <span class="sa-marquee__sep" aria-hidden="true">{{ section.settings.separator | escape }}</span>
+  {%- endfor -%}
+{%- endcapture -%}
+
+<div
+  class="sa-marquee sa-marquee--{{ section.settings.style }}{% if section.settings.tilt %} sa-marquee--tilt{% endif %}"
+  style="--sa-marquee-speed: {{ section.settings.speed }}s;"
+>
+  <p class="visually-hidden">
+    {%- for block in section.blocks -%}{{ block.settings.text | escape }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}
+  </p>
+  <div class="sa-marquee__track sa-pixel" aria-hidden="true">
+    <div class="sa-marquee__group">{{ items }}{{ items }}</div>
+    <div class="sa-marquee__group">{{ items }}{{ items }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "SA · Ticker tape",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "pink", "label": "Pink" },
+        { "value": "dark", "label": "Dark" },
+        { "value": "checker", "label": "Checkered flag" },
+        { "value": "cyan", "label": "Cyan (use sparingly)" }
+      ],
+      "default": "pink"
+    },
+    { "type": "text", "id": "separator", "label": "Separator", "default": "✦" },
+    { "type": "range", "id": "speed", "label": "Loop duration", "min": 10, "max": 80, "step": 2, "unit": "s", "default": 36 },
+    { "type": "checkbox", "id": "tilt", "label": "Tilt the tape", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "sin in paradise" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Ticker tape",
+      "blocks": [
+        { "type": "item", "settings": { "text": "sin in paradise" } },
+        { "type": "item", "settings": { "text": "the rave you deserve" } },
+        { "type": "item", "settings": { "text": "136–160 bpm" } },
+        { "type": "item", "settings": { "text": "printed on demand" } },
+        { "type": "item", "settings": { "text": "worldwide shipping" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

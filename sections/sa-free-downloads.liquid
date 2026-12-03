@@ -1,0 +1,188 @@
+{%- comment -%}
+  Sin Alma · Free downloads vault (lead magnet).
+  Visitors enter their email (saved as a Shopify customer with marketing consent and tags),
+  then the download links unlock. The unlock is remembered in the browser.
+  Upload files under Content > Files in Shopify admin and paste each file URL into a "Download" block.
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+
+{%- assign vault_form_id = 'SaVault-' | append: section.id -%}
+{%- form 'customer', id: vault_form_id, class: 'sa-vault-form' -%}
+  {%- liquid
+    assign just_unlocked = false
+    if form.posted_successfully?
+      assign just_unlocked = true
+    endif
+  -%}
+  <div
+    id="free-downloads"
+    class="sa-vault color-{{ section.settings.color_scheme }} gradient{% if just_unlocked %} is-unlocked{% endif %}"
+    data-sa-vault="{{ section.settings.tag | handleize | default: section.id }}"
+    data-just-unlocked="{{ just_unlocked }}"
+  >
+    <div class="page-width section-{{ section.id }}-padding">
+      <div class="sa-vault__layout">
+        <div class="sa-vault__intro">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+          {%- if section.settings.text != blank -%}
+            <div class="sa-vault__text rte">{{ section.settings.text }}</div>
+          {%- endif -%}
+
+          <div class="sa-vault__locked-ui">
+            <input type="hidden" name="contact[tags]" value="newsletter,free-download{% if section.settings.tag != blank %},{{ section.settings.tag | escape }}{% endif %}">
+            <div class="sa-vault__field">
+              <label class="sa-vault__label sa-pixel" for="SaVaultEmail-{{ section.id }}">{{ section.settings.email_label | escape }}</label>
+              <div class="sa-vault__row">
+                <input
+                  id="SaVaultEmail-{{ section.id }}"
+                  type="email"
+                  name="contact[email]"
+                  class="sa-vault__input"
+                  value="{{ form.email }}"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  placeholder="you@rave.com"
+                  required
+                  {% if form.errors %}
+                    aria-invalid="true" aria-describedby="SaVaultError-{{ section.id }}"
+                  {% endif %}
+                >
+                <button type="submit" class="button button--primary sa-vault__submit" name="commit">
+                  {{- section.settings.button_label | escape -}}
+                </button>
+              </div>
+              {%- if form.errors -%}
+                <p id="SaVaultError-{{ section.id }}" class="sa-vault__error" role="alert">
+                  {{ form.errors.translated_fields.email | capitalize }}
+                  {{ form.errors.messages.email }}
+                </p>
+              {%- endif -%}
+            </div>
+            {%- if section.settings.consent != blank -%}
+              <div class="sa-vault__consent rte">{{ section.settings.consent }}</div>
+            {%- endif -%}
+          </div>
+
+          <div class="sa-vault__unlocked-ui" role="status">
+            <p class="sa-vault__success sa-pixel">{{ section.settings.success_text | escape }}</p>
+          </div>
+        </div>
+
+        <ul class="sa-vault__list" role="list">
+          {%- for block in section.blocks -%}
+            <li class="sa-dl" {{ block.shopify_attributes }}>
+              <span class="sa-dl__cover" aria-hidden="true">
+                {%- if block.settings.image != blank -%}
+                  {{ block.settings.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '96px', alt: '' }}
+                {%- else -%}
+                  <img src="{{ 'sa-logo-stamp-pink.png' | asset_url }}" alt="" width="600" height="534" loading="lazy">
+                {%- endif -%}
+              </span>
+              <span class="sa-dl__info">
+                <span class="sa-dl__type sa-pixel">{{ block.settings.type_label | escape }}</span>
+                <span class="sa-dl__title">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.text != blank -%}
+                  <span class="sa-dl__text">{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              </span>
+              <span class="sa-dl__action">
+                <span class="sa-dl__lock sa-pixel">
+                  <span aria-hidden="true">&#9632;</span> locked
+                </span>
+                {%- if block.settings.url != blank -%}
+                  <a class="sa-dl__link button button--secondary button--small" href="{{ block.settings.url }}" download target="_blank" rel="noopener">
+                    {{- block.settings.link_label | default: 'download' | escape -}}
+                  </a>
+                {%- endif -%}
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  </div>
+{%- endform -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Free downloads vault",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "bonus stage" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "free downloads" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Unreleased IDs, DJ edits and goodies, for free. Drop your email to unlock the vault and get first access to new drops.</p>"
+    },
+    { "type": "text", "id": "email_label", "label": "Email label", "default": "insert email to continue" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "unlock" },
+    { "type": "text", "id": "success_text", "label": "Success text", "default": "vault unlocked · enjoy the loot" },
+    {
+      "type": "richtext",
+      "id": "consent",
+      "label": "Consent note",
+      "default": "<p>By signing up you agree to receive emails from Sin Alma about new music and drops. Unsubscribe anytime. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Customer tag",
+      "info": "Added to everyone who signs up here, so you can segment them in Shopify Email.",
+      "default": "vault"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-2" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 72 }
+  ],
+  "blocks": [
+    {
+      "type": "download",
+      "name": "Download",
+      "settings": [
+        { "type": "text", "id": "type_label", "label": "Type label", "default": "free track" },
+        { "type": "text", "id": "title", "label": "Title", "default": "afterhours ID 01" },
+        { "type": "text", "id": "text", "label": "Text", "default": "WAV · 148 BPM" },
+        { "type": "image_picker", "id": "image", "label": "Cover" },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "File URL",
+          "info": "Upload the file in Content > Files and paste its link here."
+        },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "download" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Free downloads vault",
+      "blocks": [
+        { "type": "download", "settings": { "type_label": "free track", "title": "afterhours ID 01", "text": "WAV · 148 BPM" } },
+        { "type": "download", "settings": { "type_label": "dj tool", "title": "sin in paradise · intro edit", "text": "MP3 320 · 140 BPM" } },
+        { "type": "download", "settings": { "type_label": "wallpaper", "title": "sin alma phone wallpapers", "text": "PNG pack" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

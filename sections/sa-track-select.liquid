@@ -1,0 +1,126 @@
+{%- comment -%}
+  Sin Alma · "Select your track": category tiles (Merch / Digital / Free) that link to collections.
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+
+<div class="sa-tracks color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width section-{{ section.id }}-padding">
+    <div class="sa-tracks__head">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    </div>
+
+    <ul class="sa-tracks__grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign link = block.settings.link
+          if link == blank and block.settings.collection != blank
+            assign link = block.settings.collection.url
+          endif
+          assign img = block.settings.image
+          if img == blank and block.settings.collection != blank
+            assign img = block.settings.collection.featured_image
+          endif
+        -%}
+        <li class="sa-track sa-track--{{ block.settings.accent }}" {{ block.shopify_attributes }}>
+          <a
+            class="sa-track__link"
+            {% if link != blank %}
+              href="{{ link }}"
+            {% else %}
+              role="link" aria-disabled="true"
+            {% endif %}
+          >
+            <span class="sa-track__num sa-pixel">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+            <span class="sa-track__media" aria-hidden="true">
+              {%- if img != blank -%}
+                {{ img | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 990px) 33vw, 100vw', alt: '' }}
+              {%- else -%}
+                <img src="{{ 'sa-logo-stamp-white.png' | asset_url }}" alt="" width="600" height="534" loading="lazy" class="sa-track__placeholder">
+              {%- endif -%}
+            </span>
+            <span class="sa-track__body">
+              {%- if block.settings.badge != blank -%}
+                <span class="badge sa-track__badge">{{ block.settings.badge | escape }}</span>
+              {%- endif -%}
+              <span class="sa-track__title h2">{{ block.settings.title | escape }}</span>
+              {%- if block.settings.text != blank -%}
+                <span class="sa-track__text">{{ block.settings.text | escape }}</span>
+              {%- endif -%}
+              <span class="sa-track__go sa-pixel">{{ block.settings.cta | default: 'go' | escape }} <span aria-hidden="true">&#9654;</span></span>
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Select your track",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "player 1" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "select your track" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "track",
+      "name": "Track",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "merch" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Printed on demand, shipped worldwide." },
+        { "type": "text", "id": "badge", "label": "Badge" },
+        { "type": "text", "id": "cta", "label": "Link label", "default": "go" },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "url", "id": "link", "label": "Link (overrides collection)" },
+        { "type": "image_picker", "id": "image", "label": "Image (defaults to collection image)" },
+        {
+          "type": "select",
+          "id": "accent",
+          "label": "Accent",
+          "options": [
+            { "value": "pink", "label": "Pink" },
+            { "value": "grey", "label": "Grey" },
+            { "value": "cyan", "label": "Cyan" }
+          ],
+          "default": "pink"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Select your track",
+      "blocks": [
+        { "type": "track", "settings": { "title": "merch", "text": "Printed on demand, shipped worldwide.", "badge": "new drop", "accent": "pink" } },
+        { "type": "track", "settings": { "title": "digital", "text": "Tracks, sample packs and DJ tools. Instant download.", "accent": "grey" } },
+        { "type": "track", "settings": { "title": "free", "text": "Free downloads. Just drop your email.", "badge": "free", "cta": "unlock", "accent": "cyan" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "sa-legal-page",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
