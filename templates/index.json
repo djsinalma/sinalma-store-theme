@@ -7,7 +7,7 @@
         "heading": "",
         "text": "<p>Merch, sounds and freebies for the ones who rave unapologetically. Sin in paradise!</p>",
         "button_label_1": "shop merch",
-        "button_link_1": "shopify://collections/all",
+        "button_link_1": "/collections/all",
         "button_label_2": "free downloads",
         "button_link_2": "#free-downloads",
         "press_start": "press start · 1P ready",

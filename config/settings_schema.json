@@ -15,7 +15,7 @@
         "content": "Main website"
       },
       {
-        "type": "url",
+        "type": "text",
         "id": "sa_main_site_url",
         "label": "Main site link",
         "default": "https://sinalma.berlin"
