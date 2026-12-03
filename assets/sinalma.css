@@ -24,6 +24,7 @@ html {
 
 body {
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 /* ---------- Typography ---------------------------------------------------- */
@@ -60,7 +61,8 @@ h1, h2, h3, h4, h5, .h0, .h1, .h2, .h3, .h4, .h5 {
 }
 
 .sa-eyebrow {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.8rem;
   font-size: 1.1rem;
@@ -525,7 +527,8 @@ button.shopify-payment-button__button--unbranded:hover::before {
 
 /* ---------- Overlays & interactions --------------------------------------------- */
 
-.sa-scanlines {
+body .sa-scanlines {
+  display: block;
   position: fixed;
   inset: 0;
   pointer-events: none;

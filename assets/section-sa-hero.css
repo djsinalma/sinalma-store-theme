@@ -28,7 +28,7 @@
 /* Sky + stamp sun ------------------------------------------------------------ */
 .sa-hero__sky {
   position: absolute;
-  inset: 0 0 38% 0;
+  inset: 0 0 28% 0;
   z-index: -1;
   display: flex;
   align-items: flex-end;
@@ -53,32 +53,33 @@
   left: -50%;
   right: -50%;
   bottom: 0;
-  height: 40%;
+  height: 30%;
   z-index: -1;
-  perspective: 32rem;
+  perspective: 40rem;
   perspective-origin: 50% 0%;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
 }
 
-.sa-hero__grid,
-.sa-hero__road {
+.sa-hero .sa-hero__grid,
+.sa-hero .sa-hero__road {
+  display: block;
   position: absolute;
-  inset: 0 0 -60% 0;
-  transform: rotateX(62deg);
-  transform-origin: 50% 0;
+  inset: -120% 0 0 0;
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
 }
 
 .sa-hero__grid {
-  background-image: linear-gradient(rgba(var(--sa-pink-rgb), 0.55) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(var(--sa-pink-rgb), 0.55) 2px, transparent 2px);
+  background-image: linear-gradient(rgba(var(--sa-pink-rgb), 0.8) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(var(--sa-pink-rgb), 0.8) 2px, transparent 2px);
   background-size: 6rem 6rem;
   animation: sa-drive 0.9s linear infinite;
 }
 
 /* centre lane: dashed line + kerb stripes */
-.sa-hero__road {
+.sa-hero .sa-hero__road {
   left: calc(50% - 9rem);
   right: calc(50% - 9rem);
   background: repeating-linear-gradient(to bottom, #fff 0 3rem, transparent 3rem 6rem) 50% 0 / 0.6rem 100% no-repeat,
@@ -93,7 +94,7 @@
   position: relative;
   width: 100%;
   padding-top: 3rem;
-  padding-bottom: 14rem;
+  padding-bottom: 18rem;
 }
 
 .sa-hero__content {
@@ -103,7 +104,8 @@
 }
 
 .sa-hero__content .sa-eyebrow {
-  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .sa-hero__logo {

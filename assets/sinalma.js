@@ -1,6 +1,6 @@
 /* SIN ALMA · micro-interactions. Small, dependency-free, respects reduced motion. */
 (() => {
-  const cfg = window.sinAlma || {};
+  const cfg = (window.sinAlma = window.sinAlma || {});
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
