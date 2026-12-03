@@ -76,6 +76,7 @@
         "merch": {
           "type": "track",
           "settings": {
+            "collection": "merch",
             "title": "merch",
             "text": "Printed on demand, shipped worldwide.",
             "badge": "new drop",
@@ -86,6 +87,7 @@
         "digital": {
           "type": "track",
           "settings": {
+            "collection": "digital",
             "title": "digital",
             "text": "Tracks, sample packs and DJ tools. Instant download.",
             "badge": "",
@@ -96,6 +98,7 @@
         "free": {
           "type": "track",
           "settings": {
+            "collection": "free",
             "title": "free",
             "text": "Free downloads. Just drop your email.",
             "badge": "free",
