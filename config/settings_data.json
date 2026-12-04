@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "logo_width": 170,
@@ -175,6 +184,12 @@
     "show_cart_note": false,
     "cart_drawer_collection": "",
     "cart_color_scheme": "scheme-2",
+    "sa_main_site_url": "https://sinalma.berlin",
+    "sa_main_site_label": "sinalma.berlin",
+    "sa_scanlines": true,
+    "sa_social_soundcloud_link": "https://soundcloud.com/sin_alma",
+    "sa_social_linktree_link": "https://linktr.ee/djsinalma",
+    "sa_force_brand_colors": true,
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
@@ -189,12 +204,7 @@
         }
       }
     },
-    "sa_main_site_url": "https://sinalma.berlin",
-    "sa_main_site_label": "sinalma.berlin",
-    "sa_scanlines": true,
-    "sa_social_soundcloud_link": "https://soundcloud.com/sin_alma",
-    "sa_social_linktree_link": "https://linktr.ee/djsinalma",
-    "sa_force_brand_colors": true
+    "content_for_index": []
   },
   "presets": {
     "Sin Alma": {
