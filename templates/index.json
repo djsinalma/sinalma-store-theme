@@ -12,7 +12,6 @@
         "button_link_2": "#free-downloads",
         "press_start": "press start · 1P ready",
         "show_track": true,
-        "show_stamp": true,
         "show_hud": true,
         "hud_left_label": "track",
         "hud_left_value": "afterhours",

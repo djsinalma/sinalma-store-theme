@@ -20,15 +20,27 @@
 
   {%- if section.settings.show_track -%}
     <div class="sa-hero__sky" aria-hidden="true">
-      {%- if section.settings.show_stamp -%}
-        <img
-          class="sa-hero__sun"
-          src="{{ 'sa-logo-stamp-pink.png' | asset_url }}"
-          alt=""
-          width="600"
-          height="534"
-          loading="eager"
-        >
+      {%- if section.settings.show_stars -%}
+        <span class="sa-hero__stars"></span>
+      {%- endif -%}
+      {%- case section.settings.sky_style -%}
+        {%- when 'sun' -%}
+          <span class="sa-hero__sunwrap">{%- render 'sa-sun', uid: section.id -%}</span>
+        {%- when 'stamp' -%}
+          <img
+            class="sa-hero__sun"
+            src="{{ 'sa-logo-stamp-pink.png' | asset_url }}"
+            alt=""
+            width="600"
+            height="534"
+            loading="eager"
+          >
+      {%- endcase -%}
+      {%- if section.settings.show_palms -%}
+        <span class="sa-palm sa-palm--l1">{%- render 'sa-palm' -%}</span>
+        <span class="sa-palm sa-palm--l2">{%- render 'sa-palm' -%}</span>
+        <span class="sa-palm sa-palm--r1">{%- render 'sa-palm' -%}</span>
+        <span class="sa-palm sa-palm--r2">{%- render 'sa-palm' -%}</span>
       {%- endif -%}
     </div>
     <div class="sa-hero__track" aria-hidden="true">
@@ -146,7 +158,19 @@
     { "type": "text", "id": "press_start", "label": "Blinking line", "default": "press start · 1P ready" },
     { "type": "header", "content": "Racetrack and HUD" },
     { "type": "checkbox", "id": "show_track", "label": "Show animated racetrack", "default": true },
-    { "type": "checkbox", "id": "show_stamp", "label": "Show logo stamp as sun", "default": true },
+    {
+      "type": "select",
+      "id": "sky_style",
+      "label": "Sky",
+      "options": [
+        { "value": "sun", "label": "Synthwave sun" },
+        { "value": "stamp", "label": "Logo stamp" },
+        { "value": "none", "label": "Nothing" }
+      ],
+      "default": "sun"
+    },
+    { "type": "checkbox", "id": "show_palms", "label": "Show pixel palms", "default": true },
+    { "type": "checkbox", "id": "show_stars", "label": "Show pixel stars", "default": true },
     { "type": "checkbox", "id": "show_hud", "label": "Show HUD bar", "default": true },
     { "type": "text", "id": "hud_left_label", "label": "HUD left label", "default": "track" },
     { "type": "text", "id": "hud_left_value", "label": "HUD left value", "default": "afterhours" },

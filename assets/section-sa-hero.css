@@ -34,6 +34,7 @@
   align-items: flex-end;
   justify-content: center;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .sa-hero__sun {
@@ -144,7 +145,7 @@
   margin: 3.6rem 0 0;
   font-size: 1rem;
   text-transform: uppercase;
-  color: var(--sa-grey);
+  color: rgba(255, 255, 255, 0.85);
   animation: sa-blink 1.2s steps(2, start) infinite;
 }
 
@@ -266,6 +267,138 @@
   .sa-hero__sun,
   .sa-hero__logo img,
   .sa-hero__press {
+    animation: none !important;
+  }
+}
+
+/* Synthwave sun ------------------------------------------------------------- */
+.sa-hero__sunwrap {
+  position: relative;
+  display: block;
+  width: min(40rem, 60vw);
+  aspect-ratio: 1;
+  margin-bottom: max(-15rem, -22vw);
+  filter: drop-shadow(0 0 3rem rgba(var(--sa-pink-rgb), 0.55)) drop-shadow(0 0 9rem rgba(var(--sa-pink-rgb), 0.35));
+  opacity: 0.85;
+  animation: sa-sun-rise 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, sa-sun-glow 5s ease-in-out 1.6s infinite alternate;
+}
+
+.sa-sun {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sa-sun__cuts {
+  animation: sa-sun-cuts 6s linear infinite;
+}
+
+/* Pixel stars ------------------------------------------------------------------ */
+.sa-hero .sa-hero__stars {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  background: transparent;
+  box-shadow: 8vw 12vh #fff, 17vw 31vh var(--sa-pink), 23vw 8vh #fff, 31vw 22vh #fff, 39vw 5vh var(--sa-grey),
+    46vw 27vh #fff, 54vw 11vh var(--sa-pink), 61vw 19vh #fff, 68vw 6vh #fff, 74vw 29vh var(--sa-grey), 81vw 14vh #fff,
+    88vw 24vh var(--sa-pink), 93vw 9vh #fff, 4vw 36vh var(--sa-grey), 12vw 44vh #fff, 86vw 40vh #fff, 96vw 33vh var(--sa-grey),
+    27vw 39vh #fff, 71vw 42vh var(--sa-pink);
+  animation: sa-twinkle 2.4s steps(2, start) infinite;
+}
+
+.sa-hero .sa-hero__stars::after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  box-shadow: 14vw 20vh #fff, 35vw 14vh var(--sa-pink), 50vw 34vh #fff, 64vw 30vh #fff, 78vw 4vh var(--sa-pink), 91vw 18vh #fff,
+    20vw 3vh #fff, 43vw 18vh var(--sa-grey);
+  animation: sa-twinkle 3.1s steps(2, start) 1.2s infinite;
+}
+
+/* Pixel palms -------------------------------------------------------------------- */
+.sa-palm {
+  position: absolute;
+  bottom: -0.4rem;
+  display: block;
+  height: var(--sa-palm-h, 28rem);
+  aspect-ratio: 48 / 56;
+  transform-origin: 50% 100%;
+  animation: sa-sway 5.5s ease-in-out infinite alternate;
+}
+
+.sa-palm .sa-palm__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1.2rem rgba(var(--sa-pink-rgb), 0.25));
+}
+
+.sa-palm--l1 { left: 3%; --sa-palm-h: 30rem; }
+.sa-palm--l2 { left: 13%; --sa-palm-h: 19rem; animation-delay: -2s; opacity: 0.8; }
+.sa-palm--r1 { right: 3%; --sa-palm-h: 32rem; animation-delay: -1s; }
+.sa-palm--r2 { right: 14%; --sa-palm-h: 18rem; animation-delay: -3s; opacity: 0.8; }
+
+.sa-palm--r1 .sa-palm__svg,
+.sa-palm--r2 .sa-palm__svg {
+  transform: scaleX(-1);
+}
+
+/* keep logo and text readable on top of the sun */
+.sa-hero__logo img {
+  filter: drop-shadow(0.6rem 0.6rem 0 rgba(var(--sa-pink-rgb), 0.9)) drop-shadow(0 0 2.4rem rgba(0, 0, 0, 0.55));
+}
+
+.sa-hero__text,
+.sa-hero__press {
+  text-shadow: 0 0.2rem 1.2rem rgba(0, 0, 0, 0.8);
+}
+
+@media screen and (max-width: 989px) {
+  .sa-palm--l2,
+  .sa-palm--r2 { display: none; }
+  .sa-palm--l1 { left: -6%; --sa-palm-h: 20rem; }
+  .sa-palm--r1 { right: -6%; --sa-palm-h: 21rem; }
+}
+
+@media screen and (max-width: 749px) {
+  .sa-palm { display: none; }
+}
+
+.sa-hero__buttons .button--primary::before {
+  box-shadow: 0.4rem 0.4rem 0 0 #121212;
+}
+
+@keyframes sa-sun-rise {
+  from { transform: translateY(14%); opacity: 0; }
+}
+
+@keyframes sa-sun-glow {
+  to { filter: drop-shadow(0 0 4rem rgba(var(--sa-pink-rgb), 0.7)) drop-shadow(0 0 12rem rgba(var(--sa-pink-rgb), 0.45)); }
+}
+
+@keyframes sa-sun-cuts {
+  to { transform: translateY(14px); }
+}
+
+@keyframes sa-twinkle {
+  to { opacity: 0.25; }
+}
+
+@keyframes sa-sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-hero__sunwrap,
+  .sa-sun__cuts,
+  .sa-hero .sa-hero__stars,
+  .sa-hero .sa-hero__stars::after,
+  .sa-palm {
     animation: none !important;
   }
 }

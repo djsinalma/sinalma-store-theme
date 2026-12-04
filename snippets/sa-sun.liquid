@@ -1,0 +1,29 @@
+{%- comment -%}
+  Sin Alma · striped synthwave sun in pink tones. Pass a unique `uid` per use.
+{%- endcomment -%}
+{%- assign sun_uid = uid | default: 'sa' -%}
+<svg class="sa-sun" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="SaSunGrad-{{ sun_uid }}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7cc6"/>
+      <stop offset="0.45" stop-color="#fc048c"/>
+      <stop offset="1" stop-color="#5e0036"/>
+    </linearGradient>
+    <mask id="SaSunMask-{{ sun_uid }}">
+      <rect width="200" height="200" fill="#fff"/>
+      <g class="sa-sun__cuts" fill="#000">
+        <rect y="62" width="200" height="2"/>
+        <rect y="76" width="200" height="3"/>
+        <rect y="90" width="200" height="4"/>
+        <rect y="104" width="200" height="5"/>
+        <rect y="118" width="200" height="6"/>
+        <rect y="132" width="200" height="7"/>
+        <rect y="146" width="200" height="8"/>
+        <rect y="160" width="200" height="9"/>
+        <rect y="174" width="200" height="10"/>
+        <rect y="188" width="200" height="12"/>
+      </g>
+    </mask>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#SaSunGrad-{{ sun_uid }})" mask="url(#SaSunMask-{{ sun_uid }})"/>
+</svg>
