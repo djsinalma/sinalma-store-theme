@@ -55,6 +55,13 @@
         "default": "#00e0ff"
       },
       {
+        "type": "checkbox",
+        "id": "sa_force_brand_colors",
+        "label": "Lock brand colors",
+        "default": true,
+        "info": "Always use the Sin Alma palette for color schemes 1–5. Switch off to use the color schemes from Theme settings > Colors."
+      },
+      {
         "type": "header",
         "content": "Brand fonts"
       },

@@ -44,13 +44,14 @@
     src: url('{%- comment -%}
   Safety net: if Shopify has no color schemes stored for this theme (theme editor shows
   "color schemes must be defined..."), fall back to the Sin Alma palette so the store
-  still renders in brand colors. Normally Dawn's own scheme CSS in theme.liquid is used.
+  still renders in brand colors. "Lock brand colors" (Theme settings > Sin Alma brand, on by
+  default) always applies this palette; switch it off to use the editor's color schemes.
 {%- endcomment -%}
 {%- assign sa_scheme_count = 0 -%}
 {%- for scheme in settings.color_schemes -%}
   {%- assign sa_scheme_count = sa_scheme_count | plus: 1 -%}
 {%- endfor -%}
-{%- if sa_scheme_count == 0 -%}
+{%- if sa_scheme_count == 0 or settings.sa_force_brand_colors -%}
   <style>
     :root, .color-scheme-1 {
       --color-background: 18,18,18;

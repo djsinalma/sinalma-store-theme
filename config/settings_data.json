@@ -193,7 +193,8 @@
     "sa_main_site_label": "sinalma.berlin",
     "sa_scanlines": true,
     "sa_social_soundcloud_link": "https://soundcloud.com/sin_alma",
-    "sa_social_linktree_link": "https://linktr.ee/djsinalma"
+    "sa_social_linktree_link": "https://linktr.ee/djsinalma",
+    "sa_force_brand_colors": true
   },
   "presets": {
     "Sin Alma": {
@@ -390,7 +391,8 @@
       "sa_main_site_label": "sinalma.berlin",
       "sa_scanlines": true,
       "sa_social_soundcloud_link": "https://soundcloud.com/sin_alma",
-      "sa_social_linktree_link": "https://linktr.ee/djsinalma"
+      "sa_social_linktree_link": "https://linktr.ee/djsinalma",
+      "sa_force_brand_colors": true
     }
   }
 }
