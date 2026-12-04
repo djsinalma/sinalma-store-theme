@@ -41,7 +41,104 @@
   {%- endif -%}
   @font-face {
     font-family: 'SA Pixel';
-    src: url('{{ 'sa-press-start-2p.woff2' | asset_url }}') format('woff2');
+    src: url('{%- comment -%}
+  Safety net: if Shopify has no color schemes stored for this theme (theme editor shows
+  "color schemes must be defined..."), fall back to the Sin Alma palette so the store
+  still renders in brand colors. Normally Dawn's own scheme CSS in theme.liquid is used.
+{%- endcomment -%}
+{%- assign sa_scheme_count = 0 -%}
+{%- for scheme in settings.color_schemes -%}
+  {%- assign sa_scheme_count = sa_scheme_count | plus: 1 -%}
+{%- endfor -%}
+{%- if sa_scheme_count == 0 -%}
+  <style>
+    :root, .color-scheme-1 {
+      --color-background: 18,18,18;
+      --gradient-background: #121212;
+      --color-foreground: 255,255,255;
+      --color-background-contrast: 136,136,136;
+      --color-shadow: 0,0,0;
+      --color-button: 252,4,140;
+      --color-button-text: 18,18,18;
+      --color-secondary-button: 18,18,18;
+      --color-secondary-button-text: 255,255,255;
+      --color-link: 255,255,255;
+      --color-badge-foreground: 255,255,255;
+      --color-badge-background: 18,18,18;
+      --color-badge-border: 255,255,255;
+      --payment-terms-background-color: rgb(18,18,18);
+    }
+    .color-scheme-2 {
+      --color-background: 26,26,26;
+      --gradient-background: #1A1A1A;
+      --color-foreground: 255,255,255;
+      --color-background-contrast: 140,140,140;
+      --color-shadow: 0,0,0;
+      --color-button: 252,4,140;
+      --color-button-text: 18,18,18;
+      --color-secondary-button: 26,26,26;
+      --color-secondary-button-text: 255,255,255;
+      --color-link: 255,255,255;
+      --color-badge-foreground: 255,255,255;
+      --color-badge-background: 26,26,26;
+      --color-badge-border: 255,255,255;
+      --payment-terms-background-color: rgb(26,26,26);
+    }
+    .color-scheme-3 {
+      --color-background: 252,4,140;
+      --gradient-background: #FC048C;
+      --color-foreground: 18,18,18;
+      --color-background-contrast: 189,3,105;
+      --color-shadow: 0,0,0;
+      --color-button: 18,18,18;
+      --color-button-text: 255,255,255;
+      --color-secondary-button: 252,4,140;
+      --color-secondary-button-text: 18,18,18;
+      --color-link: 18,18,18;
+      --color-badge-foreground: 18,18,18;
+      --color-badge-background: 252,4,140;
+      --color-badge-border: 18,18,18;
+      --payment-terms-background-color: rgb(252,4,140);
+    }
+    .color-scheme-4 {
+      --color-background: 0,224,255;
+      --gradient-background: #00E0FF;
+      --color-foreground: 18,18,18;
+      --color-background-contrast: 0,168,191;
+      --color-shadow: 0,0,0;
+      --color-button: 18,18,18;
+      --color-button-text: 0,224,255;
+      --color-secondary-button: 0,224,255;
+      --color-secondary-button-text: 18,18,18;
+      --color-link: 18,18,18;
+      --color-badge-foreground: 18,18,18;
+      --color-badge-background: 0,224,255;
+      --color-badge-border: 18,18,18;
+      --payment-terms-background-color: rgb(0,224,255);
+    }
+    .color-scheme-5 {
+      --color-background: 255,255,255;
+      --gradient-background: #FFFFFF;
+      --color-foreground: 18,18,18;
+      --color-background-contrast: 191,191,191;
+      --color-shadow: 18,18,18;
+      --color-button: 252,4,140;
+      --color-button-text: 18,18,18;
+      --color-secondary-button: 255,255,255;
+      --color-secondary-button-text: 18,18,18;
+      --color-link: 18,18,18;
+      --color-badge-foreground: 18,18,18;
+      --color-badge-background: 255,255,255;
+      --color-badge-border: 18,18,18;
+      --payment-terms-background-color: rgb(255,255,255);
+    }
+    body, .color-scheme-1, .color-scheme-2, .color-scheme-3, .color-scheme-4, .color-scheme-5 {
+      color: rgba(var(--color-foreground), 0.75);
+      background-color: rgb(var(--color-background));
+    }
+  </style>
+{%- endif -%}
+{{ 'sa-press-start-2p.woff2' | asset_url }}') format('woff2');
     font-weight: 400;
     font-display: swap;
   }
