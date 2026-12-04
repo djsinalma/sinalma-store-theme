@@ -277,9 +277,9 @@
   display: block;
   width: min(40rem, 60vw);
   aspect-ratio: 1;
-  margin-bottom: max(-15rem, -22vw);
-  filter: drop-shadow(0 0 3rem rgba(var(--sa-pink-rgb), 0.55)) drop-shadow(0 0 9rem rgba(var(--sa-pink-rgb), 0.35));
-  opacity: 0.85;
+  margin-bottom: max(-19rem, -28vw);
+  filter: drop-shadow(0 0 3rem rgba(255, 199, 0, 0.55)) drop-shadow(0 0 9rem rgba(255, 138, 0, 0.35));
+  opacity: 0.95;
   animation: sa-sun-rise 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, sa-sun-glow 5s ease-in-out 1.6s infinite alternate;
 }
 
@@ -354,7 +354,7 @@
 
 .sa-hero__text,
 .sa-hero__press {
-  text-shadow: 0 0.2rem 1.2rem rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0.1rem 0.2rem rgba(0, 0, 0, 0.9), 0 0 1.4rem rgba(0, 0, 0, 0.85);
 }
 
 @media screen and (max-width: 989px) {
@@ -365,7 +365,7 @@
 }
 
 @media screen and (max-width: 749px) {
-  .sa-palm { display: none; }
+  .sa-hero__sky .sa-palm--l1, .sa-hero__sky .sa-palm--l2, .sa-hero__sky .sa-palm--r1, .sa-hero__sky .sa-palm--r2 { display: none; }
 }
 
 .sa-hero__buttons .button--primary::before {
@@ -377,7 +377,7 @@
 }
 
 @keyframes sa-sun-glow {
-  to { filter: drop-shadow(0 0 4rem rgba(var(--sa-pink-rgb), 0.7)) drop-shadow(0 0 12rem rgba(var(--sa-pink-rgb), 0.45)); }
+  to { filter: drop-shadow(0 0 4rem rgba(255, 199, 0, 0.7)) drop-shadow(0 0 12rem rgba(255, 138, 0, 0.45)); }
 }
 
 @keyframes sa-sun-cuts {
@@ -401,4 +401,156 @@
   .sa-palm {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Beach road scene: sea on the left, wide road, palms + mountains on the right
+   ========================================================================== */
+.sa-hero .sa-plane {
+  display: block;
+  position: absolute;
+  inset: -120% 0 0 0;
+  transform: rotateX(68deg);
+  transform-origin: 50% 100%;
+}
+
+.sa-plane > span {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+/* sea: deep water, cyan crests rolling toward the shore, warm sun shimmer */
+.sa-sea {
+  left: 0;
+  right: 60.5%;
+  background-color: #07142a;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 2.6rem, rgba(0, 224, 255, 0.5) 2.6rem 2.9rem, transparent 2.9rem 5.2rem),
+    repeating-linear-gradient(to bottom, transparent 0 1.7rem, rgba(255, 199, 0, 0.18) 1.7rem 1.9rem, transparent 1.9rem 3.9rem),
+    repeating-linear-gradient(90deg, transparent 0 9rem, rgba(7, 20, 42, 0.85) 9rem 11rem);
+  animation: sa-waves 2.4s linear infinite;
+}
+
+/* shoreline foam surging in and out */
+.sa-shore {
+  left: 38.6%;
+  width: 1.6%;
+  background: repeating-linear-gradient(to bottom, #fff 0 1.2rem, rgba(0, 224, 255, 0.7) 1.2rem 2rem, rgba(255, 255, 255, 0.4) 2rem 3rem, transparent 3rem 3.6rem);
+  animation: sa-drive-foam 2.4s linear infinite, sa-surge 3.2s ease-in-out infinite alternate;
+}
+
+.sa-sand {
+  left: 39.5%;
+  right: 57%;
+  background-color: #3c2416;
+  background-image: radial-gradient(rgba(255, 199, 0, 0.35) 1px, transparent 1.5px);
+  background-size: 1.6rem 1.6rem;
+  animation: sa-drive-sand 0.9s linear infinite;
+}
+
+/* right side: pink synthwave grid as the promenade */
+.sa-promenade {
+  left: 57%;
+  right: 0;
+  background-color: #12020c;
+  background-image: linear-gradient(rgba(var(--sa-pink-rgb), 0.8) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(var(--sa-pink-rgb), 0.8) 2px, transparent 2px);
+  background-size: 6rem 6rem;
+  animation: sa-drive 0.9s linear infinite;
+}
+
+/* wide two-lane road */
+.sa-lane {
+  left: 43%;
+  right: 43%;
+  background: repeating-linear-gradient(to bottom, #fff 0 3rem, transparent 3rem 6rem) 50% 0 / 0.7rem 100% no-repeat,
+    linear-gradient(#ffc700, #ffc700) 6% 0 / 0.35rem 100% no-repeat,
+    linear-gradient(#ffc700, #ffc700) 94% 0 / 0.35rem 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--sa-pink) 0 1.5rem, #fff 1.5rem 3rem) 0 0 / 1rem 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--sa-pink) 0 1.5rem, #fff 1.5rem 3rem) 100% 0 / 1rem 100% no-repeat,
+    #151515;
+  animation: sa-drive-lane 0.45s linear infinite;
+}
+
+/* mountains on the right horizon */
+.sa-hero .sa-mountains {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: 38%;
+  height: 12rem;
+}
+
+.sa-mountains .sa-mountains__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* horizon palms (far, small) */
+.sa-palm--h1 { right: 7%;  --sa-palm-h: 11rem; animation-delay: -1s; }
+.sa-palm--h2 { right: 15%; --sa-palm-h: 8rem;  animation-delay: -2.5s; opacity: 0.85; }
+.sa-palm--h3 { right: 22%; --sa-palm-h: 9.5rem; animation-delay: -4s; }
+.sa-palm--h4 { right: 31%; --sa-palm-h: 6.5rem; animation-delay: -0.5s; opacity: 0.75; }
+.sa-palm--h5 { right: 2%;  --sa-palm-h: 7rem;  animation-delay: -3s; opacity: 0.8; }
+
+.sa-palm--h1 .sa-palm__svg,
+.sa-palm--h3 .sa-palm__svg,
+.sa-palm--n2 .sa-palm__svg,
+.sa-palm--n4 .sa-palm__svg {
+  transform: scaleX(-1);
+}
+
+/* near palms lining the promenade (bigger = closer) */
+.sa-hero__props {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sa-palm--n1 { right: -3%; bottom: -8%; --sa-palm-h: 38rem; }
+.sa-palm--n2 { right: 11%; bottom: 6%;  --sa-palm-h: 26rem; animation-delay: -2s; }
+.sa-palm--n3 { right: 19%; bottom: 15%; --sa-palm-h: 17rem; animation-delay: -3.5s; }
+.sa-palm--n4 { right: 24.5%; bottom: 21%; --sa-palm-h: 12rem; animation-delay: -1.2s; }
+
+@media screen and (max-width: 989px) {
+  .sa-palm--n3, .sa-palm--n4, .sa-palm--h4, .sa-palm--h5 { display: none; }
+  .sa-palm--n1 { right: -10%; --sa-palm-h: 30rem; }
+  .sa-palm--n2 { right: 8%; --sa-palm-h: 18rem; }
+  .sa-hero .sa-mountains { width: 50%; height: 8rem; }
+}
+
+@media screen and (max-width: 749px) {
+  .sa-hero .sa-palm--n2, .sa-hero .sa-palm--h2, .sa-hero .sa-palm--h3 { display: none; }
+  .sa-hero .sa-palm--n1 { display: block; right: -16%; bottom: -4%; --sa-palm-h: 22rem; opacity: 0.9; }
+  .sa-hero .sa-palm--h1 { display: block; --sa-palm-h: 8rem; }
+}
+
+@keyframes sa-waves {
+  to { background-position: 0 5.2rem, 0 3.9rem, 0 0; }
+}
+
+@keyframes sa-drive-foam {
+  to { background-position: 0 3.6rem; }
+}
+
+@keyframes sa-surge {
+  from { transform: translateX(-0.25%) scaleX(0.9); }
+  to { transform: translateX(0.35%) scaleX(1.25); }
+}
+
+@keyframes sa-drive-sand {
+  to { background-position: 0 1.6rem; }
+}
+
+@keyframes sa-drive-lane {
+  to { background-position: 50% 6rem, 6% 0, 94% 0, 0 3rem, 100% 3rem, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-sea, .sa-shore, .sa-sand, .sa-promenade, .sa-lane { animation: none !important; }
 }

@@ -1,13 +1,14 @@
 {%- comment -%}
-  Sin Alma · striped synthwave sun in pink tones. Pass a unique `uid` per use.
+  Sin Alma · striped synthwave sun in warm orange (#ffc700). Pass a unique `uid` per use.
 {%- endcomment -%}
 {%- assign sun_uid = uid | default: 'sa' -%}
 <svg class="sa-sun" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="SaSunGrad-{{ sun_uid }}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff7cc6"/>
-      <stop offset="0.45" stop-color="#fc048c"/>
-      <stop offset="1" stop-color="#5e0036"/>
+      <stop offset="0" stop-color="#fff0a3"/>
+      <stop offset="0.4" stop-color="#ffc700"/>
+      <stop offset="0.78" stop-color="#ff8a00"/>
+      <stop offset="1" stop-color="#ff4d2e"/>
     </linearGradient>
     <mask id="SaSunMask-{{ sun_uid }}">
       <rect width="200" height="200" fill="#fff"/>

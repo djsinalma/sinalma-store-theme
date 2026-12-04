@@ -114,7 +114,7 @@
       ],
       "settings": {
         "eyebrow": "player 1",
-        "heading": "select your track",
+        "heading": "born to sin",
         "color_scheme": "scheme-1",
         "padding_top": 72,
         "padding_bottom": 32
@@ -233,7 +233,8 @@
     "mainsite": {
       "type": "sa-main-site",
       "settings": {
-        "color_scheme": "scheme-1"
+        "color_scheme": "scheme-1",
+        "heading": "sin alma"
       }
     }
   },

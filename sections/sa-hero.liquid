@@ -36,17 +36,46 @@
             loading="eager"
           >
       {%- endcase -%}
-      {%- if section.settings.show_palms -%}
+      {%- if section.settings.scene == 'beach' -%}
+        {%- if section.settings.show_mountains -%}
+          <span class="sa-mountains">{%- render 'sa-mountains' -%}</span>
+        {%- endif -%}
+        {%- if section.settings.show_palms -%}
+          <span class="sa-palm sa-palm--h1">{%- render 'sa-palm' -%}</span>
+          <span class="sa-palm sa-palm--h2">{%- render 'sa-palm' -%}</span>
+          <span class="sa-palm sa-palm--h3">{%- render 'sa-palm' -%}</span>
+          <span class="sa-palm sa-palm--h4">{%- render 'sa-palm' -%}</span>
+          <span class="sa-palm sa-palm--h5">{%- render 'sa-palm' -%}</span>
+        {%- endif -%}
+      {%- elsif section.settings.show_palms -%}
         <span class="sa-palm sa-palm--l1">{%- render 'sa-palm' -%}</span>
         <span class="sa-palm sa-palm--l2">{%- render 'sa-palm' -%}</span>
         <span class="sa-palm sa-palm--r1">{%- render 'sa-palm' -%}</span>
         <span class="sa-palm sa-palm--r2">{%- render 'sa-palm' -%}</span>
       {%- endif -%}
     </div>
-    <div class="sa-hero__track" aria-hidden="true">
-      <div class="sa-hero__grid"></div>
-      <div class="sa-hero__road"></div>
+    <div class="sa-hero__track sa-hero__track--{{ section.settings.scene }}" aria-hidden="true">
+      {%- if section.settings.scene == 'beach' -%}
+        <span class="sa-plane">
+          <span class="sa-sea"></span>
+          <span class="sa-shore"></span>
+          <span class="sa-sand"></span>
+          <span class="sa-promenade"></span>
+          <span class="sa-lane"></span>
+        </span>
+      {%- else -%}
+        <div class="sa-hero__grid"></div>
+        <div class="sa-hero__road"></div>
+      {%- endif -%}
     </div>
+    {%- if section.settings.scene == 'beach' and section.settings.show_palms -%}
+      <div class="sa-hero__props" aria-hidden="true">
+        <span class="sa-palm sa-palm--n1">{%- render 'sa-palm' -%}</span>
+        <span class="sa-palm sa-palm--n2">{%- render 'sa-palm' -%}</span>
+        <span class="sa-palm sa-palm--n3">{%- render 'sa-palm' -%}</span>
+        <span class="sa-palm sa-palm--n4">{%- render 'sa-palm' -%}</span>
+      </div>
+    {%- endif -%}
   {%- endif -%}
 
   <div class="sa-hero__inner page-width">
@@ -169,7 +198,18 @@
       ],
       "default": "sun"
     },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Scene",
+      "options": [
+        { "value": "beach", "label": "Beach road" },
+        { "value": "grid", "label": "Synthwave grid" }
+      ],
+      "default": "beach"
+    },
     { "type": "checkbox", "id": "show_palms", "label": "Show pixel palms", "default": true },
+    { "type": "checkbox", "id": "show_mountains", "label": "Show mountains (beach scene)", "default": true },
     { "type": "checkbox", "id": "show_stars", "label": "Show pixel stars", "default": true },
     { "type": "checkbox", "id": "show_hud", "label": "Show HUD bar", "default": true },
     { "type": "text", "id": "hud_left_label", "label": "HUD left label", "default": "track" },
