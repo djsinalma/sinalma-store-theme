@@ -41,7 +41,25 @@
   {%- endif -%}
   @font-face {
     font-family: 'SA Pixel';
-    src: url('{%- comment -%}
+    src: url('{{ 'sa-press-start-2p.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+
+  :root {
+    --sa-pink: {{ settings.sa_color_primary | default: '#fc048c' }};
+    --sa-pink-rgb: {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'red' }}, {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'green' }}, {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'blue' }};
+    --sa-bg: {{ settings.sa_color_background | default: '#121212' }};
+    --sa-grey: {{ settings.sa_color_subtle | default: '#898989' }};
+    --sa-cyan: {{ settings.sa_color_accent | default: '#00e0ff' }};
+    --sa-font-display: 'SA Display', 'Planet Kosmos', 'Audiowide', 'Arial Black', sans-serif;
+    --sa-font-body: 'SA Body', 'Helvetica Now Text', 'Helvetica Now Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --sa-font-pixel: 'SA Pixel', ui-monospace, 'Courier New', monospace;
+    --font-heading-family: var(--sa-font-display);
+    --font-body-family: var(--sa-font-body);
+  }
+{%- endstyle -%}
+{%- comment -%}
   Safety net: if Shopify has no color schemes stored for this theme (theme editor shows
   "color schemes must be defined..."), fall back to the Sin Alma palette so the store
   still renders in brand colors. "Lock brand colors" (Theme settings > Sin Alma brand, on by
@@ -139,23 +157,5 @@
     }
   </style>
 {%- endif -%}
-{{ 'sa-press-start-2p.woff2' | asset_url }}') format('woff2');
-    font-weight: 400;
-    font-display: swap;
-  }
-
-  :root {
-    --sa-pink: {{ settings.sa_color_primary | default: '#fc048c' }};
-    --sa-pink-rgb: {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'red' }}, {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'green' }}, {{ settings.sa_color_primary | default: '#fc048c' | color_extract: 'blue' }};
-    --sa-bg: {{ settings.sa_color_background | default: '#121212' }};
-    --sa-grey: {{ settings.sa_color_subtle | default: '#898989' }};
-    --sa-cyan: {{ settings.sa_color_accent | default: '#00e0ff' }};
-    --sa-font-display: 'SA Display', 'Planet Kosmos', 'Audiowide', 'Arial Black', sans-serif;
-    --sa-font-body: 'SA Body', 'Helvetica Now Text', 'Helvetica Now Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --sa-font-pixel: 'SA Pixel', ui-monospace, 'Courier New', monospace;
-    --font-heading-family: var(--sa-font-display);
-    --font-body-family: var(--sa-font-body);
-  }
-{%- endstyle -%}
 {{ 'sa-press-start-2p.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {{ 'sinalma.css' | asset_url | stylesheet_tag }}

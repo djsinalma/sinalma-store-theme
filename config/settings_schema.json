@@ -1,120 +1,11 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "Sin Alma Arcade",
-    "theme_version": "1.0.0",
-    "theme_author": "Sin Alma (based on Shopify Dawn 16.2.0)",
+    "theme_name": "Dawn",
+    "theme_version": "16.2.0",
+    "theme_author": "Shopify",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
     "theme_support_url": "https://support.shopify.com/"
-  },
-  {
-    "name": "Sin Alma brand",
-    "settings": [
-      {
-        "type": "header",
-        "content": "Main website"
-      },
-      {
-        "type": "text",
-        "id": "sa_main_site_url",
-        "label": "Main site link",
-        "default": "https://sinalma.berlin"
-      },
-      {
-        "type": "text",
-        "id": "sa_main_site_label",
-        "label": "Main site link label",
-        "default": "sinalma.berlin"
-      },
-      {
-        "type": "header",
-        "content": "Brand colors"
-      },
-      {
-        "type": "color",
-        "id": "sa_color_primary",
-        "label": "Primary (pink)",
-        "default": "#fc048c"
-      },
-      {
-        "type": "color",
-        "id": "sa_color_background",
-        "label": "Background",
-        "default": "#121212"
-      },
-      {
-        "type": "color",
-        "id": "sa_color_subtle",
-        "label": "Subtle accent",
-        "default": "#898989"
-      },
-      {
-        "type": "color",
-        "id": "sa_color_accent",
-        "label": "Strong accent (use sparingly)",
-        "default": "#00e0ff"
-      },
-      {
-        "type": "checkbox",
-        "id": "sa_force_brand_colors",
-        "label": "Lock brand colors",
-        "default": true,
-        "info": "Always use the Sin Alma palette for color schemes 1–5. Switch off to use the color schemes from Theme settings > Colors."
-      },
-      {
-        "type": "header",
-        "content": "Brand fonts"
-      },
-      {
-        "type": "paragraph",
-        "content": "Upload your licensed web font files (.woff2) under Content > Files and paste the links below. Make sure your font license covers web use. Until then, free fallbacks are used."
-      },
-      {
-        "type": "text",
-        "id": "sa_display_font_url",
-        "label": "Planet Kosmos (.woff2 URL)",
-        "info": "Used for headings and the menu."
-      },
-      {
-        "type": "text",
-        "id": "sa_body_font_url",
-        "label": "Helvetica Now regular (.woff2 URL)"
-      },
-      {
-        "type": "text",
-        "id": "sa_body_bold_font_url",
-        "label": "Helvetica Now bold (.woff2 URL)"
-      },
-      {
-        "type": "header",
-        "content": "Arcade extras"
-      },
-      {
-        "type": "checkbox",
-        "id": "sa_scanlines",
-        "label": "CRT scanline overlay",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "sa_added_text",
-        "label": "Add to cart pop-up text",
-        "default": "+1 UP"
-      },
-      {
-        "type": "text",
-        "id": "sa_secret_code",
-        "label": "Secret key sequence",
-        "default": "s,i,n,a,l,m,a",
-        "info": "Comma-separated keys. Typing them anywhere triggers SIN MODE."
-      },
-      {
-        "type": "text",
-        "id": "sa_secret_text",
-        "label": "Secret message",
-        "default": "SIN MODE UNLOCKED"
-      }
-    ]
   },
   {
     "name": "t:settings_schema.logo.name",
@@ -1585,6 +1476,111 @@
         "id": "customer_account_menu",
         "default": "customer-account-main-menu",
         "label": "t:settings_schema.customer_accounts.settings.customer_account_menu.label"
+      }
+    ]
+  },
+  {
+    "name": "Sin Alma brand",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Main website"
+      },
+      {
+        "type": "text",
+        "id": "sa_main_site_url",
+        "label": "Main site link",
+        "default": "https://sinalma.berlin"
+      },
+      {
+        "type": "text",
+        "id": "sa_main_site_label",
+        "label": "Main site link label",
+        "default": "sinalma.berlin"
+      },
+      {
+        "type": "header",
+        "content": "Brand colors"
+      },
+      {
+        "type": "color",
+        "id": "sa_color_primary",
+        "label": "Primary (pink)",
+        "default": "#fc048c"
+      },
+      {
+        "type": "color",
+        "id": "sa_color_background",
+        "label": "Background",
+        "default": "#121212"
+      },
+      {
+        "type": "color",
+        "id": "sa_color_subtle",
+        "label": "Subtle accent",
+        "default": "#898989"
+      },
+      {
+        "type": "color",
+        "id": "sa_color_accent",
+        "label": "Strong accent (use sparingly)",
+        "default": "#00e0ff"
+      },
+      {
+        "type": "checkbox",
+        "id": "sa_force_brand_colors",
+        "label": "Lock brand colors",
+        "default": true,
+        "info": "Always use the Sin Alma palette for color schemes 1-5. Switch off to use the color schemes from Theme settings > Colors."
+      },
+      {
+        "type": "header",
+        "content": "Brand fonts"
+      },
+      {
+        "type": "text",
+        "id": "sa_display_font_url",
+        "label": "Planet Kosmos (.woff2 URL)",
+        "info": "Upload the licensed .woff2 file under Content > Files and paste its link. Used for headings and the menu."
+      },
+      {
+        "type": "text",
+        "id": "sa_body_font_url",
+        "label": "Helvetica Now regular (.woff2 URL)"
+      },
+      {
+        "type": "text",
+        "id": "sa_body_bold_font_url",
+        "label": "Helvetica Now bold (.woff2 URL)"
+      },
+      {
+        "type": "header",
+        "content": "Arcade extras"
+      },
+      {
+        "type": "checkbox",
+        "id": "sa_scanlines",
+        "label": "CRT scanline overlay",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "sa_added_text",
+        "label": "Add to cart pop-up text",
+        "default": "+1 UP"
+      },
+      {
+        "type": "text",
+        "id": "sa_secret_code",
+        "label": "Secret key sequence",
+        "default": "s,i,n,a,l,m,a",
+        "info": "Comma-separated keys. Typing them anywhere triggers SIN MODE."
+      },
+      {
+        "type": "text",
+        "id": "sa_secret_text",
+        "label": "Secret message",
+        "default": "SIN MODE UNLOCKED"
       }
     ]
   }
