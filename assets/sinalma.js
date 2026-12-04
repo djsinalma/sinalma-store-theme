@@ -147,4 +147,28 @@
       setTimeout(() => document.body.classList.remove('sa-sin-mode'), 2000);
     }
   });
+
+  /* ---- Hero video loop: still image for reduced motion, pause when off screen -------- */
+  const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('[data-sa-motion-video]').forEach((video) => {
+    const apply = () => {
+      if (reduceMotionMq.matches) {
+        video.pause();
+        video.removeAttribute('autoplay');
+      } else if (video.dataset.saVisible !== 'false') {
+        video.play().catch(() => {});
+      }
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          video.dataset.saVisible = entry.isIntersecting ? 'true' : 'false';
+          if (!entry.isIntersecting) video.pause();
+          else apply();
+        });
+      }).observe(video);
+    }
+    reduceMotionMq.addEventListener?.('change', apply);
+    apply();
+  });
 })();

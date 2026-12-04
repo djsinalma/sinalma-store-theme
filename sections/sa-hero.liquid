@@ -8,8 +8,86 @@
   class="sa-hero color-{{ section.settings.color_scheme }} sa-hero--{{ section.settings.height }}"
   aria-label="{{ section.settings.eyebrow | default: shop.name | escape }}"
 >
-  {%- if section.settings.image != blank -%}
-    <div class="sa-hero__bg" aria-hidden="true">
+  {%- liquid
+    assign sa_photo = false
+    if section.settings.scene == 'photo'
+      assign sa_photo = true
+    endif
+  -%}
+  {%- liquid
+    assign sa_css_motion = false
+    if section.settings.coast_motion == 'css'
+      assign sa_css_motion = true
+    endif
+  -%}
+  {%- if sa_photo and section.settings.image == blank and section.settings.coast_motion == 'video' -%}
+    <div class="sa-coast sa-coast--video" aria-hidden="true">
+      <video
+        class="sa-coast__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        preload="auto"
+        poster="{{ 'sa-hero-coast-loop-poster.jpg' | asset_url }}"
+        data-sa-motion-video
+      >
+        <source src="{{ 'sa-hero-coast-loop-sm.mp4' | asset_url }}" type="video/mp4" media="(max-width: 749px)">
+        <source src="{{ 'sa-hero-coast-loop.mp4' | asset_url }}" type="video/mp4">
+      </video>
+    </div>
+  {%- elsif sa_photo and section.settings.image == blank -%}
+    {%- comment -%} Built-in coast scene with animated sea + palm layers {%- endcomment -%}
+    <div
+      class="sa-coast{% if sa_css_motion %} sa-coast--animated{% endif %}"
+      style="--sa-coast-lg: url('{{ 'sa-hero-coast.jpg' | asset_url }}'); --sa-coast-sm: url('{{ 'sa-hero-coast-1200.jpg' | asset_url }}');"
+      aria-hidden="true"
+    >
+      <div class="sa-coast__scene">
+        <img
+          class="sa-coast__img"
+          src="{{ 'sa-hero-coast.jpg' | asset_url }}"
+          srcset="{{ 'sa-hero-coast-1200.jpg' | asset_url }} 1200w, {{ 'sa-hero-coast.jpg' | asset_url }} 2400w"
+          sizes="(max-width: 749px) 200vh, 100vw"
+          alt=""
+          width="2400"
+          height="1200"
+          loading="eager"
+          fetchpriority="high"
+        >
+        <img class="sa-coast__palm sa-coast__palm--a" {% if sa_css_motion %}style="filter: url('#SaWind-{{ section.id }}');" {% endif %}src="{{ 'sa-hero-palm-a.webp' | asset_url }}" alt="" width="408" height="344" loading="eager">
+        <img class="sa-coast__palm sa-coast__palm--b" {% if sa_css_motion %}style="filter: url('#SaWind-{{ section.id }}');" {% endif %}src="{{ 'sa-hero-palm-b.webp' | asset_url }}" alt="" width="220" height="236" loading="eager">
+        <img class="sa-coast__palm sa-coast__palm--c" {% if sa_css_motion %}style="filter: url('#SaWind-{{ section.id }}');" {% endif %}src="{{ 'sa-hero-palm-c.webp' | asset_url }}" alt="" width="252" height="240" loading="eager">
+        <img class="sa-coast__palm sa-coast__palm--d" {% if sa_css_motion %}style="filter: url('#SaWind-{{ section.id }}');" {% endif %}src="{{ 'sa-hero-palm-d.webp' | asset_url }}" alt="" width="148" height="160" loading="eager">
+        {%- if sa_css_motion -%}
+          <span class="sa-coast__sea" style="filter: url('#SaWaves-{{ section.id }}');"><span class="sa-coast__sea-img"></span><span class="sa-coast__sea-img sa-coast__sea-img--2"></span></span>
+          <span class="sa-coast__glitter"></span>
+          <span class="sa-coast__sunglow"></span>
+          <span class="sa-coast__birds">
+            {%- for i in (1..6) -%}
+              <span class="sa-bird sa-bird--{{ i }}"><span class="sa-bird__bob"><svg class="sa-bird__svg" viewBox="0 0 24 10" width="24" height="10" focusable="false"><path d="M0 5.5C3 1.5 7.5 1 12 6.5 16.5 1 21 1.5 24 5.5 20.5 3.6 16 4.4 12 8.6 8 4.4 3.5 3.6 0 5.5Z"/></svg></span></span>
+            {%- endfor -%}
+          </span>
+          <svg class="sa-coast__defs" width="0" height="0" focusable="false">
+            <filter id="SaWaves-{{ section.id }}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.004 0.07" numOctaves="2" seed="7" result="noise">
+                <animate attributeName="baseFrequency" dur="30s" values="0.004 0.07;0.0046 0.078;0.004 0.07" repeatCount="indefinite"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="SaWind-{{ section.id }}" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="3" result="noise">
+                <animate attributeName="baseFrequency" dur="12s" values="0.03;0.038;0.03" repeatCount="indefinite"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </svg>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- elsif section.settings.image != blank -%}
+    <div class="sa-hero__bg{% if sa_photo %} sa-hero__bg--photo{% endif %}" aria-hidden="true">
       {{
         section.settings.image
         | image_url: width: 2400
@@ -17,8 +95,13 @@
       }}
     </div>
   {%- endif -%}
+  {%- if sa_photo -%}
+    <span class="sa-hero__photo-fx" aria-hidden="true"></span>
+  {%- endif -%}
 
-  {%- if section.settings.show_track -%}
+  {%- assign sa_scene = section.settings.scene -%}
+  {%- if sa_scene == 'photo' -%}{%- assign sa_scene = 'beach' -%}{%- endif -%}
+  {%- if section.settings.show_track and sa_photo == false -%}
     <div class="sa-hero__sky" aria-hidden="true">
       {%- if section.settings.show_stars -%}
         <span class="sa-hero__stars"></span>
@@ -36,7 +119,7 @@
             loading="eager"
           >
       {%- endcase -%}
-      {%- if section.settings.scene == 'beach' -%}
+      {%- if sa_scene == 'beach' -%}
         {%- if section.settings.show_mountains -%}
           <span class="sa-mountains">{%- render 'sa-mountains' -%}</span>
         {%- endif -%}
@@ -54,8 +137,8 @@
         <span class="sa-palm sa-palm--r2">{%- render 'sa-palm' -%}</span>
       {%- endif -%}
     </div>
-    <div class="sa-hero__track sa-hero__track--{{ section.settings.scene }}" aria-hidden="true">
-      {%- if section.settings.scene == 'beach' -%}
+    <div class="sa-hero__track sa-hero__track--{{ sa_scene }}" aria-hidden="true">
+      {%- if sa_scene == 'beach' -%}
         <span class="sa-plane">
           <span class="sa-sea"></span>
           <span class="sa-shore"></span>
@@ -68,7 +151,7 @@
         <div class="sa-hero__road"></div>
       {%- endif -%}
     </div>
-    {%- if section.settings.scene == 'beach' and section.settings.show_palms -%}
+    {%- if sa_scene == 'beach' and section.settings.show_palms -%}
       <div class="sa-hero__props" aria-hidden="true">
         <span class="sa-palm sa-palm--n1">{%- render 'sa-palm' -%}</span>
         <span class="sa-palm sa-palm--n2">{%- render 'sa-palm' -%}</span>
@@ -203,10 +286,22 @@
       "id": "scene",
       "label": "Scene",
       "options": [
-        { "value": "beach", "label": "Beach road" },
+        { "value": "photo", "label": "Photo coast (background image)" },
+        { "value": "beach", "label": "Beach road (pixel)" },
         { "value": "grid", "label": "Synthwave grid" }
       ],
-      "default": "beach"
+      "default": "photo"
+    },
+    {
+      "type": "select",
+      "id": "coast_motion",
+      "label": "Photo coast motion",
+      "options": [
+        { "value": "video", "label": "Video loop (slow motion)" },
+        { "value": "css", "label": "Light animation (no video)" },
+        { "value": "none", "label": "Still image" }
+      ],
+      "default": "video"
     },
     { "type": "checkbox", "id": "show_palms", "label": "Show pixel palms", "default": true },
     { "type": "checkbox", "id": "show_mountains", "label": "Show mountains (beach scene)", "default": true },
@@ -217,7 +312,7 @@
     { "type": "text", "id": "hud_center_label", "label": "HUD center label", "default": "lap" },
     { "type": "text", "id": "hud_center_value", "label": "HUD center value", "default": "fri · 01" },
     { "type": "header", "content": "Layout" },
-    { "type": "image_picker", "id": "image", "label": "Background image (optional)" },
+    { "type": "image_picker", "id": "image", "label": "Background image (optional)", "info": "Photo coast scene: leave empty to use the built-in animated coast. Your own image replaces it (without animation)." },
     {
       "type": "select",
       "id": "height",
