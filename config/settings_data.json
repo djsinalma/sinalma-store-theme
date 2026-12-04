@@ -9,65 +9,9 @@
  */
 {
   "current": {
-    "logo_width": 170,
-    "customer_account_menu": "customer-account-main-menu",
-    "color_schemes": {
-      "scheme-1": {
-        "settings": {
-          "background": "#121212",
-          "background_gradient": "",
-          "text": "#FFFFFF",
-          "button": "#FC048C",
-          "button_label": "#121212",
-          "secondary_button_label": "#FFFFFF",
-          "shadow": "#000000"
-        }
-      },
-      "scheme-2": {
-        "settings": {
-          "background": "#1A1A1A",
-          "background_gradient": "",
-          "text": "#FFFFFF",
-          "button": "#FC048C",
-          "button_label": "#121212",
-          "secondary_button_label": "#FFFFFF",
-          "shadow": "#000000"
-        }
-      },
-      "scheme-3": {
-        "settings": {
-          "background": "#FC048C",
-          "background_gradient": "",
-          "text": "#121212",
-          "button": "#121212",
-          "button_label": "#FFFFFF",
-          "secondary_button_label": "#121212",
-          "shadow": "#000000"
-        }
-      },
-      "scheme-4": {
-        "settings": {
-          "background": "#00E0FF",
-          "background_gradient": "",
-          "text": "#121212",
-          "button": "#121212",
-          "button_label": "#00E0FF",
-          "secondary_button_label": "#121212",
-          "shadow": "#000000"
-        }
-      },
-      "scheme-5": {
-        "settings": {
-          "background": "#FFFFFF",
-          "background_gradient": "",
-          "text": "#121212",
-          "button": "#FC048C",
-          "button_label": "#121212",
-          "secondary_button_label": "#121212",
-          "shadow": "#121212"
-        }
-      }
-    },
+    "logo": "shopify://shop_images/sin_alma_logo_stamp_unapologetic.png",
+    "logo_width": 50,
+    "favicon": "shopify://shop_images/sin_alma_logo_stamp_unapologetic.png",
     "type_header_font": "assistant_n4",
     "heading_scale": 110,
     "type_body_font": "assistant_n4",
@@ -166,14 +110,16 @@
     "brand_headline": "Sin in paradise!",
     "brand_description": "<p>Berlin underground. Powerful basslines, hypnotic trance and euphoric breakbeats.</p>",
     "brand_image_width": 100,
-    "social_twitter_link": "",
     "social_facebook_link": "",
-    "social_pinterest_link": "",
     "social_instagram_link": "https://instagram.com/sinalma.official",
-    "social_tiktok_link": "https://tiktok.com/@djsinalma",
-    "social_tumblr_link": "",
-    "social_snapchat_link": "",
     "social_youtube_link": "https://youtube.com/@sinalma.official",
+    "social_tiktok_link": "https://tiktok.com/@djsinalma",
+    "sa_social_soundcloud_link": "https://soundcloud.com/sin_alma",
+    "sa_social_linktree_link": "https://linktr.ee/djsinalma",
+    "social_twitter_link": "",
+    "social_snapchat_link": "",
+    "social_pinterest_link": "",
+    "social_tumblr_link": "",
     "social_vimeo_link": "",
     "predictive_search_enabled": true,
     "predictive_search_show_vendor": false,
@@ -184,12 +130,11 @@
     "show_cart_note": false,
     "cart_drawer_collection": "",
     "cart_color_scheme": "scheme-2",
+    "customer_account_menu": "customer-account-main-menu",
     "sa_main_site_url": "https://sinalma.berlin",
     "sa_main_site_label": "sinalma.berlin",
-    "sa_scanlines": true,
-    "sa_social_soundcloud_link": "https://soundcloud.com/sin_alma",
-    "sa_social_linktree_link": "https://linktr.ee/djsinalma",
     "sa_force_brand_colors": true,
+    "sa_scanlines": true,
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
@@ -204,7 +149,64 @@
         }
       }
     },
-    "content_for_index": []
+    "content_for_index": [],
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "background": "#121212",
+          "background_gradient": "",
+          "text": "#ffffff",
+          "button": "#fc048c",
+          "button_label": "#121212",
+          "secondary_button_label": "#ffffff",
+          "shadow": "#000000"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "background": "#1a1a1a",
+          "background_gradient": "",
+          "text": "#ffffff",
+          "button": "#fc048c",
+          "button_label": "#121212",
+          "secondary_button_label": "#ffffff",
+          "shadow": "#000000"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "background": "#fc048c",
+          "background_gradient": "",
+          "text": "#121212",
+          "button": "#121212",
+          "button_label": "#ffffff",
+          "secondary_button_label": "#121212",
+          "shadow": "#000000"
+        }
+      },
+      "scheme-4": {
+        "settings": {
+          "background": "#00e0ff",
+          "background_gradient": "",
+          "text": "#121212",
+          "button": "#121212",
+          "button_label": "#00e0ff",
+          "secondary_button_label": "#121212",
+          "shadow": "#000000"
+        }
+      },
+      "scheme-5": {
+        "settings": {
+          "background": "#ffffff",
+          "background_gradient": "",
+          "text": "#121212",
+          "button": "#fc048c",
+          "button_label": "#121212",
+          "secondary_button_label": "#121212",
+          "shadow": "#121212"
+        }
+      }
+    }
   },
   "presets": {
     "Sin Alma": {
