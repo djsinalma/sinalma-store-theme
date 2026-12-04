@@ -1,0 +1,29 @@
+/* Sin Alma · games arcade page */
+.sa-games__head { max-width: 640px; margin-bottom: 2.4rem; }
+.sa-games__text { color: rgba(var(--color-foreground), 0.75); }
+.sa-games__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.sa-game { background: var(--sa-card, #1a1a1a); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s var(--sa-ease-pop, ease), box-shadow 0.25s; }
+.sa-game:not(.is-soon):hover { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--sa-pink, #fc048c), 0 0 28px rgba(252, 4, 140, 0.3); }
+.sa-game__screen { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(closest-side, rgba(252, 4, 140, 0.25), transparent), linear-gradient(transparent 0 calc(100% - 1px), rgba(252, 4, 140, 0.25) 0) 0 0 / 100% 22px, #121212; }
+.sa-game__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sa-game__logo { font-family: var(--sa-font-display); font-size: clamp(4rem, 12vw, 6.4rem); color: var(--sa-pink, #fc048c); transform: skewX(-10deg); text-shadow: 0 0 18px rgba(252, 4, 140, 0.6), 4px 4px 0 #000; text-transform: lowercase; }
+.sa-game__scan { position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.25) 2px 4px); pointer-events: none; }
+.sa-game__body { padding: 1.8rem; display: grid; gap: 1rem; }
+.sa-game__title { margin: 0; text-transform: lowercase; }
+.sa-game__tag { color: var(--sa-pink, #fc048c); font-size: 1rem; margin: 0; }
+.sa-game__desc { margin: 0; color: rgba(var(--color-foreground), 0.8); }
+.sa-game__meta { margin: 0; font-size: 0.9rem; color: #898989; }
+.sa-game__play { width: 100%; margin-top: 0.6rem; }
+.sa-game__soon { display: inline-block; padding: 1rem; border: 1px dashed #898989; color: #898989; text-align: center; font-size: 1rem; }
+.sa-games__stage[hidden], .sa-games__grid[hidden] { display: none; }
+.sa-games__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; font-size: 1rem; }
+.sa-games__back, .sa-games__full { background: none; border: 0; color: rgb(var(--color-foreground)); cursor: pointer; padding: 0.8rem 0; text-decoration: none; font-size: 1rem; }
+.sa-games__back:hover, .sa-games__full:hover { color: var(--sa-pink, #fc048c); }
+.sa-games__now { color: var(--sa-pink, #fc048c); }
+.sa-games__frame-wrap { border: 2px solid var(--sa-pink, #fc048c); border-radius: 16px; overflow: hidden; box-shadow: 0 0 32px rgba(252, 4, 140, 0.25); max-width: 600px; margin: 0 auto; background: #121212; }
+.sa-games__frame { display: block; width: 100%; height: min(860px, calc(100svh - 120px)); border: 0; }
+@media screen and (max-width: 749px) {
+  .sa-games__frame-wrap { border-radius: 10px; margin: 0 -0.5rem; }
+  .sa-games__frame { height: calc(100svh - 90px); }
+}
