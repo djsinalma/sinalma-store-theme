@@ -69,57 +69,6 @@
         "tilt": true
       }
     },
-    "tracks": {
-      "type": "sa-track-select",
-      "blocks": {
-        "merch": {
-          "type": "track",
-          "settings": {
-            "collection": "merch",
-            "title": "merch",
-            "text": "Printed on demand, shipped worldwide.",
-            "badge": "new drop",
-            "cta": "go",
-            "accent": "pink"
-          }
-        },
-        "digital": {
-          "type": "track",
-          "settings": {
-            "collection": "digital",
-            "title": "digital",
-            "text": "Tracks, sample packs and DJ tools. Instant download.",
-            "badge": "",
-            "cta": "go",
-            "accent": "grey"
-          }
-        },
-        "free": {
-          "type": "track",
-          "settings": {
-            "collection": "free",
-            "title": "free",
-            "text": "Free downloads. Just drop your email.",
-            "badge": "free",
-            "cta": "unlock",
-            "link": "/collections/free",
-            "accent": "cyan"
-          }
-        }
-      },
-      "block_order": [
-        "merch",
-        "digital",
-        "free"
-      ],
-      "settings": {
-        "eyebrow": "player 1",
-        "heading": "born to sin",
-        "color_scheme": "scheme-1",
-        "padding_top": 72,
-        "padding_bottom": 32
-      }
-    },
     "featured_collection": {
       "type": "featured-collection",
       "settings": {
@@ -150,43 +99,19 @@
     },
     "vault": {
       "type": "sa-free-downloads",
-      "blocks": {
-        "d1": {
-          "type": "download",
-          "settings": {
-            "type_label": "free track",
-            "title": "afterhours ID 01",
-            "text": "WAV · 148 BPM",
-            "link_label": "download"
-          }
-        },
-        "d2": {
-          "type": "download",
-          "settings": {
-            "type_label": "dj tool",
-            "title": "sin in paradise · intro edit",
-            "text": "MP3 320 · 140 BPM",
-            "link_label": "download"
-          }
-        },
-        "d3": {
-          "type": "download",
-          "settings": {
-            "type_label": "wallpaper",
-            "title": "sin alma phone wallpapers",
-            "text": "PNG pack",
-            "link_label": "download"
-          }
-        }
-      },
-      "block_order": [
-        "d1",
-        "d2",
-        "d3"
-      ],
+      "blocks": {},
+      "block_order": [],
       "settings": {
         "tag": "vault",
-        "color_scheme": "scheme-2"
+        "color_scheme": "scheme-2",
+        "collection": "free",
+        "products_to_show": 6,
+        "eyebrow": "bonus stage",
+        "heading": "free downloads",
+        "text": "<p>Free wallpapers and goodies, no strings attached. Drop your email to unlock first access to new tracks, drops and secret freebies.</p>",
+        "button_label": "unlock",
+        "email_label": "insert email to continue",
+        "success_text": "you're in · watch your inbox"
       }
     },
     "ticker_2": {
@@ -236,42 +161,12 @@
         "color_scheme": "scheme-1",
         "heading": "sin alma"
       }
-    },
-    "free_drops": {
-      "type": "featured-collection",
-      "settings": {
-        "title": "free downloads",
-        "heading_size": "h1",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "free",
-        "products_to_show": 8,
-        "columns_desktop": 3,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "square",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 32,
-        "padding_bottom": 48
-      }
     }
   },
   "order": [
     "hero",
     "ticker",
-    "tracks",
     "featured_collection",
-    "free_drops",
     "vault",
     "ticker_2",
     "mainsite"

@@ -1,0 +1,183 @@
+{%- comment -%}
+  Sin Alma · Scratch card lead magnet.
+  Visitors scratch the foil, then trade their email (saved as a Shopify customer with
+  marketing consent and tags) for the Sin Libre recipe and a wallpaper. The email itself is
+  sent by a Shopify Email automation on the customer tag (set up in Shopify admin).
+  After signing up, the downloads are also shown right away.
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+{{ 'section-sa-scratch.css' | asset_url | stylesheet_tag }}
+
+{%- assign scratch_form_id = 'SaScratch-' | append: section.id -%}
+{%- form 'customer', id: scratch_form_id, class: 'sa-scratch-form' -%}
+  {%- liquid
+    assign sent = false
+    if form.posted_successfully?
+      assign sent = true
+    endif
+    assign start_open = sent
+    if form.errors
+      assign start_open = true
+    endif
+  -%}
+  <div
+    id="{{ section.settings.anchor | default: 'scratch' | handleize }}"
+    class="sa-scratch color-{{ section.settings.color_scheme }} gradient{% if start_open %} is-revealed{% endif %}{% if sent %} is-sent{% endif %}"
+    data-sa-scratch="{{ section.settings.tag | handleize | default: section.id }}"
+    data-threshold="0.45"
+  >
+    <div class="page-width section-{{ section.id }}-padding">
+      <div class="sa-scratch__head">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <div class="sa-scratch__text rte">{{ section.settings.text }}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="sa-scratch__card">
+        <div class="sa-scratch__prize">
+          <span class="sa-scratch__burst" aria-hidden="true"></span>
+          <p class="sa-scratch__won sa-pixel">{{ section.settings.prize_label | escape }}</p>
+          <p class="sa-scratch__prize-title">{{ section.settings.prize_title | escape }}</p>
+
+          <div class="sa-scratch__form-ui">
+            {%- if section.settings.prize_text != blank -%}
+              <p class="sa-scratch__prize-text">{{ section.settings.prize_text | escape }}</p>
+            {%- endif -%}
+            <input type="hidden" name="contact[accepts_marketing]" value="true">
+            <input type="hidden" name="contact[tags]" value="newsletter,{{ section.settings.tag | escape }}">
+            <label class="visually-hidden" for="SaScratchEmail-{{ section.id }}">Email</label>
+            <div class="sa-scratch__row">
+              <input
+                id="SaScratchEmail-{{ section.id }}"
+                type="email"
+                name="contact[email]"
+                class="sa-vault__input sa-scratch__input"
+                value="{{ form.email }}"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="off"
+                placeholder="you@rave.com"
+                required
+                {% if form.errors %}
+                  aria-invalid="true" aria-describedby="SaScratchError-{{ section.id }}"
+                {% endif %}
+              >
+              <button type="submit" class="button button--primary sa-scratch__submit" name="commit">
+                {{- section.settings.button_label | escape -}}
+              </button>
+            </div>
+            {%- if form.errors -%}
+              <p id="SaScratchError-{{ section.id }}" class="sa-vault__error" role="alert">
+                {{ form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email }}
+              </p>
+            {%- endif -%}
+            {%- if section.settings.consent != blank -%}
+              <div class="sa-scratch__consent rte">{{ section.settings.consent }}</div>
+            {%- endif -%}
+          </div>
+
+          <div class="sa-scratch__sent-ui" role="status">
+            <p class="sa-scratch__sent sa-pixel">{{ section.settings.success_text | escape }}</p>
+            <div class="sa-scratch__downloads">
+              <a class="button button--primary" href="{{ 'sa-sin-libre-recipe-card.jpg' | asset_url }}" download="sin-libre-recipe.jpg" target="_blank" rel="noopener">
+                {{- section.settings.recipe_link_label | escape -}}
+              </a>
+              {%- if section.settings.wallpaper_url != blank -%}
+                <a class="button button--secondary" href="{{ section.settings.wallpaper_url }}" target="_blank" rel="noopener">
+                  {{- section.settings.wallpaper_link_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+
+        {%- unless start_open -%}
+          <div class="sa-scratch__foil" data-sa-scratch-foil>
+            <canvas class="sa-scratch__canvas" data-sa-scratch-canvas aria-hidden="true"></canvas>
+            <div class="sa-scratch__foil-fallback" aria-hidden="true">
+              <span class="sa-pixel">{{ section.settings.foil_title | escape }}</span>
+              <span>{{ section.settings.foil_text | escape }}</span>
+            </div>
+            <button type="button" class="sa-scratch__skip sa-pixel" data-sa-scratch-skip>
+              {{- section.settings.skip_label | escape -}}
+            </button>
+          </div>
+          <template data-sa-scratch-labels>
+            <span data-title>{{ section.settings.foil_title | escape }}</span>
+            <span data-text>{{ section.settings.foil_text | escape }}</span>
+          </template>
+        {%- endunless -%}
+      </div>
+    </div>
+  </div>
+{%- endform -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Scratch card",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "bonus round" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "scratch & sip" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Something sweet is hiding under the foil. Scratch it free.</p>"
+    },
+    { "type": "text", "id": "foil_title", "label": "Foil title", "default": "scratch me free" },
+    { "type": "text", "id": "foil_text", "label": "Foil text", "default": "a secret is hiding here" },
+    { "type": "text", "id": "skip_label", "label": "Reveal button (keyboard / no scratching)", "default": "reveal ▸" },
+    { "type": "text", "id": "prize_label", "label": "Prize label", "default": "you won" },
+    { "type": "text", "id": "prize_title", "label": "Prize title", "default": "the sin libre recipe + a free wallpaper" },
+    { "type": "text", "id": "prize_text", "label": "Prize text", "default": "Drop your email and we'll send both straight to your inbox." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "send it" },
+    { "type": "text", "id": "success_text", "label": "Success text", "default": "sent · check your inbox" },
+    { "type": "text", "id": "recipe_link_label", "label": "Recipe download label", "default": "download recipe" },
+    {
+      "type": "url",
+      "id": "wallpaper_url",
+      "label": "Wallpaper link",
+      "info": "Upload the wallpaper in Content > Files and paste its link, or link the free wallpaper product."
+    },
+    { "type": "text", "id": "wallpaper_link_label", "label": "Wallpaper link label", "default": "get the wallpaper" },
+    {
+      "type": "richtext",
+      "id": "consent",
+      "label": "Consent note",
+      "default": "<p>By signing up you agree to receive emails from Sin Alma about new music and drops. Unsubscribe anytime. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Customer tag",
+      "info": "Added to everyone who signs up here. Use it to trigger the recipe email in Shopify Email.",
+      "default": "sin-libre"
+    },
+    { "type": "text", "id": "anchor", "label": "Anchor (link with #...)", "default": "scratch" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 40 }
+  ],
+  "presets": [{ "name": "SA · Scratch card" }]
+}
+{% endschema %}

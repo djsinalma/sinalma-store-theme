@@ -73,6 +73,31 @@
         </div>
 
         <ul class="sa-vault__list" role="list">
+          {%- if section.settings.collection != blank -%}
+            {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+              <li class="sa-dl sa-dl--product">
+                <a class="sa-dl__cover" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if product.featured_media -%}
+                    {{ product.featured_media | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '96px', alt: '' }}
+                  {%- else -%}
+                    <img src="{{ 'sa-logo-stamp-pink.png' | asset_url }}" alt="" width="600" height="534" loading="lazy">
+                  {%- endif -%}
+                </a>
+                <span class="sa-dl__info">
+                  <span class="sa-dl__type sa-pixel">{{ section.settings.product_label | escape }}</span>
+                  <a class="sa-dl__title" href="{{ product.url }}">{{ product.title | escape }}</a>
+                  <span class="sa-dl__text">
+                    {%- if product.price == 0 -%}free{%- else -%}{{ product.price | money }}{%- endif -%}
+                  </span>
+                </span>
+                <span class="sa-dl__action">
+                  <a class="sa-dl__link button button--secondary button--small" href="{{ product.url }}">
+                    {{- section.settings.product_link_label | escape -}}
+                  </a>
+                </span>
+              </li>
+            {%- endfor -%}
+          {%- endif -%}
           {%- for block in section.blocks -%}
             <li class="sa-dl" {{ block.shopify_attributes }}>
               <span class="sa-dl__cover" aria-hidden="true">
@@ -135,6 +160,15 @@
       "label": "Text",
       "default": "<p>Unreleased IDs, DJ edits and goodies, for free. Drop your email to unlock the vault and get first access to new drops.</p>"
     },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Free products collection",
+      "info": "Products from this collection are listed next to the signup form and always open, no email needed."
+    },
+    { "type": "range", "id": "products_to_show", "min": 1, "max": 8, "step": 1, "label": "Products to show", "default": 6 },
+    { "type": "text", "id": "product_label", "label": "Product label", "default": "free download" },
+    { "type": "text", "id": "product_link_label", "label": "Product link label", "default": "get it" },
     { "type": "text", "id": "email_label", "label": "Email label", "default": "insert email to continue" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "unlock" },
     { "type": "text", "id": "success_text", "label": "Success text", "default": "vault unlocked · enjoy the loot" },

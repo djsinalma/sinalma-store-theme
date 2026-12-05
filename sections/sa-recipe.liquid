@@ -1,0 +1,129 @@
+{%- comment -%}
+  Sin Alma · Animated cocktail recipe card (Sin Libre).
+  Bubbles, glow, light sweep and drifting smoke are CSS only; rows slide in when the
+  section scrolls into view. Everything stays still for prefers-reduced-motion.
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+{{ 'section-sa-recipe.css' | asset_url | stylesheet_tag }}
+
+<div
+  id="{{ section.settings.anchor | default: 'recipe' | handleize }}"
+  class="sa-recipe color-{{ section.settings.color_scheme }}"
+  data-sa-reveal
+>
+  <span class="sa-recipe__smoke sa-recipe__smoke--1" aria-hidden="true"></span>
+  <span class="sa-recipe__smoke sa-recipe__smoke--2" aria-hidden="true"></span>
+  <span class="sa-recipe__smoke sa-recipe__smoke--3" aria-hidden="true"></span>
+
+  <div class="page-width sa-recipe__grid section-{{ section.id }}-padding">
+    <div class="sa-recipe__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="sa-recipe__title">
+        <span class="sa-recipe__orbit" aria-hidden="true"><span class="sa-recipe__spark"></span></span>
+        <span class="sa-recipe__title-text">{{ section.settings.title | escape }}</span>
+      </h2>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="sa-recipe__subtitle">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+
+      <ul class="sa-recipe__list" role="list">
+        {%- for block in section.blocks -%}
+          <li class="sa-recipe__row" style="--i: {{ forloop.index }};" {{ block.shopify_attributes }}>
+            <span class="sa-recipe__amount sa-pixel">{{ block.settings.amount | escape }}</span>
+            <span class="sa-recipe__name">{{ block.settings.name | escape }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if section.settings.garnish != blank -%}
+        <p class="sa-recipe__garnish" style="--i: {{ section.blocks.size | plus: 1 }};">{{ section.settings.garnish | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a class="button button--primary sa-recipe__cta" href="{{ section.settings.button_link }}">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="sa-recipe__visual" aria-hidden="true">
+      <span class="sa-recipe__halo"></span>
+      <div class="sa-recipe__glass">
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450, 650, 900', sizes: '(min-width: 990px) 40vw, 80vw', alt: '', class: 'sa-recipe__img' }}
+        {%- else -%}
+          <img class="sa-recipe__img" src="{{ 'sa-sin-libre-glass.webp' | asset_url }}" alt="" width="646" height="860" loading="lazy">
+        {%- endif -%}
+        <span class="sa-recipe__bubbles">
+          {%- for i in (1..16) -%}
+            <span class="sa-recipe__bubble sa-recipe__bubble--{{ i }}"></span>
+          {%- endfor -%}
+        </span>
+        <span
+          class="sa-recipe__shine"
+          {% if section.settings.image == blank %}
+            style="--sa-glass-mask: url('{{ 'sa-sin-libre-glass.webp' | asset_url }}');"
+          {% endif %}
+        ></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Cocktail recipe",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "recipe preview" },
+    { "type": "text", "id": "title", "label": "Title", "default": "sin libre" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Sin Alma's signature cocktail" },
+    { "type": "text", "id": "garnish", "label": "Garnish / finish", "default": "Plenty of ice & a slice of grapefruit." },
+    { "type": "image_picker", "id": "image", "label": "Cocktail image (optional)", "info": "Transparent PNG or WebP works best. Leave empty for the built-in glass." },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "text", "id": "button_link", "label": "Button link", "info": "For example #scratch" },
+    { "type": "text", "id": "anchor", "label": "Anchor (link with #...)", "default": "recipe" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "Ingredient",
+      "settings": [
+        { "type": "text", "id": "amount", "label": "Amount", "default": "60 ml" },
+        { "type": "text", "id": "name", "label": "Ingredient", "default": "Sarti Rosa" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Cocktail recipe",
+      "blocks": [
+        { "type": "ingredient", "settings": { "amount": "60 ml", "name": "Sarti Rosa" } },
+        { "type": "ingredient", "settings": { "amount": "90 ml", "name": "dry Prosecco or Crémant" } },
+        { "type": "ingredient", "settings": { "amount": "60 ml", "name": "Schweppes Wildberry" } },
+        { "type": "ingredient", "settings": { "amount": "10 ml", "name": "lime juice" } },
+        { "type": "ingredient", "settings": { "amount": "5 ml", "name": "raspberry or hibiscus syrup" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -171,4 +171,175 @@
     reduceMotionMq.addEventListener?.('change', apply);
     apply();
   });
+
+  /* ---- Scroll-in reveal (recipe card etc.) ------------------------------------------ */
+  const revealEls = document.querySelectorAll('[data-sa-reveal]');
+  if (revealEls.length) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      revealEls.forEach((el) => io.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+  }
+
+  /* ---- Scratch card ------------------------------------------------------------------ */
+  document.querySelectorAll('[data-sa-scratch]').forEach((card) => {
+    const foil = card.querySelector('[data-sa-scratch-foil]');
+    const canvas = card.querySelector('[data-sa-scratch-canvas]');
+    if (!foil || !canvas) return;
+    const storeKey = 'sa-scratch-' + card.dataset.saScratch;
+    const threshold = parseFloat(card.dataset.threshold || '0.45');
+    const labels = card.querySelector('[data-sa-scratch-labels]');
+    const title = labels ? labels.content.querySelector('[data-title]').textContent.trim() : 'scratch me free';
+    const sub = labels ? labels.content.querySelector('[data-text]').textContent.trim() : '';
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let revealed = false;
+    let drawing = false;
+    let last = null;
+    let strokes = 0;
+
+    const reveal = (animate) => {
+      if (revealed) return;
+      revealed = true;
+      try { localStorage.setItem(storeKey, '1'); } catch (e) {}
+      const done = () => {
+        card.classList.add('is-revealed');
+        const input = card.querySelector('input[type="email"]');
+        if (input && animate) input.focus({ preventScroll: true });
+      };
+      if (animate && !reduceMotionMq.matches) {
+        foil.classList.add('is-clearing');
+        const r = card.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 'YOU WON');
+        setTimeout(done, 450);
+      } else {
+        done();
+      }
+    };
+
+    try {
+      if (localStorage.getItem(storeKey) === '1') { reveal(false); return; }
+    } catch (e) {}
+
+    const paint = () => {
+      const r = foil.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = r.width, h = r.height;
+      ctx.globalCompositeOperation = 'source-over';
+      // holographic foil
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#fc048c');
+      g.addColorStop(0.35, '#a024d6');
+      g.addColorStop(0.6, '#2f8fe0');
+      g.addColorStop(0.8, '#00d2f0');
+      g.addColorStop(1, '#fc048c');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // brushed metal streaks
+      for (let i = 0; i < 260; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.08).toFixed(3) + ')';
+        ctx.fillRect(0, Math.random() * h, w, 1);
+      }
+      // checker strip top + bottom
+      const sq = 10;
+      for (let x = 0; x < w; x += sq) {
+        for (const y of [0, sq, h - 2 * sq, h - sq]) {
+          if (((x / sq) + (y / sq)) % 2 < 1) {
+            ctx.fillStyle = 'rgba(18,18,18,0.55)';
+            ctx.fillRect(x, y, sq, sq);
+          }
+        }
+      }
+      // sparkles
+      for (let i = 0; i < 70; i++) {
+        const x = Math.random() * w, y = Math.random() * h, s = Math.random() * 2 + 0.5;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + Math.random() * 0.6).toFixed(2) + ')';
+        ctx.fillRect(x, y, s, s);
+      }
+      // labels
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const big = Math.max(16, Math.min(34, w / 18));
+      ctx.font = big + "px 'SA Pixel', monospace";
+      ctx.fillStyle = 'rgba(18,18,18,0.65)';
+      ctx.fillText(title.toUpperCase() + ' ✦', w / 2 + 3, h / 2 - big * 0.3 + 3);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(title.toUpperCase() + ' ✦', w / 2, h / 2 - big * 0.3);
+      if (sub) {
+        ctx.font = Math.max(13, big * 0.5) + "px 'SA Body', Helvetica, Arial, sans-serif";
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillText(sub, w / 2, h / 2 + big * 0.9);
+      }
+      foil.classList.add('is-painted');
+    };
+
+    const fontsReady = document.fonts && document.fonts.load
+      ? Promise.all([document.fonts.load("20px 'SA Pixel'"), document.fonts.load("14px 'SA Body'")]).catch(() => {})
+      : Promise.resolve();
+    fontsReady.then(paint);
+    let resizeT;
+    window.addEventListener('resize', () => {
+      if (revealed || strokes) return;
+      clearTimeout(resizeT);
+      resizeT = setTimeout(paint, 150);
+    });
+
+    const pos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const scratch = (p) => {
+      const radius = Math.max(22, canvas.getBoundingClientRect().width / 22);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = radius * 2;
+      ctx.beginPath();
+      ctx.moveTo((last || p).x, (last || p).y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      last = p;
+    };
+    const cleared = () => {
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      let clear = 0, total = 0;
+      for (let i = 3; i < data.length; i += 4 * 24) { total++; if (data[i] === 0) clear++; }
+      return clear / total;
+    };
+
+    foil.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('[data-sa-scratch-skip]')) return;
+      drawing = true;
+      last = null;
+      foil.classList.add('is-touched');
+      foil.setPointerCapture?.(e.pointerId);
+      scratch(pos(e));
+    });
+    foil.addEventListener('pointermove', (e) => { if (drawing) scratch(pos(e)); });
+    const end = () => {
+      if (!drawing) return;
+      drawing = false;
+      last = null;
+      strokes++;
+      if (cleared() >= threshold) reveal(true);
+    };
+    foil.addEventListener('pointerup', end);
+    foil.addEventListener('pointercancel', end);
+    foil.addEventListener('pointerleave', end);
+
+    const skip = card.querySelector('[data-sa-scratch-skip]');
+    if (skip) skip.addEventListener('click', () => reveal(true));
+  });
 })();
