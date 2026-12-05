@@ -26,11 +26,24 @@
             "url": "https://never-have-i-ever-sinned.sinalma-official.workers.dev",
             "button_label": "insert coin · play"
           }
+        },
+        "sin-tonic": {
+          "type": "game",
+          "settings": {
+            "title": "SIN & TONIC",
+            "slug": "sin-tonic",
+            "tagline": "The Underground Pub Quiz.",
+            "description": "Trivia for ravers. Berlin nights, club legends, techno history and Track ID. Answer fast, build streaks, and the Final Drop counts double.",
+            "meta": "1-12 players · 5 rounds · 25 questions · 20 min",
+            "url": "https://sin-tonic.sinalma-official.workers.dev",
+            "button_label": "insert coin · play"
+          }
         }
       },
       "block_order": [
         "sinlash",
-        "never-have-i-ever-sinned"
+        "never-have-i-ever-sinned",
+        "sin-tonic"
       ],
       "settings": {}
     }
