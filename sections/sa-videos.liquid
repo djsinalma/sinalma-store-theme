@@ -34,7 +34,11 @@
       featured: true,
       autoplay: section.settings.featured_autoplay,
       sound_on_label: section.settings.sound_on_label,
-      sound_off_label: section.settings.sound_off_label
+      sound_off_label: section.settings.sound_off_label,
+      buy: section.settings.show_buy,
+      product: section.settings.featured_product,
+      buy_label: section.settings.buy_label,
+      buy_soon: section.settings.buy_soon
     -%}
 
     {%- if section.blocks.size > 0 -%}
@@ -47,7 +51,11 @@
               meta: block.settings.meta,
               image: block.settings.image,
               soon: section.settings.soon_label,
-              featured: false
+              featured: false,
+              buy: section.settings.show_buy,
+              product: block.settings.product,
+              buy_label: section.settings.buy_label,
+              buy_soon: section.settings.buy_soon
             -%}
           </div>
         {%- endfor -%}
@@ -92,6 +100,11 @@
     { "type": "checkbox", "id": "featured_autoplay", "label": "Play muted on a loop when the page opens", "default": true, "info": "Not for visitors who turned off motion; they get a play button." },
     { "type": "text", "id": "sound_on_label", "label": "Sound on button", "default": "sound on" },
     { "type": "text", "id": "sound_off_label", "label": "Sound off button", "default": "sound off" },
+    { "type": "product", "id": "featured_product", "label": "WAV product to sell", "info": "Digital product with the song's WAV file. Without one, the buy button shows as coming soon." },
+    { "type": "header", "content": "Buy buttons" },
+    { "type": "checkbox", "id": "show_buy", "label": "Show buy buttons", "default": true },
+    { "type": "text", "id": "buy_label", "label": "Buy button label", "default": "buy wav" },
+    { "type": "text", "id": "buy_soon", "label": "Tag while no product is set", "default": "soon" },
     { "type": "header", "content": "More" },
     { "type": "text", "id": "soon_label", "label": "Label for videos without a link", "default": "coming soon" },
     {
@@ -120,7 +133,8 @@
         { "type": "text", "id": "title", "label": "Title", "default": "such a vibe" },
         { "type": "text", "id": "url", "label": "YouTube link", "info": "Leave empty to show a coming soon tile." },
         { "type": "text", "id": "meta", "label": "Info line" },
-        { "type": "image_picker", "id": "image", "label": "Poster image (optional)" }
+        { "type": "image_picker", "id": "image", "label": "Poster image (optional)" },
+        { "type": "product", "id": "product", "label": "WAV product to sell" }
       ]
     }
   ],

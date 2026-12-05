@@ -36,6 +36,8 @@
   }
 {%- endstyle -%}
 
+{%- comment -%} Sin Alma: an empty collection (e.g. digital before its products exist) shows no grid at all. {%- endcomment -%}
+{%- if collection.all_products_count > 0 -%}
 <collection-component
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
   data-collection-id="{{ collection.id }}"
@@ -199,6 +201,7 @@
     {%- endif -%}
   </div>
 </collection-component>
+{%- endif -%}
 
 {% schema %}
 {
