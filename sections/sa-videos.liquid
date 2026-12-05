@@ -31,7 +31,10 @@
       image: section.settings.featured_image,
       badge: section.settings.featured_badge,
       soon: section.settings.soon_label,
-      featured: true
+      featured: true,
+      autoplay: section.settings.featured_autoplay,
+      sound_on_label: section.settings.sound_on_label,
+      sound_off_label: section.settings.sound_off_label
     -%}
 
     {%- if section.blocks.size > 0 -%}
@@ -86,13 +89,16 @@
     { "type": "text", "id": "featured_meta", "label": "Info line", "default": "official music video" },
     { "type": "text", "id": "featured_badge", "label": "Badge", "default": "highlight" },
     { "type": "image_picker", "id": "featured_image", "label": "Poster image (optional)", "info": "Leave empty to use the YouTube thumbnail." },
+    { "type": "checkbox", "id": "featured_autoplay", "label": "Play muted on a loop when the page opens", "default": true, "info": "Not for visitors who turned off motion; they get a play button." },
+    { "type": "text", "id": "sound_on_label", "label": "Sound on button", "default": "sound on" },
+    { "type": "text", "id": "sound_off_label", "label": "Sound off button", "default": "sound off" },
     { "type": "header", "content": "More" },
     { "type": "text", "id": "soon_label", "label": "Label for videos without a link", "default": "coming soon" },
     {
       "type": "richtext",
       "id": "privacy_note",
       "label": "Privacy note",
-      "default": "<p>Videos load from YouTube only after you press play. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
+      "default": "<p>Videos are played via YouTube. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
     },
     {
       "type": "text",

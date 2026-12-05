@@ -357,6 +357,48 @@
       btn.replaceWith(frame);
     });
   });
+  // Featured video: muted autoplay loop once near the viewport, with a sound toggle.
+  document.querySelectorAll('[data-sa-yt-auto]').forEach((holder) => {
+    if (reduceMotionMq.matches) { holder.remove(); return; }
+    const id = holder.dataset.saYtAuto;
+    const frameBox = holder.parentElement;
+    const sound = frameBox.querySelector('[data-sa-yt-sound]');
+    const playBtn = frameBox.querySelector('[data-sa-yt]');
+    let frame;
+    const cmd = (func, args) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*');
+    const start = () => {
+      frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
+        '?autoplay=1&mute=1&loop=1&playlist=' + encodeURIComponent(id) +
+        '&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+      frame.title = holder.dataset.title || 'YouTube video';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.tabIndex = -1;
+      frame.addEventListener('load', () => {
+        frameBox.classList.add('is-autoplaying');
+        if (playBtn) playBtn.hidden = true;
+        if (sound) sound.hidden = false;
+      });
+      holder.appendChild(frame);
+    };
+    if (sound) {
+      sound.addEventListener('click', () => {
+        const on = sound.getAttribute('aria-pressed') !== 'true';
+        sound.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) { cmd('unMute'); cmd('setVolume', [100]); cmd('playVideo'); } else { cmd('mute'); }
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '300px 0px' });
+      io.observe(frameBox);
+    } else {
+      start();
+    }
+  });
+
   // Empty titles: fill in from YouTube oEmbed (title only, no cookies). Hidden if it fails.
   document.querySelectorAll('[data-sa-yt-title]').forEach((el) => {
     const id = el.dataset.saYtTitle;

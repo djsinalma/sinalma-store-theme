@@ -630,3 +630,26 @@
 .sa-vault .sa-dl--product .sa-dl__link { display: inline-flex; min-width: auto; padding: 0 1.6rem; }
 .sa-dl--product .sa-dl__title { color: inherit; text-decoration: none; }
 .sa-dl--product .sa-dl__title:hover { color: var(--sa-pink); }
+
+/* Category chips (collection pages) */
+.sa-chips__list { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.sa-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 4rem;
+  padding: 0 1.8rem;
+  border: 1px solid rgba(var(--sa-pink-rgb), 0.5);
+  color: #fff;
+  font-family: var(--sa-font-display);
+  font-size: 1.5rem;
+  text-transform: lowercase;
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 0.8rem, 100% 100%, 0.8rem 100%, 0 calc(100% - 0.8rem));
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.sa-chip:hover, .sa-chip:focus-visible { border-color: var(--sa-pink); background: rgba(var(--sa-pink-rgb), 0.15); }
+.sa-chip.is-active { background: var(--sa-pink); border-color: var(--sa-pink); color: var(--sa-bg); }
+@media screen and (max-width: 749px) {
+  .sa-chips__list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.4rem; }
+  .sa-chip { white-space: nowrap; }
+}

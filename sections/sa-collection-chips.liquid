@@ -1,0 +1,104 @@
+{%- comment -%}
+  Sin Alma · Category chips on collection pages (e.g. merch > clothing / accessories).
+  Source: the sub-links of the menu item that points to this collection (or to its parent).
+  So adding "clothing" and "accessories" under "merch" in the main menu makes the chips
+  appear on /collections/merch and on each sub-collection, with "all" leading back.
+  Fallback without sub-links: one chip per product type in the collection (uses the
+  product type filter, so only where that filter is on in Search & Discovery).
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign parent = nil
+  assign menu = linklists[section.settings.menu]
+  if collection and menu
+    for link in menu.links
+      if link.links.size > 0
+        if link.url == collection.url
+          assign parent = link
+          break
+        endif
+        for child in link.links
+          if child.url == collection.url
+            assign parent = link
+          endif
+        endfor
+        if parent
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  assign has_type_filter = false
+  for f in collection.filters
+    if f.param_name == 'filter.p.product_type'
+      assign has_type_filter = true
+    endif
+  endfor
+
+  assign use_types = false
+  if parent == nil and has_type_filter and collection and section.settings.type_fallback and collection.all_types.size > 1
+    if section.settings.fallback_handles == blank
+      assign use_types = true
+    else
+      assign handles = section.settings.fallback_handles | split: ','
+      for h in handles
+        if collection.handle == h
+          assign use_types = true
+        endif
+      endfor
+    endif
+  endif
+
+  assign active_type = ''
+  for f in collection.filters
+    if f.param_name == 'filter.p.product_type'
+      for v in f.active_values
+        assign active_type = v.value
+      endfor
+    endif
+  endfor
+-%}
+
+{%- if parent or use_types -%}
+  <nav class="sa-chips page-width section-{{ section.id }}-padding" aria-label="{{ section.settings.label | escape }}">
+    <ul class="sa-chips__list" role="list">
+      {%- if parent -%}
+        <li><a class="sa-chip{% if parent.url == collection.url %} is-active{% endif %}" href="{{ parent.url }}"{% if parent.url == collection.url %} aria-current="page"{% endif %}>{{ section.settings.all_label | escape }}</a></li>
+        {%- for child in parent.links -%}
+          <li><a class="sa-chip{% if child.url == collection.url %} is-active{% endif %}" href="{{ child.url }}"{% if child.url == collection.url %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+        {%- endfor -%}
+      {%- else -%}
+        <li><a class="sa-chip{% if active_type == blank %} is-active{% endif %}" href="{{ collection.url }}">{{ section.settings.all_label | escape }}</a></li>
+        {%- for t in collection.all_types -%}
+          {%- if t != blank -%}
+            <li><a class="sa-chip{% if active_type == t %} is-active{% endif %}" href="{{ collection.url }}?filter.p.product_type={{ t | url_encode }}">{{ t | downcase | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </nav>
+{%- endif -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding { padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Category chips",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu", "info": "Chips come from the sub-links of the menu item that links to this collection, e.g. merch > clothing, accessories." },
+    { "type": "text", "id": "all_label", "label": "Label for all", "default": "all" },
+    { "type": "text", "id": "label", "label": "Accessible name", "default": "Categories" },
+    { "type": "checkbox", "id": "type_fallback", "label": "Without sub-links: show product types", "default": true },
+    { "type": "text", "id": "fallback_handles", "label": "Product types only on these collections (handles, comma separated)", "default": "merch" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 60, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 8 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 60, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 8 }
+  ],
+  "presets": [{ "name": "SA · Category chips" }]
+}
+{% endschema %}
