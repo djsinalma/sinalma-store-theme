@@ -211,9 +211,10 @@
       revealed = true;
       try { localStorage.setItem(storeKey, '1'); } catch (e) {}
       const done = () => {
+        try { window.getSelection().removeAllRanges(); } catch (e) {}
         card.classList.add('is-revealed');
         const input = card.querySelector('input[type="email"]');
-        if (input && animate) input.focus({ preventScroll: true });
+        if (input && animate && !('noFocus' in card.dataset)) input.focus({ preventScroll: true });
       };
       if (animate && !reduceMotionMq.matches) {
         foil.classList.add('is-clearing');
@@ -321,6 +322,7 @@
 
     foil.addEventListener('pointerdown', (e) => {
       if (e.target.closest('[data-sa-scratch-skip]')) return;
+      e.preventDefault();
       drawing = true;
       last = null;
       foil.classList.add('is-touched');
@@ -341,5 +343,40 @@
 
     const skip = card.querySelector('[data-sa-scratch-skip]');
     if (skip) skip.addEventListener('click', () => reveal(true));
+  });
+
+  /* ---- Click-to-load YouTube + set players ---------------------------------------- */
+  document.querySelectorAll('[data-sa-yt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(btn.dataset.saYt) + '?autoplay=1&rel=0&modestbranding=1';
+      frame.title = btn.dataset.title || 'YouTube video';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      btn.replaceWith(frame);
+    });
+  });
+  // Empty titles: fill in from YouTube oEmbed (title only, no cookies). Hidden if it fails.
+  document.querySelectorAll('[data-sa-yt-title]').forEach((el) => {
+    const id = el.dataset.saYtTitle;
+    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { credentials: 'omit' })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => {
+        const t = (d.title || '').replace(/^\s*sin\s*alma\s*[-–|:]\s*/i, '');
+        el.textContent = t;
+        const btn = el.closest('.sa-video, .sa-set')?.querySelector('[data-sa-yt]');
+        if (btn) { btn.dataset.title = t; btn.setAttribute('aria-label', 'Play ' + t); }
+      })
+      .catch(() => { el.hidden = true; });
+  });
+  const setAudios = document.querySelectorAll('.sa-set__audio');
+  setAudios.forEach((audio) => {
+    const item = audio.closest('.sa-set');
+    audio.addEventListener('play', () => {
+      setAudios.forEach((other) => { if (other !== audio) other.pause(); });
+      item && item.classList.add('is-playing');
+    });
+    ['pause', 'ended'].forEach((ev) => audio.addEventListener(ev, () => item && item.classList.remove('is-playing')));
   });
 })();

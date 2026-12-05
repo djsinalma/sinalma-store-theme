@@ -1,0 +1,177 @@
+{%- comment -%}
+  Sin Alma · Afterhours DJ sets. Each set can have a YouTube video (click to load), a cover,
+  an in-page audio player (loads only on play), a download button and an external listen link.
+  Shopify Files caps non-image uploads at 20 MB: long sets need a Digital Downloads product
+  (pick it under "Product") or an external link (Dropbox, SoundCloud, Bandcamp...).
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+{{ 'section-sa-media.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign sa_show = true
+  if collection and section.settings.collection_handle != blank and collection.handle != section.settings.collection_handle
+    assign sa_show = false
+  endif
+-%}
+{%- if sa_show -%}
+<div
+  id="{{ section.settings.anchor | default: 'afterhours' | handleize }}"
+  class="sa-media sa-sets color-{{ section.settings.color_scheme }}"
+  data-sa-reveal
+>
+  <span class="sa-sets__moon" aria-hidden="true"></span>
+  <div class="page-width section-{{ section.id }}-padding">
+    <div class="sa-media__head">
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="sa-media__text rte">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+
+    <ol class="sa-sets__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign has_audio = false
+          if block.settings.audio_url != blank
+            assign has_audio = true
+          endif
+          assign product_url = ''
+          if block.settings.product != blank
+            assign product_url = block.settings.product.url
+          endif
+          assign has_video = false
+          if block.settings.youtube_url != blank
+            assign has_video = true
+          endif
+        -%}
+        <li class="sa-set{% if has_video %} sa-set--video{% endif %}" style="--i: {{ forloop.index }};" {{ block.shopify_attributes }}>
+          <div class="sa-set__cover">
+            {%- if has_video -%}
+              {%- render 'sa-youtube', url: block.settings.youtube_url, title: block.settings.title, image: block.settings.image, frame_only: true -%}
+            {%- elsif block.settings.image != blank -%}
+              {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 600', sizes: '(min-width: 750px) 20rem, 40vw', alt: '' }}
+            {%- else -%}
+              <span class="sa-set__vinyl" aria-hidden="true"><span class="sa-pixel">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span></span>
+            {%- endif -%}
+          </div>
+          <div class="sa-set__body">
+            <p class="sa-set__meta sa-pixel">
+              <span>{{ section.settings.number_prefix | escape }}{{ forloop.length | minus: forloop.index | plus: 1 | prepend: '0' | slice: -2, 2 }}</span>
+              {%- if block.settings.meta != blank -%}<span>{{ block.settings.meta | escape }}</span>{%- endif -%}
+              {%- if block.settings.duration != blank -%}<span class="sa-set__dur">{{ block.settings.duration | escape }}</span>{%- endif -%}
+            </p>
+            {%- liquid
+              assign yt_id = ''
+              if has_video and block.settings.title == blank
+                assign yt_id = block.settings.youtube_url | split: 'youtu.be/' | last | split: 'v=' | last | split: '?' | first | split: '&' | first | strip
+              endif
+            -%}
+            <h3 class="sa-set__title"{% if yt_id != blank %} data-sa-yt-title="{{ yt_id | escape }}"{% endif %}>{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}<p class="sa-set__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+
+            {%- if has_audio -%}
+              <audio class="sa-set__audio" controls preload="none" src="{{ block.settings.audio_url }}"></audio>
+            {%- endif -%}
+
+            <div class="sa-set__actions">
+              {%- if has_audio -%}
+                <a class="button button--primary" href="{{ block.settings.audio_url }}" download>
+                  {{- section.settings.download_label | escape -}}
+                </a>
+              {%- elsif product_url != blank -%}
+                <a class="button button--primary" href="{{ product_url }}">
+                  {{- section.settings.download_label | escape -}}
+                </a>
+              {%- else -%}
+                <span class="button button--primary sa-set__disabled" aria-disabled="true">
+                  {{- section.settings.download_label | escape }} <span class="sa-set__soon-tag sa-pixel">{{ section.settings.soon_label | escape }}</span>
+                </span>
+              {%- endif -%}
+              {%- if block.settings.listen_url != blank -%}
+                <a class="button button--secondary" href="{{ block.settings.listen_url }}" target="_blank" rel="noopener">
+                  {{- section.settings.listen_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ol>
+    {%- if section.settings.privacy_note != blank -%}
+      <div class="sa-media__note rte">{{ section.settings.privacy_note }}</div>
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Afterhours sets",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "after dark" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "afterhours" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>My afterhours sets. Press play or take them with you.</p>" },
+    { "type": "text", "id": "download_label", "label": "Download button", "default": "download" },
+    { "type": "text", "id": "listen_label", "label": "Listen button", "default": "listen" },
+    { "type": "text", "id": "soon_label", "label": "Tag on download buttons without a file", "default": "soon" },
+    { "type": "text", "id": "number_prefix", "label": "Number prefix", "default": "vol. " },
+    {
+      "type": "richtext",
+      "id": "privacy_note",
+      "label": "Privacy note",
+      "default": "<p>Videos load from YouTube only after you press play. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
+    },
+    {
+      "type": "text",
+      "id": "collection_handle",
+      "label": "Only show on collection (handle)",
+      "info": "On collection pages, this section only shows on the collection with this handle. Leave empty to always show.",
+      "default": "digital"
+    },
+    { "type": "text", "id": "anchor", "label": "Anchor (link with #...)", "default": "afterhours" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "set",
+      "name": "Set",
+      "settings": [
+        { "type": "text", "id": "youtube_url", "label": "YouTube link", "info": "Plays the set right on the page (loads only after a click)." },
+        { "type": "text", "id": "title", "label": "Title", "info": "Leave empty to use the YouTube title." },
+        { "type": "text", "id": "meta", "label": "Info (place / date)" },
+        { "type": "text", "id": "duration", "label": "Length", "info": "For example 1:12:00" },
+        { "type": "text", "id": "text", "label": "Short text" },
+        { "type": "image_picker", "id": "image", "label": "Cover" },
+        { "type": "url", "id": "audio_url", "label": "Audio file link (MP3)", "info": "Upload in Content > Files (max 20 MB) or paste a direct link. Adds a player and a download button." },
+        { "type": "product", "id": "product", "label": "Or: download product", "info": "For big files: a free Digital Downloads product. The download button links to it." },
+        { "type": "url", "id": "listen_url", "label": "Listen link (SoundCloud, Mixcloud...)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Afterhours sets",
+      "blocks": [
+        { "type": "set", "settings": { "title": "afterhours vol. 01" } },
+        { "type": "set", "settings": { "title": "afterhours vol. 02" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

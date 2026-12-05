@@ -212,6 +212,61 @@
   to { transform: translate(8rem, -4rem) scale(1.15); }
 }
 
+/* Title as the Sin Libre logo (Planet Kosmos wordmark SVG) */
+.sa-recipe__title--logo { display: block; width: min(100%, 54rem); margin: 1.6rem 0 2rem; }
+.sa-recipe__title--logo .sa-recipe__title-text {
+  display: block;
+  background: none;
+  color: #fff;
+  filter: drop-shadow(0 0.2rem 1.4rem rgba(var(--sa-pink-rgb), 0.55));
+}
+.sa-recipe__title--logo .sa-recipe__orbit { height: 210%; }
+.sa-wordmark { display: block; width: 100%; height: auto; }
+
+/* Scratch to reveal */
+.sa-recipe__head { position: relative; max-width: 64rem; margin-bottom: 2.8rem; }
+.sa-recipe__intro { color: rgba(255, 255, 255, 0.8); }
+.sa-recipe--scratch .sa-recipe__stage {
+  position: relative;
+  padding: clamp(2rem, 4vw, 4rem);
+  border: 2px solid rgba(var(--sa-pink-rgb), 0.45);
+  clip-path: polygon(0 0, calc(100% - 2.4rem) 0, 100% 2.4rem, 100% 100%, 2.4rem 100%, 0 calc(100% - 2.4rem));
+  background: rgba(12, 6, 9, 0.35);
+}
+.sa-recipe__foil { min-height: 100%; }
+.sa-recipe.is-revealed .sa-recipe__foil { display: none; }
+/* Email signup under the recipe */
+.sa-recipe__signup {
+  position: relative;
+  max-width: 60rem;
+  margin: 3.2rem auto 0;
+  text-align: center;
+}
+.js .sa-recipe--scratch:not(.is-revealed) .sa-recipe__signup { display: none; }
+.sa-recipe.is-revealed .sa-recipe__signup { animation: sa-pop-in 0.6s var(--sa-ease-pop) 0.5s both; }
+.sa-recipe__signup-title {
+  margin: 0;
+  font-family: var(--sa-font-display);
+  font-size: clamp(2.4rem, 3.6vw, 3.6rem);
+  text-transform: lowercase;
+  color: #fff;
+  text-shadow: 0.3rem 0.3rem 0 var(--sa-pink);
+}
+.sa-recipe__signup-text { margin: 0.6rem 0 1.4rem; color: rgba(255, 255, 255, 0.8); }
+.sa-recipe__form-row { display: flex; gap: 1rem; }
+.sa-recipe__form-row .sa-vault__input { flex: 1 1 auto; min-width: 0; }
+.sa-recipe__consent { margin-top: 1.2rem; font-size: 1.2rem; color: rgba(255, 255, 255, 0.55); }
+.sa-recipe__consent p { margin: 0; }
+.sa-recipe__sent-ui { display: none; flex-direction: column; align-items: center; gap: 1.6rem; }
+.sa-recipe__sent { margin: 0; color: var(--sa-pink); font-size: 1.4rem; letter-spacing: 0.12em; }
+.sa-recipe__downloads { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; }
+.sa-recipe.is-sent .sa-recipe__form-ui { display: none; }
+.sa-recipe.is-sent .sa-recipe__sent-ui { display: flex; }
+
+@media screen and (max-width: 749px) {
+  .sa-recipe__form-row { flex-direction: column; }
+}
+
 @media screen and (max-width: 989px) {
   .sa-recipe__grid { grid-template-columns: 1fr; }
   .sa-recipe__visual { order: -1; }
@@ -224,4 +279,5 @@
   .sa-recipe__bubble { display: none; }
   .js .sa-recipe .sa-recipe__row,
   .js .sa-recipe .sa-recipe__garnish { opacity: 1; transform: none; }
+  .sa-recipe.is-revealed .sa-recipe__signup { animation: none; }
 }

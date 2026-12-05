@@ -8,19 +8,6 @@
         "color_scheme": "scheme-1"
       }
     },
-    "scratch": {
-      "type": "sa-scratch-card",
-      "settings": {
-        "eyebrow": "bonus round",
-        "heading": "scratch & sip",
-        "text": "<p>Something sweet is hiding under the foil. Scratch it free.</p>",
-        "tag": "sin-libre",
-        "wallpaper_url": "/collections/free",
-        "color_scheme": "scheme-1",
-        "padding_top": 24,
-        "padding_bottom": 40
-      }
-    },
     "recipe": {
       "type": "sa-recipe",
       "blocks": {
@@ -68,15 +55,22 @@
         "i5"
       ],
       "settings": {
-        "eyebrow": "recipe preview",
+        "eyebrow": "secret recipe",
         "title": "sin libre",
         "subtitle": "Sin Alma's signature cocktail",
         "garnish": "Plenty of ice & a slice of grapefruit.",
-        "button_label": "get the full recipe",
-        "button_link": "#scratch",
         "color_scheme": "scheme-1",
         "padding_top": 48,
-        "padding_bottom": 48
+        "padding_bottom": 48,
+        "scratch_to_reveal": true,
+        "scratch_eyebrow": "bonus round",
+        "scratch_heading": "scratch & sip",
+        "scratch_text": "<p>Something sweet is hiding under the foil. Scratch it free.</p>",
+        "use_wordmark": true,
+        "show_signup": true,
+        "tag": "sin-libre",
+        "wallpaper_url": "/collections/free",
+        "collection_handle": "digital"
       }
     },
     "product-grid": {
@@ -98,12 +92,136 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
+    },
+    "videos": {
+      "type": "sa-videos",
+      "blocks": {
+        "v1": {
+          "type": "video",
+          "settings": {
+            "title": "",
+            "url": "https://youtu.be/g4FxUrW3yvE"
+          }
+        },
+        "v2": {
+          "type": "video",
+          "settings": {
+            "title": "",
+            "url": "https://youtu.be/l5rHd-MYbR4"
+          }
+        },
+        "v3": {
+          "type": "video",
+          "settings": {
+            "title": "",
+            "url": "https://youtu.be/LKlUXucmJaw"
+          }
+        },
+        "v4": {
+          "type": "video",
+          "settings": {
+            "title": "",
+            "url": "https://youtu.be/sHx2m2qsZfY"
+          }
+        },
+        "v5": {
+          "type": "video",
+          "settings": {
+            "title": "",
+            "url": "https://youtu.be/FpLhu66sjHY"
+          }
+        },
+        "v6": {
+          "type": "video",
+          "settings": {
+            "title": "",
+            "url": "https://youtu.be/29oq5YnVeBA"
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2",
+        "v3",
+        "v4",
+        "v5",
+        "v6"
+      ],
+      "settings": {
+        "eyebrow": "now playing",
+        "heading": "music videos",
+        "featured_url": "https://youtu.be/MhHa6k6qDKE",
+        "featured_title": "a deal with god",
+        "featured_meta": "official music video",
+        "featured_badge": "highlight",
+        "collection_handle": "digital",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "afterhours": {
+      "type": "sa-sets",
+      "blocks": {
+        "s1": {
+          "type": "set",
+          "settings": {
+            "youtube_url": "https://youtu.be/k-_ctgsyygY",
+            "title": ""
+          }
+        },
+        "s2": {
+          "type": "set",
+          "settings": {
+            "youtube_url": "https://youtu.be/KFlAmF_Gt2s",
+            "title": ""
+          }
+        },
+        "s3": {
+          "type": "set",
+          "settings": {
+            "youtube_url": "https://youtu.be/LvOcYMSKf5s",
+            "title": ""
+          }
+        },
+        "s4": {
+          "type": "set",
+          "settings": {
+            "youtube_url": "https://youtu.be/4vdg7vMy96g",
+            "title": ""
+          }
+        },
+        "s5": {
+          "type": "set",
+          "settings": {
+            "youtube_url": "https://youtu.be/LVGo2W9BT6Q",
+            "title": ""
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "settings": {
+        "eyebrow": "after dark",
+        "heading": "afterhours",
+        "text": "<p>My afterhours sets. Press play or take them with you.</p>",
+        "collection_handle": "digital",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 64
+      }
     }
   },
   "order": [
     "banner",
-    "scratch",
     "recipe",
+    "videos",
+    "afterhours",
     "product-grid"
   ]
 }

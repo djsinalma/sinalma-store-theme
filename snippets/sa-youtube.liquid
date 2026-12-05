@@ -1,0 +1,53 @@
+{%- comment -%}
+  Privacy-friendly YouTube player: shows a poster and only loads the video
+  (from youtube-nocookie.com) after a click. Without a link it shows a "coming soon" tile.
+  Params: url (YouTube link), title, meta, image (optional poster), featured (bool), soon (label),
+  frame_only (bool: just the player). An empty title is filled in from YouTube by sinalma.js.
+{%- endcomment -%}
+{%- liquid
+  assign yt_id = ''
+  if url contains 'youtu.be/'
+    assign yt_id = url | split: 'youtu.be/' | last | split: '?' | first | split: '&' | first
+  elsif url contains 'v='
+    assign yt_id = url | split: 'v=' | last | split: '&' | first | split: '#' | first
+  elsif url contains '/embed/'
+    assign yt_id = url | split: '/embed/' | last | split: '?' | first
+  elsif url contains '/shorts/'
+    assign yt_id = url | split: '/shorts/' | last | split: '?' | first
+  endif
+  assign yt_id = yt_id | strip
+-%}
+{%- unless frame_only -%}<article class="sa-video{% if featured %} sa-video--featured{% endif %}{% if yt_id == blank %} sa-video--soon{% endif %}">{%- endunless %}
+  <div class="sa-video__frame">
+    {%- if yt_id != blank -%}
+      <button
+        type="button"
+        class="sa-video__play"
+        data-sa-yt="{{ yt_id | escape }}"
+        data-title="{{ title | escape }}"
+        aria-label="Play {{ title | default: 'video' | escape }}"
+      >
+        {%- if image != blank -%}
+          {{ image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '480, 800, 1200, 1600', sizes: '(min-width: 990px) 70vw, 100vw', alt: '', class: 'sa-video__poster' }}
+        {%- elsif featured -%}
+          <img class="sa-video__poster" src="https://i.ytimg.com/vi/{{ yt_id | escape }}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{{ yt_id | escape }}/hqdefault.jpg'" alt="" loading="lazy" width="1280" height="720">
+        {%- else -%}
+          <img class="sa-video__poster" src="https://i.ytimg.com/vi/{{ yt_id | escape }}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        {%- endif -%}
+        <span class="sa-video__btn" aria-hidden="true"><span></span></span>
+      </button>
+    {%- else -%}
+      <div class="sa-video__placeholder" aria-hidden="true">
+        <span class="sa-video__noise"></span>
+        <span class="sa-pixel">{{ soon | default: 'coming soon' | escape }}</span>
+      </div>
+    {%- endif -%}
+  </div>
+  {%- unless frame_only -%}
+  <div class="sa-video__body">
+    {%- if featured -%}<p class="sa-video__badge sa-pixel">{{ badge | default: 'new' | escape }}</p>{%- endif -%}
+    <h3 class="sa-video__title"{% if title == blank and yt_id != blank %} data-sa-yt-title="{{ yt_id | escape }}"{% endif %}>{{ title | escape }}</h3>
+    {%- if meta != blank -%}<p class="sa-video__meta">{{ meta | escape }}</p>{%- endif -%}
+  </div>
+</article>
+  {%- endunless -%}
