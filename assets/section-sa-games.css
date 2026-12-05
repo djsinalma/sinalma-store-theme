@@ -27,3 +27,4 @@
   .sa-games__frame-wrap { border-radius: 10px; margin: 0 -0.5rem; }
   .sa-games__frame { height: calc(100svh - 90px); }
 }
+.sa-game__mark { width: 82%; height: auto; position: relative; filter: drop-shadow(0 0 14px rgba(252, 4, 140, 0.45)); }

@@ -21,6 +21,8 @@
           <div class="sa-game__screen">
             {%- if block.settings.image != blank -%}
               {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', class: 'sa-game__img', alt: block.settings.title }}
+            {%- elsif block.settings.slug == 'sinlash' -%}
+              <img class="sa-game__mark" src="{{ 'sa-sinlash-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="220" loading="lazy">
             {%- else -%}
               <span class="sa-game__logo">{{ block.settings.title | escape }}</span>
             {%- endif -%}
