@@ -102,7 +102,7 @@
             "text": "Free downloads. Just drop your email.",
             "badge": "free",
             "cta": "unlock",
-            "link": "#free-downloads",
+            "link": "/collections/free",
             "accent": "cyan"
           }
         }
@@ -236,6 +236,34 @@
         "color_scheme": "scheme-1",
         "heading": "sin alma"
       }
+    },
+    "free_drops": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "free downloads",
+        "heading_size": "h1",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "free",
+        "products_to_show": 8,
+        "columns_desktop": 3,
+        "color_scheme": "scheme-1",
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "swipe_on_mobile": false,
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "padding_top": 32,
+        "padding_bottom": 48
+      }
     }
   },
   "order": [
@@ -243,6 +271,7 @@
     "ticker",
     "tracks",
     "featured_collection",
+    "free_drops",
     "vault",
     "ticker_2",
     "mainsite"
