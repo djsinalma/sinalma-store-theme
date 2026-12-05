@@ -23,6 +23,8 @@
               {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', class: 'sa-game__img', alt: block.settings.title }}
             {%- elsif block.settings.slug == 'sinlash' -%}
               <img class="sa-game__mark" src="{{ 'sa-sinlash-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="220" loading="lazy">
+            {%- elsif block.settings.slug == 'never-have-i-ever-sinned' -%}
+              <img class="sa-game__mark" src="{{ 'sa-nhies-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="230" loading="lazy">
             {%- else -%}
               <span class="sa-game__logo">{{ block.settings.title | escape }}</span>
             {%- endif -%}
