@@ -1,9 +1,13 @@
 {%- comment -%}
-  Sin Alma · Animated cocktail recipe card (Sin Libre).
-  Bubbles, glow, light sweep and drifting smoke are CSS only; rows slide in when the
-  section scrolls into view. Everything stays still for prefers-reduced-motion.
+  Sin Alma · Sin Libre cocktail recipe, hidden under a scratch-off foil.
+  Visitors scratch the foil to reveal the animated recipe (bubbles, glow, light sweep, smoke:
+  CSS only). Below it, an optional email signup (Shopify customer with marketing consent and
+  tags) sends the recipe card + wallpaper; the email itself is a Shopify Email automation on
+  the customer tag. Without JS, or once revealed (remembered per browser), the recipe shows
+  directly. Everything stays still for prefers-reduced-motion.
 {%- endcomment -%}
 {{ 'section-sa.css' | asset_url | stylesheet_tag }}
+{{ 'section-sa-scratch.css' | asset_url | stylesheet_tag }}
 {{ 'section-sa-recipe.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
@@ -11,74 +15,196 @@
   if collection and section.settings.collection_handle != blank and collection.handle != section.settings.collection_handle
     assign sa_show = false
   endif
+  assign scratch = section.settings.scratch_to_reveal
+  assign signup = section.settings.show_signup
 -%}
 {%- if sa_show -%}
-<div
-  id="{{ section.settings.anchor | default: 'recipe' | handleize }}"
-  class="sa-recipe color-{{ section.settings.color_scheme }}"
-  data-sa-reveal
->
-  <span class="sa-recipe__smoke sa-recipe__smoke--1" aria-hidden="true"></span>
-  <span class="sa-recipe__smoke sa-recipe__smoke--2" aria-hidden="true"></span>
-  <span class="sa-recipe__smoke sa-recipe__smoke--3" aria-hidden="true"></span>
+{%- assign recipe_form_id = 'SaRecipe-' | append: section.id -%}
+{%- comment -%} Always a customer form, so the signup below can post; harmless without it. {%- endcomment -%}
+{%- form 'customer', id: recipe_form_id, class: 'sa-recipe-form' -%}
+  {%- liquid
+    assign sent = false
+    assign start_open = false
+    if form.posted_successfully?
+      assign sent = true
+      assign start_open = true
+    endif
+    if form.errors
+      assign start_open = true
+    endif
+    unless scratch
+      assign start_open = true
+    endunless
+  -%}
+  <div
+    id="{{ section.settings.anchor | default: 'recipe' | handleize }}"
+    class="sa-recipe color-{{ section.settings.color_scheme }}{% if scratch %} sa-recipe--scratch{% endif %}{% if start_open %} is-revealed{% endif %}{% if sent %} is-sent{% endif %}"
+    data-sa-reveal
+    {% if scratch %}
+      data-sa-scratch="{{ section.settings.tag | handleize | default: section.id }}"
+      data-threshold="0.35"
+      data-no-focus
+    {% endif %}
+  >
+    <span class="sa-recipe__smoke sa-recipe__smoke--1" aria-hidden="true"></span>
+    <span class="sa-recipe__smoke sa-recipe__smoke--2" aria-hidden="true"></span>
+    <span class="sa-recipe__smoke sa-recipe__smoke--3" aria-hidden="true"></span>
 
-  <div class="page-width sa-recipe__grid section-{{ section.id }}-padding">
-    <div class="sa-recipe__copy">
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <div class="page-width section-{{ section.id }}-padding">
+      {%- if scratch -%}
+        <div class="sa-recipe__head">
+          {%- if section.settings.scratch_eyebrow != blank -%}
+            <p class="sa-eyebrow">{{ section.settings.scratch_eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.scratch_heading != blank -%}
+            <h2 class="sa-heading h1">{{ section.settings.scratch_heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.scratch_text != blank -%}
+            <div class="sa-recipe__intro rte">{{ section.settings.scratch_text }}</div>
+          {%- endif -%}
+        </div>
       {%- endif -%}
-      <h2 class="sa-recipe__title">
-        <span class="sa-recipe__orbit" aria-hidden="true"><span class="sa-recipe__spark"></span></span>
-        <span class="sa-recipe__title-text">{{ section.settings.title | escape }}</span>
-      </h2>
-      {%- if section.settings.subtitle != blank -%}
-        <p class="sa-recipe__subtitle">{{ section.settings.subtitle | escape }}</p>
-      {%- endif -%}
 
-      <ul class="sa-recipe__list" role="list">
-        {%- for block in section.blocks -%}
-          <li class="sa-recipe__row" style="--i: {{ forloop.index }};" {{ block.shopify_attributes }}>
-            <span class="sa-recipe__amount sa-pixel">{{ block.settings.amount | escape }}</span>
-            <span class="sa-recipe__name">{{ block.settings.name | escape }}</span>
-          </li>
-        {%- endfor -%}
-      </ul>
+      <div class="sa-recipe__stage">
+        <div class="sa-recipe__grid">
+          <div class="sa-recipe__copy">
+            {%- if section.settings.eyebrow != blank -%}
+              <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+            {%- endif -%}
+            <h2 class="sa-recipe__title{% if section.settings.use_wordmark %} sa-recipe__title--logo{% endif %}">
+              <span class="sa-recipe__orbit" aria-hidden="true"><span class="sa-recipe__spark"></span></span>
+              {%- if section.settings.use_wordmark -%}
+                <span class="sa-recipe__title-text">{%- render 'sa-sin-libre-wordmark', label: section.settings.title -%}</span>
+              {%- else -%}
+                <span class="sa-recipe__title-text">{{ section.settings.title | escape }}</span>
+              {%- endif -%}
+            </h2>
+            {%- if section.settings.subtitle != blank -%}
+              <p class="sa-recipe__subtitle">{{ section.settings.subtitle | escape }}</p>
+            {%- endif -%}
 
-      {%- if section.settings.garnish != blank -%}
-        <p class="sa-recipe__garnish" style="--i: {{ section.blocks.size | plus: 1 }};">{{ section.settings.garnish | escape }}</p>
-      {%- endif -%}
+            <ul class="sa-recipe__list" role="list">
+              {%- for block in section.blocks -%}
+                <li class="sa-recipe__row" style="--i: {{ forloop.index }};" {{ block.shopify_attributes }}>
+                  <span class="sa-recipe__amount sa-pixel">{{ block.settings.amount | escape }}</span>
+                  <span class="sa-recipe__name">{{ block.settings.name | escape }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
 
-      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
-        <a class="button button--primary sa-recipe__cta" href="{{ section.settings.button_link }}">
-          {{- section.settings.button_label | escape -}}
-        </a>
-      {%- endif -%}
-    </div>
+            {%- if section.settings.garnish != blank -%}
+              <p class="sa-recipe__garnish" style="--i: {{ section.blocks.size | plus: 1 }};">{{ section.settings.garnish | escape }}</p>
+            {%- endif -%}
 
-    <div class="sa-recipe__visual" aria-hidden="true">
-      <span class="sa-recipe__halo"></span>
-      <div class="sa-recipe__glass">
-        {%- if section.settings.image != blank -%}
-          {{ section.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450, 650, 900', sizes: '(min-width: 990px) 40vw, 80vw', alt: '', class: 'sa-recipe__img' }}
-        {%- else -%}
-          <img class="sa-recipe__img" src="{{ 'sa-sin-libre-glass.webp' | asset_url }}" alt="" width="646" height="860" loading="lazy">
-        {%- endif -%}
-        <span class="sa-recipe__bubbles">
-          {%- for i in (1..16) -%}
-            <span class="sa-recipe__bubble sa-recipe__bubble--{{ i }}"></span>
-          {%- endfor -%}
-        </span>
-        <span
-          class="sa-recipe__shine"
-          {% if section.settings.image == blank %}
-            style="--sa-glass-mask: url('{{ 'sa-sin-libre-glass.webp' | asset_url }}');"
-          {% endif %}
-        ></span>
+            {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+              <a class="button button--primary sa-recipe__cta" href="{{ section.settings.button_link }}">
+                {{- section.settings.button_label | escape -}}
+              </a>
+            {%- endif -%}
+          </div>
+
+          <div class="sa-recipe__visual" aria-hidden="true">
+            <span class="sa-recipe__halo"></span>
+            <div class="sa-recipe__glass">
+              {%- if section.settings.image != blank -%}
+                {{ section.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450, 650, 900', sizes: '(min-width: 990px) 40vw, 80vw', alt: '', class: 'sa-recipe__img' }}
+              {%- else -%}
+                <img class="sa-recipe__img" src="{{ 'sa-sin-libre-glass.webp' | asset_url }}" alt="" width="646" height="860" loading="lazy">
+              {%- endif -%}
+              <span class="sa-recipe__bubbles">
+                {%- for i in (1..16) -%}
+                  <span class="sa-recipe__bubble sa-recipe__bubble--{{ i }}"></span>
+                {%- endfor -%}
+              </span>
+              <span
+                class="sa-recipe__shine"
+                {% if section.settings.image == blank %}
+                  style="--sa-glass-mask: url('{{ 'sa-sin-libre-glass.webp' | asset_url }}');"
+                {% endif %}
+              ></span>
+            </div>
+          </div>
+        </div>
+
+        {%- unless start_open -%}
+          <div class="sa-scratch__foil sa-recipe__foil" data-sa-scratch-foil>
+            <canvas class="sa-scratch__canvas" data-sa-scratch-canvas aria-hidden="true"></canvas>
+            <div class="sa-scratch__foil-fallback" aria-hidden="true">
+              <span class="sa-pixel">{{ section.settings.foil_title | escape }}</span>
+              <span>{{ section.settings.foil_text | escape }}</span>
+            </div>
+            <button type="button" class="sa-scratch__skip sa-pixel" data-sa-scratch-skip>
+              {{- section.settings.skip_label | escape -}}
+            </button>
+          </div>
+          <template data-sa-scratch-labels>
+            <span data-title>{{ section.settings.foil_title | escape }}</span>
+            <span data-text>{{ section.settings.foil_text | escape }}</span>
+          </template>
+        {%- endunless -%}
       </div>
+
+      {%- if signup -%}
+        <div class="sa-recipe__signup">
+          <div class="sa-recipe__form-ui">
+            {%- if section.settings.signup_title != blank -%}
+              <p class="sa-recipe__signup-title">{{ section.settings.signup_title | escape }}</p>
+            {%- endif -%}
+            {%- if section.settings.signup_text != blank -%}
+              <p class="sa-recipe__signup-text">{{ section.settings.signup_text | escape }}</p>
+            {%- endif -%}
+            <input type="hidden" name="contact[accepts_marketing]" value="true">
+            <input type="hidden" name="contact[tags]" value="newsletter,{{ section.settings.tag | escape }}">
+            <label class="visually-hidden" for="SaRecipeEmail-{{ section.id }}">Email</label>
+            <div class="sa-recipe__form-row">
+              <input
+                id="SaRecipeEmail-{{ section.id }}"
+                type="email"
+                name="contact[email]"
+                class="sa-vault__input"
+                value="{{ form.email }}"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="off"
+                placeholder="you@rave.com"
+                required
+                {% if form.errors %}
+                  aria-invalid="true" aria-describedby="SaRecipeError-{{ section.id }}"
+                {% endif %}
+              >
+              <button type="submit" class="button button--primary" name="commit">
+                {{- section.settings.signup_button | escape -}}
+              </button>
+            </div>
+            {%- if form.errors -%}
+              <p id="SaRecipeError-{{ section.id }}" class="sa-vault__error" role="alert">
+                {{ form.errors.translated_fields.email | capitalize }}
+                {{ form.errors.messages.email }}
+              </p>
+            {%- endif -%}
+            {%- if section.settings.consent != blank -%}
+              <div class="sa-recipe__consent rte">{{ section.settings.consent }}</div>
+            {%- endif -%}
+          </div>
+
+          <div class="sa-recipe__sent-ui" role="status">
+            <p class="sa-recipe__sent sa-pixel">{{ section.settings.success_text | escape }}</p>
+            <div class="sa-recipe__downloads">
+              <a class="button button--primary" href="{{ 'sa-sin-libre-recipe-card.jpg' | asset_url }}" download="sin-libre-recipe.jpg" target="_blank" rel="noopener">
+                {{- section.settings.recipe_link_label | escape -}}
+              </a>
+              {%- if section.settings.wallpaper_url != blank -%}
+                <a class="button button--secondary" href="{{ section.settings.wallpaper_url }}">
+                  {{- section.settings.wallpaper_link_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
     </div>
   </div>
-</div>
-
+{%- endform -%}
 {%- endif -%}
 
 {%- style -%}
@@ -100,13 +226,46 @@
   "tag": "section",
   "class": "section",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "recipe preview" },
+    { "type": "header", "content": "Scratch to reveal" },
+    { "type": "checkbox", "id": "scratch_to_reveal", "label": "Hide the recipe under a scratch foil", "default": true },
+    { "type": "text", "id": "scratch_eyebrow", "label": "Eyebrow above the foil", "default": "bonus round" },
+    { "type": "text", "id": "scratch_heading", "label": "Heading above the foil", "default": "scratch & sip" },
+    { "type": "richtext", "id": "scratch_text", "label": "Text above the foil", "default": "<p>Something sweet is hiding under the foil. Scratch it free.</p>" },
+    { "type": "text", "id": "foil_title", "label": "Foil title", "default": "scratch me free" },
+    { "type": "text", "id": "foil_text", "label": "Foil text", "default": "a secret recipe is hiding here" },
+    { "type": "text", "id": "skip_label", "label": "Reveal button (keyboard / no scratching)", "default": "reveal ▸" },
+    { "type": "header", "content": "Recipe" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "secret recipe" },
     { "type": "text", "id": "title", "label": "Title", "default": "sin libre" },
+    { "type": "checkbox", "id": "use_wordmark", "label": "Show the title as the Sin Libre logo (Planet Kosmos)", "default": true },
     { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Sin Alma's signature cocktail" },
     { "type": "text", "id": "garnish", "label": "Garnish / finish", "default": "Plenty of ice & a slice of grapefruit." },
     { "type": "image_picker", "id": "image", "label": "Cocktail image (optional)", "info": "Transparent PNG or WebP works best. Leave empty for the built-in glass." },
     { "type": "text", "id": "button_label", "label": "Button label" },
-    { "type": "text", "id": "button_link", "label": "Button link", "info": "For example #scratch" },
+    { "type": "text", "id": "button_link", "label": "Button link" },
+    { "type": "header", "content": "Email signup (shown after scratching)" },
+    { "type": "checkbox", "id": "show_signup", "label": "Show email signup", "default": true },
+    { "type": "text", "id": "signup_title", "label": "Signup title", "default": "take it home" },
+    { "type": "text", "id": "signup_text", "label": "Signup text", "default": "Drop your email and we'll send the recipe card + a free wallpaper to your inbox." },
+    { "type": "text", "id": "signup_button", "label": "Button label", "default": "send it" },
+    { "type": "text", "id": "success_text", "label": "Success text", "default": "sent · check your inbox" },
+    { "type": "text", "id": "recipe_link_label", "label": "Recipe download label", "default": "download recipe card" },
+    { "type": "url", "id": "wallpaper_url", "label": "Wallpaper link" },
+    { "type": "text", "id": "wallpaper_link_label", "label": "Wallpaper link label", "default": "get the wallpaper" },
+    {
+      "type": "richtext",
+      "id": "consent",
+      "label": "Consent note",
+      "default": "<p>By signing up you agree to receive emails from Sin Alma about new music and drops. Unsubscribe anytime. See our <a href=\"/policies/privacy-policy\" title=\"Privacy policy\">privacy policy</a>.</p>"
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Customer tag",
+      "info": "Added to everyone who signs up here. Use it to trigger the recipe email in Shopify Email.",
+      "default": "sin-libre"
+    },
+    { "type": "header", "content": "Layout" },
     {
       "type": "text",
       "id": "collection_handle",
