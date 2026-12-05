@@ -14,11 +14,28 @@
             "url": "https://sinlash.sinalma-official.workers.dev",
             "button_label": "insert coin · play"
           }
+        },
+        "never-have-i-ever-sinned": {
+          "type": "game",
+          "settings": {
+            "title": "Never Have I Ever Sinned",
+            "slug": "never-have-i-ever-sinned",
+            "tagline": "Confess. Drink. Repeat.",
+            "description": "The confession drinking game. Tap \"I have\" or \"Never\" in front of everyone. Guilty drinks, and the Biggest Sinner picks a drinking buddy.",
+            "meta": "18+ · 2-12 players · 3 rounds · 15 min",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
         }
       },
-      "block_order": ["sinlash"],
+      "block_order": [
+        "sinlash",
+        "never-have-i-ever-sinned"
+      ],
       "settings": {}
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
