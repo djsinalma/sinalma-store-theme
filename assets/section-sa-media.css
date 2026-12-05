@@ -5,6 +5,35 @@
 .sa-media__note { margin-top: 2rem; font-size: 1.2rem; color: rgba(255, 255, 255, 0.5); }
 .sa-media__note p { margin: 0; }
 
+/* Featured autoplay (muted loop) */
+.sa-video__auto { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sa-video__auto iframe { position: absolute; inset: 0; width: 100%; height: 100%; scale: 1.02; border: 0; }
+.sa-video__frame.is-autoplaying::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.sa-video__sound {
+  position: absolute;
+  z-index: 2;
+  right: 1.6rem;
+  bottom: 1.6rem;
+  padding: 0.8rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(18, 18, 18, 0.75);
+  color: #fff;
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sa-video__sound:hover, .sa-video__sound:focus-visible { background: var(--sa-pink); border-color: var(--sa-pink); }
+.sa-video__sound-on, .sa-video__sound[aria-pressed='true'] .sa-video__sound-off { display: none; }
+.sa-video__sound[aria-pressed='true'] .sa-video__sound-on { display: inline; }
+
 /* Video cards */
 .sa-videos {
   background:

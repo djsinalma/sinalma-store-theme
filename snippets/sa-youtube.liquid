@@ -2,7 +2,7 @@
   Privacy-friendly YouTube player: shows a poster and only loads the video
   (from youtube-nocookie.com) after a click. Without a link it shows a "coming soon" tile.
   Params: url (YouTube link), title, meta, image (optional poster), featured (bool), soon (label),
-  frame_only (bool: just the player). An empty title is filled in from YouTube by sinalma.js.
+  frame_only (bool: just the player), autoplay (bool: plays muted on a loop once in view, with a sound button). An empty title is filled in from YouTube by sinalma.js.
 {%- endcomment -%}
 {%- liquid
   assign yt_id = ''
@@ -20,6 +20,13 @@
 {%- unless frame_only -%}<article class="sa-video{% if featured %} sa-video--featured{% endif %}{% if yt_id == blank %} sa-video--soon{% endif %}">{%- endunless %}
   <div class="sa-video__frame">
     {%- if yt_id != blank -%}
+      {%- if autoplay -%}
+        <div class="sa-video__auto" data-sa-yt-auto="{{ yt_id | escape }}" data-title="{{ title | escape }}"></div>
+        <button type="button" class="sa-video__sound sa-pixel" data-sa-yt-sound aria-pressed="false" hidden>
+          <span class="sa-video__sound-off">{{ sound_on_label | default: 'sound on' | escape }}</span>
+          <span class="sa-video__sound-on">{{ sound_off_label | default: 'sound off' | escape }}</span>
+        </button>
+      {%- endif -%}
       <button
         type="button"
         class="sa-video__play"
