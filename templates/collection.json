@@ -27,10 +27,85 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
+    },
+    "scratch": {
+      "type": "sa-scratch-card",
+      "settings": {
+        "eyebrow": "bonus round",
+        "heading": "scratch & sip",
+        "text": "<p>Something sweet is hiding under the foil. Scratch it free.</p>",
+        "tag": "sin-libre",
+        "wallpaper_url": "/collections/free",
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 40,
+        "collection_handle": "digital"
+      }
+    },
+    "recipe": {
+      "type": "sa-recipe",
+      "blocks": {
+        "i1": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "60 ml",
+            "name": "Sarti Rosa"
+          }
+        },
+        "i2": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "90 ml",
+            "name": "dry Prosecco or Crémant"
+          }
+        },
+        "i3": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "60 ml",
+            "name": "Schweppes Wildberry"
+          }
+        },
+        "i4": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "10 ml",
+            "name": "lime juice"
+          }
+        },
+        "i5": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "5 ml",
+            "name": "raspberry or hibiscus syrup"
+          }
+        }
+      },
+      "block_order": [
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5"
+      ],
+      "settings": {
+        "eyebrow": "recipe preview",
+        "title": "sin libre",
+        "subtitle": "Sin Alma's signature cocktail",
+        "garnish": "Plenty of ice & a slice of grapefruit.",
+        "button_label": "get the full recipe",
+        "button_link": "#scratch",
+        "color_scheme": "scheme-1",
+        "padding_top": 48,
+        "padding_bottom": 48,
+        "collection_handle": "digital"
+      }
     }
   },
   "order": [
     "banner",
+    "scratch",
+    "recipe",
     "product-grid"
   ]
 }
