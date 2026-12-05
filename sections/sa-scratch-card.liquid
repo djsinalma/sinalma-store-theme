@@ -8,6 +8,13 @@
 {{ 'section-sa.css' | asset_url | stylesheet_tag }}
 {{ 'section-sa-scratch.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign sa_show = true
+  if collection and section.settings.collection_handle != blank and collection.handle != section.settings.collection_handle
+    assign sa_show = false
+  endif
+-%}
+{%- if sa_show -%}
 {%- assign scratch_form_id = 'SaScratch-' | append: section.id -%}
 {%- form 'customer', id: scratch_form_id, class: 'sa-scratch-form' -%}
   {%- liquid
@@ -117,6 +124,8 @@
   </div>
 {%- endform -%}
 
+{%- endif -%}
+
 {%- style -%}
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
@@ -172,6 +181,13 @@
       "label": "Customer tag",
       "info": "Added to everyone who signs up here. Use it to trigger the recipe email in Shopify Email.",
       "default": "sin-libre"
+    },
+    {
+      "type": "text",
+      "id": "collection_handle",
+      "label": "Only show on collection (handle)",
+      "info": "On collection pages, this section only shows on the collection with this handle. Leave empty to always show.",
+      "default": "digital"
     },
     { "type": "text", "id": "anchor", "label": "Anchor (link with #...)", "default": "scratch" },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
