@@ -1,0 +1,155 @@
+{%- comment -%}
+  Sin Alma · Merch split into categories on one collection page (no extra collections needed).
+  Each "Category" block lists the collection's products that match it:
+  - a category with tag set: products carrying that tag (e.g. "accessories")
+  - the category marked "Everything else": all products not claimed by a tagged category
+  Empty categories show "coming soon" placeholder cards. Only renders on the collection
+  with the handle below; the normal product grid hides itself there (see collection template).
+{%- endcomment -%}
+{{ 'section-sa.css' | asset_url | stylesheet_tag }}
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'template-collection.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign sa_show = false
+  if collection and collection.handle == section.settings.collection_handle
+    assign sa_show = true
+  endif
+  assign claimed_tags = ''
+  for block in section.blocks
+    if block.settings.tag != blank
+      assign claimed_tags = claimed_tags | append: block.settings.tag | downcase | append: ','
+    endif
+  endfor
+  assign claimed = claimed_tags | split: ','
+-%}
+{%- if sa_show -%}
+<div class="sa-merch color-{{ section.settings.color_scheme }}">
+  <div class="page-width section-{{ section.id }}-padding">
+    {%- if section.blocks.size > 1 -%}
+      <nav class="sa-chips sa-merch__chips" aria-label="Categories">
+        <ul class="sa-chips__list" role="list">
+          {%- for block in section.blocks -%}
+            <li><a class="sa-chip{% if forloop.first %} is-active{% endif %}" href="#{{ block.settings.title | handleize }}">{{ block.settings.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign cat_tag = block.settings.tag | downcase
+        assign shown = 0
+      -%}
+      <section class="sa-merch__cat" id="{{ block.settings.title | handleize }}" {{ block.shopify_attributes }}>
+        <div class="sa-merch__head">
+          <h2 class="sa-heading h2">{{ block.settings.title | escape }}</h2>
+          {%- if block.settings.text != blank -%}<p class="sa-merch__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+        </div>
+        <ul class="grid product-grid grid--2-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop sa-merch__grid" role="list">
+          {%- for product in collection.products limit: 50 -%}
+            {%- liquid
+              assign tags_lc = product.tags | join: ',' | downcase | split: ','
+              assign match = false
+              if cat_tag != blank
+                if tags_lc contains cat_tag
+                  assign match = true
+                endif
+              else
+                assign match = true
+                for t in claimed
+                  if t != blank and tags_lc contains t
+                    assign match = false
+                  endif
+                endfor
+              endif
+            -%}
+            {%- if match -%}
+              {%- assign shown = shown | plus: 1 -%}
+              <li class="grid__item">
+                {% render 'card-product',
+                  card_product: product,
+                  media_aspect_ratio: 'adapt',
+                  image_shape: 'default',
+                  show_secondary_image: true,
+                  show_vendor: false,
+                  show_rating: false,
+                  lazy_load: true,
+                  section_id: section.id,
+                  product_view_context: 'collection'
+                %}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if shown == 0 -%}
+            {%- assign soon_items = block.settings.placeholders | split: ',' -%}
+            {%- for item in soon_items -%}
+              <li class="grid__item">
+                <div class="sa-soon-card">
+                  <div class="sa-soon-card__media" aria-hidden="true">
+                    <span class="sa-soon-card__glyph">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                    <span class="sa-soon-card__tape sa-pixel">{{ section.settings.soon_label | escape }}</span>
+                  </div>
+                  <p class="sa-soon-card__title">{{ item | strip | escape }}</p>
+                  <p class="sa-soon-card__meta sa-pixel">{{ section.settings.soon_label | escape }}</p>
+                </div>
+              </li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+      </section>
+    {%- endfor -%}
+  </div>
+</div>
+{%- endif -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · Merch categories",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "collection_handle", "label": "Collection (handle)", "default": "merch" },
+    { "type": "text", "id": "soon_label", "label": "Coming soon label", "default": "coming soon" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 3 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "clothing" },
+        { "type": "text", "id": "text", "label": "Short text" },
+        { "type": "text", "id": "tag", "label": "Product tag", "info": "Products with this tag show here. Leave empty for everything that has none of the other categories' tags." },
+        { "type": "text", "id": "placeholders", "label": "Coming soon cards (comma separated)", "info": "Shown while no product is in this category." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Merch categories",
+      "blocks": [
+        { "type": "category", "settings": { "title": "clothing" } },
+        { "type": "category", "settings": { "title": "accessories", "tag": "accessories", "placeholders": "cap, tote bag, sticker pack" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

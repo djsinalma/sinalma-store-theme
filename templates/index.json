@@ -99,19 +99,49 @@
     },
     "vault": {
       "type": "sa-free-downloads",
-      "blocks": {},
-      "block_order": [],
+      "blocks": {
+        "g1": {
+          "type": "game",
+          "settings": {
+            "title": "sinlash",
+            "url": "https://sinlash.sinalma-official.workers.dev",
+            "icon_asset": "sa-sinlash-logo.svg"
+          }
+        },
+        "g2": {
+          "type": "game",
+          "settings": {
+            "title": "Never Have I Ever Sinned",
+            "url": "https://never-have-i-ever-sinned.sinalma-official.workers.dev",
+            "icon_asset": "sa-nhies-logo.svg"
+          }
+        },
+        "g3": {
+          "type": "game",
+          "settings": {
+            "title": "SIN & TONIC",
+            "url": "https://sin-tonic.sinalma-official.workers.dev",
+            "icon_asset": "sa-sintonic-logo.svg"
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "g2",
+        "g3"
+      ],
       "settings": {
         "tag": "vault",
         "color_scheme": "scheme-2",
         "collection": "free",
         "products_to_show": 6,
         "eyebrow": "bonus stage",
-        "heading": "free downloads",
+        "heading": "free stuff",
         "text": "<p>Free wallpapers and goodies, no strings attached. Drop your email to unlock first access to new tracks, drops and secret freebies.</p>",
         "button_label": "unlock",
         "email_label": "insert email to continue",
-        "success_text": "you're in · watch your inbox"
+        "success_text": "you're in · watch your inbox",
+        "games_label": "free games"
       }
     },
     "ticker_2": {
