@@ -624,3 +624,9 @@
     display: none;
   }
 }
+
+/* Free products listed in the vault: always available */
+.sa-vault:not(.is-unlocked) .sa-dl--product .sa-dl__cover img { filter: none; }
+.sa-vault .sa-dl--product .sa-dl__link { display: inline-flex; min-width: auto; padding: 0 1.6rem; }
+.sa-dl--product .sa-dl__title { color: inherit; text-decoration: none; }
+.sa-dl--product .sa-dl__title:hover { color: var(--sa-pink); }

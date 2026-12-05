@@ -1,0 +1,170 @@
+/* Sin Alma · Scratch card ------------------------------------------------------ */
+.sa-scratch {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 80% at 15% 0%, rgba(var(--sa-pink-rgb), 0.16), transparent 60%),
+    radial-gradient(50% 70% at 90% 100%, rgba(0, 224, 255, 0.08), transparent 60%),
+    rgb(var(--color-background));
+}
+
+.sa-scratch__head { max-width: 64rem; margin-bottom: 2.8rem; }
+.sa-scratch__text { color: rgba(var(--color-foreground), 0.8); }
+
+.sa-scratch__card {
+  position: relative;
+  min-height: 30rem;
+  border: 2px solid rgba(var(--sa-pink-rgb), 0.55);
+  clip-path: polygon(0 0, calc(100% - 2.4rem) 0, 100% 2.4rem, 100% 100%, 2.4rem 100%, 0 calc(100% - 2.4rem));
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 12px, transparent 12px 24px),
+    #161616;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 2.4rem 6rem rgba(var(--sa-pink-rgb), 0.18);
+}
+
+/* Prize (under the foil) */
+.sa-scratch__prize {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 30rem;
+  padding: 3.6rem 2.4rem;
+  text-align: center;
+}
+
+.sa-scratch__burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 60rem;
+  height: 60rem;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--sa-pink-rgb), 0.09) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+.sa-scratch.is-revealed .sa-scratch__burst { animation: sa-burst-spin 40s linear infinite; }
+@keyframes sa-burst-spin { to { rotate: 360deg; } }
+
+.sa-scratch__prize > :not(.sa-scratch__burst) { position: relative; z-index: 1; }
+
+.sa-scratch__won {
+  margin: 0;
+  color: var(--sa-cyan);
+  font-size: 1.2rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.sa-scratch__prize-title {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--sa-font-display);
+  font-size: clamp(2.6rem, 4.4vw, 4.4rem);
+  line-height: 1.05;
+  text-transform: lowercase;
+  color: #fff;
+  text-shadow: 0.3rem 0.3rem 0 var(--sa-pink);
+}
+
+.sa-scratch__prize-text { margin: 0.4rem 0 0.8rem; color: rgba(255, 255, 255, 0.8); }
+
+.sa-scratch__form-ui { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 52rem; }
+.sa-scratch__row { display: flex; gap: 1rem; width: 100%; }
+.sa-scratch__input { flex: 1 1 auto; min-width: 0; }
+.sa-scratch__submit { flex: 0 0 auto; }
+.sa-scratch__consent { margin-top: 1.2rem; font-size: 1.2rem; color: rgba(255, 255, 255, 0.55); }
+.sa-scratch__consent p { margin: 0; }
+
+.sa-scratch__sent-ui { display: none; flex-direction: column; align-items: center; gap: 1.6rem; }
+.sa-scratch__sent { margin: 0.4rem 0 0; color: var(--sa-pink); font-size: 1.4rem; letter-spacing: 0.12em; }
+.sa-scratch__downloads { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; }
+.sa-scratch.is-sent .sa-scratch__form-ui { display: none; }
+.sa-scratch.is-sent .sa-scratch__sent-ui { display: flex; animation: sa-pop-in 0.5s var(--sa-ease-pop) both; }
+
+/* Without JS there is nothing to scratch: show the prize directly */
+.no-js .sa-scratch__foil { display: none; }
+.js .sa-scratch:not(.is-revealed) .sa-scratch__form-ui { pointer-events: none; }
+.sa-scratch.is-revealed .sa-scratch__prize > :not(.sa-scratch__burst) { animation: sa-pop-in 0.6s var(--sa-ease-pop) both; }
+.sa-scratch.is-revealed .sa-scratch__prize-title { animation-delay: 0.08s; }
+.sa-scratch.is-revealed .sa-scratch__form-ui { animation-delay: 0.16s; }
+
+@keyframes sa-pop-in {
+  from { opacity: 0; transform: translateY(1.2rem) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Foil */
+.sa-scratch__foil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+  cursor: grab;
+}
+.sa-scratch__foil:active { cursor: grabbing; }
+.sa-scratch__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Shown until the canvas has painted (and without JS) */
+.sa-scratch__foil-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: linear-gradient(110deg, #fc048c, #8f2bd6 45%, #00a8d6 70%, #fc048c);
+  color: #fff;
+  font-size: 1.6rem;
+}
+.sa-scratch__foil.is-painted .sa-scratch__foil-fallback { display: none; }
+
+.sa-scratch__skip {
+  position: absolute;
+  right: 1.6rem;
+  bottom: 1.4rem;
+  z-index: 3;
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: rgba(18, 18, 18, 0.75);
+  color: #fff;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.sa-scratch__skip:hover,
+.sa-scratch__skip:focus-visible { background: #121212; color: var(--sa-cyan); }
+
+.sa-scratch__foil.is-clearing { transition: opacity 0.6s ease; opacity: 0; pointer-events: none; }
+.sa-scratch.is-revealed .sa-scratch__foil { display: none; }
+
+/* Idle hint: a sweeping shine over the foil until the first scratch */
+.sa-scratch__foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: sa-foil-sheen 3.2s ease-in-out infinite;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+.sa-scratch__foil.is-touched::after { display: none; }
+@keyframes sa-foil-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+@media screen and (max-width: 749px) {
+  .sa-scratch__row { flex-direction: column; }
+  .sa-scratch__card, .sa-scratch__prize { min-height: 34rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-scratch__burst,
+  .sa-scratch__foil::after,
+  .sa-scratch.is-revealed .sa-scratch__prize > *,
+  .sa-scratch.is-sent .sa-scratch__sent-ui { animation: none !important; }
+}
