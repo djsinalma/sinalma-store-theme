@@ -72,6 +72,7 @@
           </div>
         </div>
 
+        <div class="sa-vault__side">
         <ul class="sa-vault__list" role="list">
           {%- if section.settings.collection != blank -%}
             {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
@@ -99,6 +100,7 @@
             {%- endfor -%}
           {%- endif -%}
           {%- for block in section.blocks -%}
+            {%- if block.type != 'download' -%}{%- continue -%}{%- endif -%}
             <li class="sa-dl" {{ block.shopify_attributes }}>
               <span class="sa-dl__cover" aria-hidden="true">
                 {%- if block.settings.image != blank -%}
@@ -127,6 +129,50 @@
             </li>
           {%- endfor -%}
         </ul>
+
+        {%- liquid
+          assign game_count = 0
+          for block in section.blocks
+            if block.type == 'game'
+              assign game_count = game_count | plus: 1
+            endif
+          endfor
+        -%}
+        {%- if game_count > 0 -%}
+          <div class="sa-vault__games">
+            {%- if section.settings.games_label != blank -%}
+              <p class="sa-vault__games-label sa-pixel">{{ section.settings.games_label | escape }}</p>
+            {%- endif -%}
+            <ul class="sa-games-mini" role="list">
+              {%- for block in section.blocks -%}
+                {%- if block.type != 'game' -%}{%- continue -%}{%- endif -%}
+                <li class="sa-game-mini" {{ block.shopify_attributes }}>
+                  {%- capture game_icon -%}
+                    {%- if block.settings.icon != blank -%}
+                      {{ block.settings.icon | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200, 400', sizes: '14rem', alt: '' }}
+                    {%- elsif block.settings.icon_asset != blank -%}
+                      <img src="{{ block.settings.icon_asset | asset_url }}" alt="" loading="lazy" width="640" height="230">
+                    {%- else -%}
+                      <span class="sa-pixel">{{ block.settings.title | escape }}</span>
+                    {%- endif -%}
+                  {%- endcapture -%}
+                  {%- if block.settings.url != blank -%}
+                    <a class="sa-game-mini__link" href="{{ block.settings.url }}" target="_blank" rel="noopener" aria-label="{{ block.settings.title | escape }}">
+                      <span class="sa-game-mini__icon">{{ game_icon }}</span>
+                      <span class="sa-game-mini__play sa-pixel" aria-hidden="true">{{ section.settings.games_play_label | escape }}</span>
+                    </a>
+                  {%- else -%}
+                    <span class="sa-game-mini__link is-soon" aria-label="{{ block.settings.title | escape }}">
+                      <span class="sa-game-mini__icon">{{ game_icon }}</span>
+                      <span class="sa-game-mini__play sa-pixel" aria-hidden="true">soon</span>
+                    </span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        </div>
       </div>
     </div>
   </div>
@@ -150,10 +196,10 @@
   "name": "SA · Free downloads vault",
   "tag": "section",
   "class": "section",
-  "max_blocks": 8,
+  "max_blocks": 12,
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "bonus stage" },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "free downloads" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "free stuff" },
     {
       "type": "richtext",
       "id": "text",
@@ -169,6 +215,8 @@
     { "type": "range", "id": "products_to_show", "min": 1, "max": 8, "step": 1, "label": "Products to show", "default": 6 },
     { "type": "text", "id": "product_label", "label": "Product label", "default": "free download" },
     { "type": "text", "id": "product_link_label", "label": "Product link label", "default": "get it" },
+    { "type": "text", "id": "games_label", "label": "Games label", "default": "free games" },
+    { "type": "text", "id": "games_play_label", "label": "Game play label", "default": "play ▸" },
     { "type": "text", "id": "email_label", "label": "Email label", "default": "insert email to continue" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "unlock" },
     { "type": "text", "id": "success_text", "label": "Success text", "default": "vault unlocked · enjoy the loot" },
@@ -190,6 +238,16 @@
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 72 }
   ],
   "blocks": [
+    {
+      "type": "game",
+      "name": "Game",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "sinlash" },
+        { "type": "url", "id": "url", "label": "Game link", "info": "Leave empty to show it as coming soon." },
+        { "type": "image_picker", "id": "icon", "label": "Icon / logo" },
+        { "type": "text", "id": "icon_asset", "label": "Built-in logo (theme file)", "info": "Used when no icon is picked, e.g. sa-sinlash-logo.svg" }
+      ]
+    },
     {
       "type": "download",
       "name": "Download",
