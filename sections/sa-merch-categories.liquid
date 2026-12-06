@@ -19,7 +19,7 @@
   assign claimed_tags = ''
   for block in section.blocks
     if block.settings.tag != blank
-      assign claimed_tags = claimed_tags | append: block.settings.tag | downcase | append: ','
+      assign claimed_tags = claimed_tags | append: block.settings.tag | downcase | remove: ' ' | append: ','
     endif
   endfor
   assign claimed = claimed_tags | split: ','
@@ -39,7 +39,8 @@
 
     {%- for block in section.blocks -%}
       {%- liquid
-        assign cat_tag = block.settings.tag | downcase
+        assign cat_tag = block.settings.tag | downcase | remove: ' '
+        assign cat_tags = cat_tag | split: ','
         assign shown = 0
       -%}
       <section class="sa-merch__cat" id="{{ block.settings.title | handleize }}" {{ block.shopify_attributes }}>
@@ -50,12 +51,14 @@
         <ul class="grid product-grid grid--2-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop sa-merch__grid" role="list">
           {%- for product in collection.products limit: 50 -%}
             {%- liquid
-              assign tags_lc = product.tags | join: ',' | downcase | split: ','
+              assign tags_lc = product.tags | join: ',' | downcase | remove: ' ' | split: ','
               assign match = false
               if cat_tag != blank
-                if tags_lc contains cat_tag
-                  assign match = true
-                endif
+                for t in cat_tags
+                  if t != blank and tags_lc contains t
+                    assign match = true
+                  endif
+                endfor
               else
                 assign match = true
                 for t in claimed
@@ -137,7 +140,7 @@
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "default": "clothing" },
         { "type": "text", "id": "text", "label": "Short text" },
-        { "type": "text", "id": "tag", "label": "Product tag", "info": "Products with this tag show here. Leave empty for everything that has none of the other categories' tags." },
+        { "type": "text", "id": "tag", "label": "Product tags", "info": "Products with one of these tags (comma separated) show here. Leave empty for everything that has none of the other categories' tags." },
         { "type": "text", "id": "placeholders", "label": "Coming soon cards (comma separated)", "info": "Shown while no product is in this category." }
       ]
     }
@@ -147,7 +150,7 @@
       "name": "SA · Merch categories",
       "blocks": [
         { "type": "category", "settings": { "title": "clothing" } },
-        { "type": "category", "settings": { "title": "accessories", "tag": "accessories", "placeholders": "cap, tote bag, sticker pack" } }
+        { "type": "category", "settings": { "title": "accessories", "tag": "accessories, accessoires, accessory, accessoire", "placeholders": "cap, tote bag, sticker pack" } }
       ]
     }
   ]
