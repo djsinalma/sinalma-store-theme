@@ -168,10 +168,12 @@
           <span class="sa-hud__label">{{ section.settings.hud_left_label }}</span>
           <span class="sa-hud__value">{{ section.settings.hud_left_value }}</span>
         </div>
+        {%- if section.settings.hud_center_label != blank or section.settings.hud_center_value != blank -%}
         <div class="sa-hud__item sa-hud__item--center">
           <span class="sa-hud__label">{{ section.settings.hud_center_label }}</span>
           <span class="sa-hud__value sa-hud__value--blink">{{ section.settings.hud_center_value }}</span>
         </div>
+        {%- endif -%}
         <div class="sa-hud__item sa-hud__item--right sa-bpm" data-sa-bpm data-min="136" data-max="160">
           <span class="sa-bpm__dial">
             <span class="sa-bpm__needle" data-sa-bpm-needle></span>
@@ -309,8 +311,8 @@
     { "type": "checkbox", "id": "show_hud", "label": "Show HUD bar", "default": true },
     { "type": "text", "id": "hud_left_label", "label": "HUD left label", "default": "track" },
     { "type": "text", "id": "hud_left_value", "label": "HUD left value", "default": "afterhours" },
-    { "type": "text", "id": "hud_center_label", "label": "HUD center label", "default": "lap" },
-    { "type": "text", "id": "hud_center_value", "label": "HUD center value", "default": "fri · 01" },
+    { "type": "text", "id": "hud_center_label", "label": "HUD center label", "info": "Leave label and value empty to hide the center item." },
+    { "type": "text", "id": "hud_center_value", "label": "HUD center value" },
     { "type": "header", "content": "Layout" },
     { "type": "image_picker", "id": "image", "label": "Background image (optional)", "info": "Photo coast scene: leave empty to use the built-in animated coast. Your own image replaces it (without animation)." },
     {

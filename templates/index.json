@@ -15,8 +15,8 @@
         "show_hud": true,
         "hud_left_label": "track",
         "hud_left_value": "afterhours",
-        "hud_center_label": "lap",
-        "hud_center_value": "fri · 01",
+        "hud_center_label": "",
+        "hud_center_value": "",
         "height": "large",
         "color_scheme": "scheme-1"
       }

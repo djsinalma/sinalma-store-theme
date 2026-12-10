@@ -175,6 +175,10 @@
 }
 
 .sa-hud__item--right {
+  grid-column: 3;
+}
+
+.sa-hud__item--right {
   flex-direction: row;
   align-items: center;
   justify-content: flex-end;
@@ -229,6 +233,9 @@
   }
   .sa-hud__item--center {
     display: none;
+  }
+  .sa-hud__item--right {
+    grid-column: 2;
   }
   .sa-hero__inner {
     padding-bottom: 10rem;
