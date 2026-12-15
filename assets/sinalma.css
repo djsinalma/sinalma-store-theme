@@ -454,14 +454,6 @@ button.shopify-payment-button__button--unbranded:hover::before {
   border-top: 0 !important;
 }
 
-.footer::before {
-  content: '';
-  display: block;
-  height: 1.2rem;
-  background: var(--sa-checker);
-  opacity: 0.12;
-}
-
 .footer-block__heading {
   font-family: var(--sa-font-pixel);
   font-size: 1.1rem !important;
