@@ -30,13 +30,12 @@
     <img
       class="sa-pagebg__photo"
       src="{{ sa_bg_lg | asset_url }}"
-      srcset="{{ sa_bg_sm | asset_url }} 1200w, {{ sa_bg_lg | asset_url }} 2400w"
+      srcset="{{ sa_bg_sm | asset_url }} 1400w, {{ sa_bg_lg | asset_url }} 2720w"
       sizes="100vw"
       alt=""
       fetchpriority="high"
       decoding="async"
     >
-    <div class="sa-pagebg__shade"></div>
   </div>
   <script>document.body.classList.add('sa-has-pagebg', 'sa-pagebg-{{ sa_bg }}');</script>
 {%- endif -%}
