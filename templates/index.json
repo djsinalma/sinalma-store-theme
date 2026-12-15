@@ -123,12 +123,21 @@
             "url": "https://sin-tonic.sinalma-official.workers.dev",
             "icon_asset": "sa-sintonic-logo.svg"
           }
+        },
+        "g4": {
+          "type": "game",
+          "settings": {
+            "title": "Sinner's Cup",
+            "url": "https://sinners-cup.sinalma-official.workers.dev",
+            "icon_asset": "sa-sinnerscup-logo.svg"
+          }
         }
       },
       "block_order": [
         "g1",
         "g2",
-        "g3"
+        "g3",
+        "g4"
       ],
       "settings": {
         "tag": "vault",
