@@ -131,13 +131,22 @@
             "url": "https://sinners-cup.sinalma-official.workers.dev",
             "icon_asset": "sa-sinnerscup-logo.svg"
           }
+        },
+        "g5": {
+          "type": "game",
+          "settings": {
+            "title": "Kink Rank",
+            "url": "https://kinkrank.sinalma-official.workers.dev",
+            "icon_asset": "sa-kinkrank-logo.svg"
+          }
         }
       },
       "block_order": [
         "g1",
         "g2",
         "g3",
-        "g4"
+        "g4",
+        "g5"
       ],
       "settings": {
         "tag": "vault",
