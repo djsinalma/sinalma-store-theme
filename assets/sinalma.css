@@ -697,3 +697,62 @@ body.sa-sin-mode {
     cursor: text;
   }
 }
+
+/* ---------- Photoreal page backgrounds (merch / digital / free / games) --- */
+
+.sa-pagebg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--sa-bg);
+  pointer-events: none;
+}
+
+.sa-pagebg__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--sa-pagebg-pos, 50% 50%);
+}
+
+/* Darken toward the content so text and product cards stay readable,
+   with a little brand pink pooling at the bottom edge. */
+.sa-pagebg__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 110%, rgba(var(--sa-pink-rgb), 0.22), transparent 60%),
+    linear-gradient(to bottom, rgba(18, 18, 18, 0.3) 0%, rgba(18, 18, 18, 0.5) 40%, rgba(18, 18, 18, 0.78) 100%);
+}
+
+.sa-pagebg--merch { --sa-pagebg-pos: 50% 60%; }
+.sa-pagebg--digital { --sa-pagebg-pos: 50% 45%; }
+.sa-pagebg--free { --sa-pagebg-pos: 50% 40%; }
+.sa-pagebg--games { --sa-pagebg-pos: 40% 50%; }
+
+/* The store aisle is busy and bright: calm it down a bit more. */
+.sa-pagebg--free .sa-pagebg__photo { filter: brightness(0.78) saturate(0.9); }
+
+@media screen and (max-width: 749px) {
+  .sa-pagebg--merch { --sa-pagebg-pos: 62% 55%; }
+  .sa-pagebg--games { --sa-pagebg-pos: 30% 50%; }
+}
+
+/* Let the photo show through the page sections (header and footer stay solid). */
+body.sa-has-pagebg,
+body.sa-has-pagebg main .gradient,
+body.sa-has-pagebg main .shopify-section > [class*='color-scheme'] {
+  background: transparent;
+}
+
+body.sa-has-pagebg .facets-wrapper,
+body.sa-has-pagebg .facets-container {
+  background: transparent;
+}
+
+body.sa-has-pagebg main :is(h1, h2, h3, .card__heading, .price, p) {
+  text-shadow: 0 1px 1.2rem rgba(0, 0, 0, 0.6);
+}
