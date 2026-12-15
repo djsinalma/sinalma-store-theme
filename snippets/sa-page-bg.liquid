@@ -1,0 +1,42 @@
+{%- comment -%}
+  Sin Alma: full-page photoreal background for the four shop tracks.
+  merch = neon beach promenade, digital = neon palm still life,
+  free = neon night store, games = rooftop bar.
+  Picked by collection handle (merch / digital / free) or the games page.
+  Renders nothing on every other page.
+{%- endcomment -%}
+{%- liquid
+  assign sa_bg = blank
+  if template.name == 'collection'
+    case collection.handle
+      when 'merch', 'digital', 'free'
+        assign sa_bg = collection.handle
+    endcase
+  elsif template.name == 'page'
+    if template.suffix == 'games' or page.handle == 'games'
+      assign sa_bg = 'games'
+    endif
+  endif
+  # Tracks whose photo is in assets/ (sa-bg-<key>.jpg + sa-bg-<key>-1200.jpg).
+  assign sa_bg_ready = 'merch' | split: ','
+  unless sa_bg_ready contains sa_bg
+    assign sa_bg = blank
+  endunless
+-%}
+{%- if sa_bg != blank -%}
+  {%- assign sa_bg_lg = 'sa-bg-' | append: sa_bg | append: '.jpg' -%}
+  {%- assign sa_bg_sm = 'sa-bg-' | append: sa_bg | append: '-1200.jpg' -%}
+  <div class="sa-pagebg sa-pagebg--{{ sa_bg }}" aria-hidden="true">
+    <img
+      class="sa-pagebg__photo"
+      src="{{ sa_bg_lg | asset_url }}"
+      srcset="{{ sa_bg_sm | asset_url }} 1200w, {{ sa_bg_lg | asset_url }} 2400w"
+      sizes="100vw"
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    >
+    <div class="sa-pagebg__shade"></div>
+  </div>
+  <script>document.body.classList.add('sa-has-pagebg', 'sa-pagebg-{{ sa_bg }}');</script>
+{%- endif -%}
