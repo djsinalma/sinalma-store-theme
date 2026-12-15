@@ -18,7 +18,7 @@
     endif
   endif
   # Tracks whose photo is in assets/ (sa-bg-<key>.jpg + sa-bg-<key>-1200.jpg).
-  assign sa_bg_ready = 'merch,digital' | split: ','
+  assign sa_bg_ready = 'merch,digital,free' | split: ','
   unless sa_bg_ready contains sa_bg
     assign sa_bg = blank
   endunless
