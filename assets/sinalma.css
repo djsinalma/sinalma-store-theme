@@ -725,11 +725,9 @@ body.sa-sin-mode {
 
 .sa-pagebg--merch { --sa-pagebg-pos: 50% 60%; }
 .sa-pagebg--digital { --sa-pagebg-pos: 50% 45%; }
-.sa-pagebg--free { --sa-pagebg-pos: 50% 40%; }
+.sa-pagebg--free { --sa-pagebg-pos: 50% 25%; }
 .sa-pagebg--games { --sa-pagebg-pos: 40% 50%; }
 
-/* The store aisle is busy and bright: calm it down a bit more. */
-.sa-pagebg--free .sa-pagebg__photo { filter: brightness(0.85) saturate(0.9); }
 
 @media screen and (max-width: 749px) {
   .sa-pagebg--merch { --sa-pagebg-pos: 62% 55%; }
