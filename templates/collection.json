@@ -236,7 +236,15 @@
           "settings": {
             "title": "clothing",
             "tag": "",
-            "placeholders": ""
+            "placeholders": "",
+            "spotlight": true,
+            "spotlight_match": "sinner, box",
+            "spotlight_eyebrow": "featured",
+            "spotlight_button": "shop now",
+            "spotlight_badge": "new drop",
+            "spotlight_scene": "clothing",
+            "spotlight_soon_title": "sinner box tee",
+            "spotlight_soon_label": "dropping soon"
           }
         },
         "c2": {
@@ -244,7 +252,16 @@
           "settings": {
             "title": "accessories",
             "tag": "accessories, accessoires, accessory, accessoire",
-            "placeholders": "cap, tote bag, sticker pack"
+            "placeholders": "cap, tote bag, sticker pack",
+            "spotlight": true,
+            "spotlight_match": "such a vibe",
+            "spotlight_eyebrow": "featured",
+            "spotlight_button": "shop now",
+            "spotlight_badge": "new drop",
+            "spotlight_scene": "accessories",
+            "spotlight_soon_title": "such a vibe",
+            "spotlight_soon_label": "dropping soon",
+            "spotlight_text": "Kiss-cut stickers for laptops, bottles and bathroom mirrors. Coming very soon."
           }
         }
       },

@@ -1,0 +1,117 @@
+/* Sin Alma · full-screen product spotlight at the top of a merch category */
+.sa-spot {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  min-height: max(56rem, calc(100svh - var(--header-height, 0px)));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 4.8rem;
+  border-block: 1px solid rgba(var(--sa-pink-rgb), 0.35);
+}
+.sa-merch__cat.has-spot + .sa-merch__cat.has-spot { margin-top: 7.2rem; }
+.sa-spot__bg { position: absolute; inset: 0; z-index: -1; background: #120a1c; }
+.sa-spot__video,
+.sa-spot__bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sa-spot__shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(14, 6, 20, 0.86) 0%, rgba(14, 6, 20, 0.55) 42%, rgba(14, 6, 20, 0.12) 75%),
+    linear-gradient(0deg, rgba(18, 18, 18, 0.9) 0%, transparent 28%, transparent 85%, rgba(18, 18, 18, 0.55) 100%);
+}
+.sa-spot__scan { position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.16) 2px 4px); pointer-events: none; }
+
+.sa-spot__inner {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4rem;
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+}
+.sa-spot__copy { max-width: 56rem; min-width: 0; }
+.sa-spot__copy .sa-eyebrow { flex-wrap: wrap; }
+.sa-spot__title {
+  margin: 0 0 1.6rem;
+  font-family: var(--sa-font-display);
+  font-size: clamp(4.4rem, 7.2vw, 10.4rem);
+  line-height: 0.92;
+  text-transform: lowercase;
+  color: #fff;
+  text-shadow: 0 0 28px rgba(var(--sa-pink-rgb), 0.55), 4px 4px 0 #000;
+  overflow-wrap: anywhere;
+}
+.sa-spot__price { margin: 0 0 1.6rem; font-size: 1.6rem; color: var(--sa-pink); letter-spacing: 0.08em; }
+.sa-spot__price s { color: var(--sa-grey); margin-right: 1rem; }
+.sa-spot__text { margin: 0 0 2.8rem; color: rgba(255, 255, 255, 0.82); font-size: 1.6rem; line-height: 1.7; max-width: 46rem; }
+.sa-spot__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem 2.8rem; }
+.sa-spot__btn { min-width: 20rem; }
+.sa-spot__btn.is-disabled { opacity: 0.55; pointer-events: none; }
+.sa-spot__more { color: #fff; text-decoration: none; font-size: 1.1rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.sa-spot__more:hover { color: var(--sa-pink); }
+
+.sa-spot__stage { display: grid; place-items: center; perspective: 1200px; }
+.sa-spot__media {
+  position: relative;
+  display: block;
+  width: min(100%, 56rem);
+  aspect-ratio: 1;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  background: #1a1a1a;
+  border: 2px solid var(--sa-pink);
+  box-shadow: 0 0 0 6px rgba(18, 18, 18, 0.6), 0 0 60px rgba(var(--sa-pink-rgb), 0.45), 0 30px 80px rgba(0, 0, 0, 0.6);
+  transform: rotate(-3deg);
+  transition: transform 0.5s var(--sa-ease-pop, ease);
+  animation: sa-spot-float 7s ease-in-out infinite;
+}
+.sa-spot__media:hover { transform: rotate(0deg) scale(1.02); }
+.sa-spot__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s; }
+.sa-spot__img--alt { opacity: 0; }
+.sa-spot__media:hover .sa-spot__img--alt { opacity: 1; }
+.sa-spot__tag {
+  position: absolute; top: 1.6rem; left: -0.4rem;
+  padding: 0.7rem 1.4rem;
+  background: var(--sa-pink); color: #121212;
+  font-size: 1rem; letter-spacing: 0.14em; text-transform: uppercase;
+  transform: skewX(var(--sa-skew, -10deg));
+  box-shadow: 3px 3px 0 #000;
+}
+.sa-spot__media--soon {
+  display: grid; place-items: center;
+  background:
+    radial-gradient(closest-side, rgba(var(--sa-pink-rgb), 0.3), transparent),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 12px, transparent 12px 24px),
+    rgba(18, 18, 18, 0.78);
+  border-style: dashed;
+}
+.sa-spot__soon-word {
+  padding: 0 2rem;
+  font-family: var(--sa-font-display);
+  font-size: clamp(4rem, 6vw, 8rem);
+  line-height: 1;
+  text-align: center;
+  text-transform: lowercase;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--sa-pink);
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 0 18px rgba(var(--sa-pink-rgb), 0.6));
+}
+@keyframes sa-spot-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+
+@media screen and (max-width: 989px) {
+  .sa-spot { min-height: auto; }
+  .sa-spot__inner { grid-template-columns: minmax(0, 1fr); gap: 3.2rem; padding-top: 4.8rem; padding-bottom: 4.8rem; }
+  .sa-spot__stage { order: -1; }
+  .sa-spot__media { width: min(100%, 42rem); }
+  .sa-spot__shade { background: linear-gradient(0deg, rgba(14, 6, 20, 0.92) 0%, rgba(14, 6, 20, 0.55) 55%, rgba(14, 6, 20, 0.25) 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-spot__media { animation: none; }
+}
+.sa-merch { overflow-x: clip; }

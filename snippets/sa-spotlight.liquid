@@ -1,0 +1,90 @@
+{%- comment -%}
+  Sin Alma · full-screen product spotlight at the top of a merch category.
+  Renders inside sa-merch-categories for a block with "spotlight" on.
+  Params:
+  - block: the category block (spotlight_* settings)
+  - spot_product / spot_found: the product to feature; spot_found false shows the "coming soon" placeholder
+  - grid_id: anchor of the grid below (for the scroll hint)
+{%- endcomment -%}
+{%- liquid
+  assign s = block.settings
+  assign scene = s.spotlight_scene | default: 'clothing'
+  assign cat_title = s.title | escape
+-%}
+<div class="sa-spot{% unless spot_found %} sa-spot--soon{% endunless %}" data-sa-spot>
+  <div class="sa-spot__bg" aria-hidden="true">
+    {%- if s.spotlight_video != blank -%}
+      {{ s.spotlight_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, preload: 'auto', class: 'sa-spot__video', image_size: '1600x' }}
+    {%- elsif scene != 'none' -%}
+      <video
+        class="sa-spot__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        preload="metadata"
+        poster="{{ 'sa-spot-' | append: scene | append: '-poster.jpg' | asset_url }}"
+        data-sa-motion-video
+      >
+        <source src="{{ 'sa-spot-' | append: scene | append: '-sm.mp4' | asset_url }}" type="video/mp4" media="(max-width: 749px)">
+        <source src="{{ 'sa-spot-' | append: scene | append: '.mp4' | asset_url }}" type="video/mp4">
+      </video>
+    {%- endif -%}
+    <span class="sa-spot__shade"></span>
+    <span class="sa-spot__scan"></span>
+  </div>
+
+  <div class="page-width sa-spot__inner">
+    <div class="sa-spot__copy">
+      <p class="sa-eyebrow">{{ cat_title }} · {{ s.spotlight_eyebrow | default: 'featured' | escape }}</p>
+      {%- if spot_found -%}
+        <h3 class="sa-spot__title">{{ spot_product.title | escape }}</h3>
+        <p class="sa-spot__price sa-pixel">
+          {%- if spot_product.compare_at_price > spot_product.price -%}
+            <s>{{ spot_product.compare_at_price | money }}</s>
+          {%- endif -%}
+          {{ spot_product.price | money }}
+        </p>
+        {%- if s.spotlight_text != blank -%}
+          <p class="sa-spot__text">{{ s.spotlight_text | escape }}</p>
+        {%- elsif spot_product.description != blank -%}
+          <p class="sa-spot__text">{{ spot_product.description | strip_html | truncatewords: 32 }}</p>
+        {%- endif -%}
+        <div class="sa-spot__actions">
+          <a class="button button--primary sa-spot__btn" href="{{ spot_product.url }}">{{ s.spotlight_button | default: 'shop now' | escape }}</a>
+          <a class="sa-spot__more sa-pixel" href="#{{ grid_id }}">more {{ cat_title }} ↓</a>
+        </div>
+      {%- else -%}
+        <h3 class="sa-spot__title">{{ s.spotlight_soon_title | default: 'coming soon' | escape }}</h3>
+        <p class="sa-spot__price sa-pixel">{{ s.spotlight_soon_label | default: 'dropping soon' | escape }}</p>
+        {%- if s.spotlight_text != blank -%}<p class="sa-spot__text">{{ s.spotlight_text | escape }}</p>{%- endif -%}
+        <div class="sa-spot__actions">
+          <span class="button button--primary sa-spot__btn is-disabled" aria-disabled="true">{{ s.spotlight_soon_label | default: 'dropping soon' | escape }}</span>
+          <a class="sa-spot__more sa-pixel" href="#{{ grid_id }}">more {{ cat_title }} ↓</a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="sa-spot__stage">
+      {%- if spot_found and spot_product.featured_media -%}
+        <a class="sa-spot__media" href="{{ spot_product.url }}" aria-label="{{ spot_product.title | escape }}">
+          {{ spot_product.featured_media | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 46vw, 90vw', loading: 'lazy', class: 'sa-spot__img', alt: spot_product.featured_media.alt | default: spot_product.title }}
+          {%- if spot_product.media.size > 1 -%}
+            {{ spot_product.media[1] | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 46vw, 90vw', loading: 'lazy', class: 'sa-spot__img sa-spot__img--alt', alt: '' }}
+          {%- endif -%}
+          <span class="sa-spot__tag sa-pixel">{{ s.spotlight_badge | default: 'new drop' | escape }}</span>
+        </a>
+      {%- else -%}
+        <div class="sa-spot__media sa-spot__media--soon">
+          {%- if s.spotlight_soon_image != blank -%}
+            {{ s.spotlight_soon_image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 46vw, 90vw', loading: 'lazy', class: 'sa-spot__img', alt: s.spotlight_soon_title }}
+          {%- else -%}
+            <span class="sa-spot__soon-word" aria-hidden="true">{{ s.spotlight_soon_title | default: 'soon' | escape }}</span>
+          {%- endif -%}
+          <span class="sa-spot__tag sa-pixel">{{ s.spotlight_soon_label | default: 'dropping soon' | escape }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

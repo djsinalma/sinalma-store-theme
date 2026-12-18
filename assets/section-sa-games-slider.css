@@ -1,0 +1,101 @@
+/* Sin Alma · homepage games slider */
+.sa-gslide { position: relative; overflow-x: clip; }
+.sa-gslide__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 2.4rem; }
+.sa-gslide__head .sa-heading { margin: 0; }
+.sa-gslide__all { color: #fff; text-decoration: none; font-size: 1.1rem; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; padding-bottom: 1.4rem; }
+.sa-gslide__all:hover { color: var(--sa-pink); }
+
+.sa-gslide__viewport { position: relative; border-block: 1px solid rgba(var(--sa-pink-rgb), 0.35); }
+.sa-gslide__track {
+  list-style: none; margin: 0; padding: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.sa-gslide__track::-webkit-scrollbar { display: none; }
+.sa-gslide__slide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: clamp(52rem, 78svh, 78rem);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sa-gslide__bg { position: absolute; inset: 0; z-index: -1; background: #121212; }
+.sa-gslide__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 7s ease-out; }
+.sa-gslide__slide.is-active .sa-gslide__img { transform: scale(1); }
+.sa-gslide__shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(12, 8, 16, 0.88) 0%, rgba(12, 8, 16, 0.6) 38%, rgba(12, 8, 16, 0.05) 72%),
+    linear-gradient(0deg, rgba(18, 18, 18, 0.85) 0%, transparent 30%);
+}
+.sa-gslide__content { position: relative; width: 100%; box-sizing: border-box; padding-top: 6rem; padding-bottom: 10rem; }
+.sa-gslide__content > * { max-width: 52rem; }
+.sa-gslide__num { margin: 0 0 1.6rem; color: var(--sa-cyan); font-size: 1rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.sa-gslide__logo { display: block; width: min(100%, 42rem); height: auto; max-height: 20rem; object-fit: contain; object-position: left center; margin: 0 0 2rem; filter: drop-shadow(0 0 18px rgba(var(--sa-pink-rgb), 0.45)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)); }
+.sa-gslide__title { font-family: var(--sa-font-display); font-size: clamp(4rem, 6vw, 7.2rem); line-height: 1; margin: 0 0 2rem; text-transform: lowercase; color: var(--sa-pink); }
+.sa-gslide__tag { margin: 0 0 1.2rem; color: var(--sa-pink); font-size: 1.3rem; letter-spacing: 0.06em; }
+.sa-gslide__desc { margin: 0 0 1.2rem; color: rgba(255, 255, 255, 0.86); font-size: 1.6rem; line-height: 1.7; }
+.sa-gslide__meta { margin: 0 0 2.8rem; color: #b9b9b9; font-size: 1rem; letter-spacing: 0.08em; }
+.sa-gslide__btn { min-width: 22rem; }
+.sa-gslide__soon { display: inline-block; padding: 1rem 1.6rem; border: 1px dashed var(--sa-grey); color: var(--sa-grey); }
+
+/* fade the text in for the active slide */
+.sa-gslide__content > * { opacity: 0; translate: 0 14px; transition: opacity 0.5s, translate 0.5s var(--sa-ease-pop, ease); }
+.sa-gslide__slide.is-active .sa-gslide__content > * { opacity: 1; translate: 0 0; }
+.sa-gslide__slide.is-active .sa-gslide__content > :nth-child(2) { transition-delay: 0.08s; }
+.sa-gslide__slide.is-active .sa-gslide__content > :nth-child(3) { transition-delay: 0.16s; }
+.sa-gslide__slide.is-active .sa-gslide__content > :nth-child(n+4) { transition-delay: 0.24s; }
+.no-js .sa-gslide__content > *, .sa-gslide__slide:only-child .sa-gslide__content > * { opacity: 1; translate: none; }
+
+.sa-gslide__arrow {
+  position: absolute; bottom: 9rem;
+  width: 5.2rem; height: 5.2rem;
+  display: grid; place-items: center;
+  font-size: 3.2rem; line-height: 1; color: #fff;
+  background: rgba(18, 18, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, border-color 0.2s;
+}
+.sa-gslide__arrow:hover, .sa-gslide__arrow:focus-visible { background: var(--sa-pink); border-color: var(--sa-pink); }
+.sa-gslide__arrow--prev { right: 9rem; }
+.sa-gslide__arrow--next { right: 2.4rem; }
+
+.sa-gslide__dots {
+  position: absolute; left: 50%; bottom: 2.4rem; translate: -50% 0;
+  width: min(calc(100% - 4rem), 110rem);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.2rem;
+}
+.sa-gslide__dot { background: none; border: 0; padding: 0.8rem 0; cursor: pointer; color: rgba(255, 255, 255, 0.55); text-align: left; font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.sa-gslide__dot:hover, .sa-gslide__dot.is-active { color: #fff; }
+.sa-gslide__dot-label { display: block; margin-bottom: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-gslide__dot-bar { display: block; height: 3px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+.sa-gslide__dot-bar i { display: block; height: 100%; width: 0; background: var(--sa-pink); }
+.sa-gslide__dot.is-active .sa-gslide__dot-bar i { width: 100%; }
+.sa-gslide.is-timing .sa-gslide__dot.is-active .sa-gslide__dot-bar i { animation: sa-gslide-bar var(--sa-gslide-ms, 7000ms) linear both; }
+@keyframes sa-gslide-bar { from { width: 0; } to { width: 100%; } }
+
+@media screen and (max-width: 749px) {
+  .sa-gslide__slide { min-height: 64rem; align-items: flex-end; }
+  .sa-gslide__shade { background: linear-gradient(0deg, rgba(12, 8, 16, 0.95) 0%, rgba(12, 8, 16, 0.75) 50%, rgba(12, 8, 16, 0.1) 85%); }
+  .sa-gslide__content { padding-bottom: 8rem; }
+  .sa-gslide__logo { width: min(80%, 30rem); max-height: 14rem; }
+  .sa-gslide__desc { font-size: 1.4rem; }
+  .sa-gslide__arrow { display: none; }
+  .sa-gslide__dot-label { display: none; }
+  .sa-gslide__dots { gap: 0.6rem; }
+  .sa-gslide__btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-gslide__img { transition: none; transform: none; }
+  .sa-gslide__content > * { transition: none; }
+}
