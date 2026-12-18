@@ -1,0 +1,28 @@
+{%- comment -%}
+  Sin Radio: Phil's releases on shuffle with Nicole's station voice, as a boombox in the bottom right corner.
+  Same player as in the games (assets/sa-radio.js is the shop copy of the games' fx.js). The playlist and
+  voice lines are hosted by sinlash (audio/radio.json). Silent until someone taps the boombox; after that
+  it keeps playing from page to page (it picks up the same track where it left off). It pauses while a game
+  runs on the games page, since every game has its own Sin Radio.
+{%- endcomment -%}
+{%- if settings.sa_radio != false -%}
+  <link rel="stylesheet" href="{{ 'sa-radio.css' | asset_url }}">
+  <script type="module">
+    import * as Fx from "{{ 'sa-radio.js' | asset_url }}";
+    Fx.setRadio("https://sinlash.sinalma-official.workers.dev/audio/radio.json");
+    Fx.mount();
+    // Tapping the silent boombox tunes in (instead of opening the settings panel).
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.fx-bb__open') || Fx.nowPlaying()) return;
+      e.stopImmediatePropagation();
+      const s = Fx.settings();
+      Fx.set({ muted: false, music: s.music > 0.001 ? s.music : 0.7 });
+    }, true);
+    // Off while a game is open on the games page (the game brings its own radio).
+    const stage = document.querySelector('[data-sa-games-stage]');
+    const box = document.querySelector('.fx');
+    const sync = () => { const game = !!stage && !stage.hidden; Fx.radio(!game); if (box) box.hidden = game; };
+    sync();
+    if (stage) new MutationObserver(sync).observe(stage, { attributes: true, attributeFilter: ['hidden'] });
+  </script>
+{%- endif -%}
