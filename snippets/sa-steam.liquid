@@ -2,11 +2,13 @@
   Sin Alma · drifting steam puffs over a photo (e.g. to blur faces). spots: "x,y,size|..." in % of the parent box.
 {%- endcomment -%}
 <div class="sa-steam" aria-hidden="true">
+  <span class="sa-steam__haze sa-steam__haze--a"></span>
+  <span class="sa-steam__haze sa-steam__haze--b"></span>
   {%- assign steam_spots = spots | split: '|' -%}
   {%- for spot in steam_spots -%}
     {%- assign v = spot | split: ',' -%}
     <span class="sa-steam__spot" style="left: {{ v[0] }}%; top: {{ v[1] }}%; width: {{ v[2] | times: 1.2 }}%; --d: -{{ forloop.index | times: 1.7 | modulo: 9 }}s;">
-      <i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><b></b>
     </span>
   {%- endfor -%}
 </div>

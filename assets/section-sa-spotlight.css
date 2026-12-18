@@ -117,6 +117,12 @@
 }
 .sa-merch { overflow-x: clip; }
 
+/* Merch page: the head (title, text, category buttons) sits on plain black, not on the page photo */
+.sa-pagebg-merch .collection-hero,
+.sa-pagebg-merch main .shopify-section:has(~ .shopify-section .sa-merch__top) { background: var(--sa-bg, #121212); }
+.sa-merch__top { position: relative; background: var(--sa-bg, #121212); box-shadow: 0 0 0 100vmax var(--sa-bg, #121212); clip-path: inset(-100vmax -100vmax 0 -100vmax); padding-bottom: 2.4rem; }
+.sa-merch__top .sa-merch__chips { margin-bottom: 0; }
+
 /* Photo backgrounds: cover-sized frame (so overlays stay on the photo), slow push-in */
 .sa-spot__bg { container-type: size; }
 .sa-spot__frame {
@@ -136,31 +142,59 @@
 }
 .sa-spot__bg > .sa-spot__photo { animation: sa-spot-push 24s ease-in-out infinite alternate; }
 
-/* Steam puffs over faces: three layered puffs per spot, staggered so a face is never clear */
-.sa-steam { position: absolute; inset: 0; pointer-events: none; }
-.sa-steam__spot { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
-.sa-steam__spot i {
-  position: absolute;
-  inset: -35%;
-  background: url('sa-steam-puff.webp') center / contain no-repeat;
-  opacity: 0.8;
-  filter: blur(3px);
-  animation: sa-steam 9s ease-in-out infinite;
-  animation-delay: var(--d, 0s);
+/* Smoke over faces: a dense core puff, billowing puffs that roll up and away, a rising wisp,
+   plus two slow haze bands drifting across the whole photo. Core never fully clears a face. */
+.sa-steam { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sa-steam__haze {
+  position: absolute; left: 0; width: 200%; height: 45%;
+  background: url('sa-smoke-haze.webp') 0 50% / 50% 100% repeat-x;
+  opacity: 0.55;
+  animation: sa-haze 38s linear infinite;
 }
-.sa-steam__spot i:nth-child(1) { inset: -20%; opacity: 0.95; animation-name: sa-steam-core; animation-duration: 7s; }
-.sa-steam__spot i:nth-child(2) { animation-delay: calc(var(--d, 0s) - 3s); }
-.sa-steam__spot i:nth-child(3) { animation-delay: calc(var(--d, 0s) - 6s); scale: -1 1; }
+.sa-steam__haze--a { top: -4%; }
+.sa-steam__haze--b { top: 42%; opacity: 0.42; animation-duration: 52s; animation-direction: reverse; }
+.sa-steam__spot { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
+.sa-steam__spot i,
+.sa-steam__spot b {
+  position: absolute;
+  inset: -40%;
+  background: url('sa-steam-puff.webp') center / contain no-repeat;
+  filter: blur(2px);
+  animation: sa-steam 6.5s cubic-bezier(0.3, 0.1, 0.4, 1) infinite;
+  animation-delay: var(--d, 0s);
+  will-change: transform, opacity;
+}
+.sa-steam__spot i:nth-child(1) { inset: -22%; opacity: 0.95; animation: sa-steam-core 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.sa-steam__spot i:nth-child(2) { animation-delay: calc(var(--d, 0s) - 1.6s); }
+.sa-steam__spot i:nth-child(3) { animation-delay: calc(var(--d, 0s) - 3.2s); scale: -1 1; }
+.sa-steam__spot i:nth-child(4) { animation-delay: calc(var(--d, 0s) - 4.8s); scale: 1 -1; }
+.sa-steam__spot b {
+  inset: auto -30% 10% -30%;
+  height: 260%;
+  background-image: url('sa-steam-wisp.webp');
+  background-position: center bottom;
+  transform-origin: 50% 100%;
+  animation: sa-wisp 8s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0s) - 2s);
+}
 @keyframes sa-steam-core {
   0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-  50% { transform: translate(6%, -6%) rotate(25deg) scale(1.12); }
+  33% { transform: translate(8%, -6%) rotate(40deg) scale(1.15); }
+  66% { transform: translate(-6%, -3%) rotate(-25deg) scale(1.05); }
 }
 @keyframes sa-steam {
-  0% { transform: translate(-8%, 12%) rotate(0deg) scale(0.8); opacity: 0; }
-  20% { opacity: 0.8; }
-  70% { opacity: 0.65; }
-  100% { transform: translate(14%, -38%) rotate(90deg) scale(1.45); opacity: 0; }
+  0% { transform: translate(-10%, 18%) rotate(0deg) scale(0.6); opacity: 0; }
+  15% { opacity: 0.9; }
+  60% { opacity: 0.7; }
+  100% { transform: translate(28%, -95%) rotate(160deg) scale(1.9); opacity: 0; }
 }
+@keyframes sa-wisp {
+  0% { transform: skewX(-8deg) scaleY(0.75); opacity: 0; }
+  25% { opacity: 0.75; }
+  60% { transform: skewX(10deg) scaleY(1.05); opacity: 0.6; }
+  100% { transform: skewX(-4deg) scaleY(1.2) translateY(-12%); opacity: 0; }
+}
+@keyframes sa-haze { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .sa-spot:has(.sa-spot__photo) .sa-spot__shade {
   background:
     linear-gradient(90deg, rgba(14, 6, 20, 0.8) 0%, rgba(14, 6, 20, 0.45) 40%, rgba(14, 6, 20, 0.05) 70%),
@@ -172,6 +206,6 @@
   .sa-spot:has(.sa-spot__photo) .sa-spot__shade { background: linear-gradient(0deg, rgba(14, 6, 20, 0.92) 0%, rgba(14, 6, 20, 0.5) 50%, rgba(14, 6, 20, 0.1) 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sa-spot__photo, .sa-spot__frame, .sa-steam__spot i:nth-child(n+2) { animation: none; }
-  .sa-steam__spot i:nth-child(n+2) { opacity: 0.5; }
+  .sa-spot__photo, .sa-spot__frame, .sa-steam__spot i, .sa-steam__spot b, .sa-steam__haze { animation: none; }
+  .sa-steam__spot i:nth-child(n+2), .sa-steam__spot b { opacity: 0.45; }
 }

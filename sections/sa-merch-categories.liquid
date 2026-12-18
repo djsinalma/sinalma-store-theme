@@ -40,6 +40,7 @@
       endif
     -%}
     {%- if section.settings.show_nav and nav_titles.size > 1 -%}
+      <div class="sa-merch__top">
       <nav class="sa-chips sa-merch__chips" aria-label="Categories">
         <ul class="sa-chips__list" role="list">
           {%- for nav_title in nav_titles -%}
@@ -48,6 +49,7 @@
           {%- endfor -%}
         </ul>
       </nav>
+      </div>
     {%- endif -%}
 
     {%- for block in section.blocks -%}
