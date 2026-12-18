@@ -26,7 +26,8 @@
         "columns_mobile": "2",
         "padding_top": 36,
         "padding_bottom": 36,
-        "hide_on_handles": "merch"
+        "hide_on_handles": "merch",
+        "no_facets_on_handles": "free"
       }
     },
     "recipe": {
@@ -338,6 +339,60 @@
         "only_on_handles": "merch",
         "bg_builtin": true
       }
+    },
+    "free_game": {
+      "type": "sa-games-slider",
+      "blocks": {
+        "paradice": {
+          "type": "game",
+          "settings": {
+            "title": "PARADICE",
+            "slug": "paradice",
+            "tagline": "Roll. Bluff. Survive.",
+            "description": "Everyone rolls five dice under the cup and only sees their own. Bid on the whole table, ones are wild. Raise it, call BLUFF, or call EXACTLY. Lose your last die and you're out, last one holding dice wins. Pure Chaos mode: knock someone out and you claim their last die. Soul claimed.",
+            "meta": "18+ · 2-8 players · 1 phone each · 20 min",
+            "logo_asset": "sa-paradice-logo.svg",
+            "bg_asset": "paradice-beach",
+            "focus": "50% 42%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
+        }
+      },
+      "block_order": [
+        "paradice"
+      ],
+      "settings": {
+        "eyebrow": "bonus round",
+        "heading": "free game",
+        "all_label": "all games",
+        "all_url": "/pages/games",
+        "interval": 7,
+        "only_on_handles": "free",
+        "color_scheme": "scheme-1",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "club_free": {
+      "type": "sa-free-downloads",
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "tag": "vault",
+        "color_scheme": "scheme-2",
+        "collection": "free",
+        "products_to_show": 6,
+        "eyebrow": "bonus stage",
+        "heading": "join the sinner's club",
+        "text": "<p>Free wallpapers and goodies, no strings attached. Drop your email to unlock first access to new tracks, drops and secret freebies.</p>",
+        "button_label": "unlock",
+        "email_label": "insert email to continue",
+        "success_text": "you're in · watch your inbox",
+        "games_label": "free games",
+        "only_on_handles": "free",
+        "bg_builtin": true
+      }
     }
   },
   "order": [
@@ -350,6 +405,8 @@
     "merch",
     "club_merch",
     "merch_accessories",
-    "product-grid"
+    "product-grid",
+    "free_game",
+    "club_free"
   ]
 }
