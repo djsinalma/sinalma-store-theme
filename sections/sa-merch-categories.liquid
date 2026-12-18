@@ -10,6 +10,7 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'template-collection.css' | asset_url | stylesheet_tag }}
+{{ 'section-sa-spotlight.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
   assign sa_show = false
@@ -43,8 +44,44 @@
         assign cat_tags = cat_tag | split: ','
         assign shown = 0
       -%}
-      <section class="sa-merch__cat" id="{{ block.settings.title | handleize }}" {{ block.shopify_attributes }}>
-        <div class="sa-merch__head">
+      {%- liquid
+        assign spot_product = nil
+        assign spot_found = false
+        assign spot_id = 0
+        if block.settings.spotlight
+          if block.settings.spotlight_product != blank
+            assign spot_product = block.settings.spotlight_product
+          elsif block.settings.spotlight_match != blank
+            assign spot_words = block.settings.spotlight_match | downcase | split: ','
+            for product in collection.products limit: 50
+              assign title_lc = product.title | downcase
+              assign hit = true
+              for w in spot_words
+                assign w_s = w | strip
+                if w_s != blank
+                  unless title_lc contains w_s
+                    assign hit = false
+                  endunless
+                endif
+              endfor
+              if hit
+                assign spot_product = product
+                break
+              endif
+            endfor
+          endif
+          if spot_product.id
+            assign spot_found = true
+            assign spot_id = spot_product.id
+          endif
+        endif
+        assign grid_id = block.settings.title | handleize | append: '-all'
+      -%}
+      <section class="sa-merch__cat{% if block.settings.spotlight %} has-spot{% endif %}" id="{{ block.settings.title | handleize }}" {{ block.shopify_attributes }}>
+        {%- if block.settings.spotlight -%}
+          {%- render 'sa-spotlight', block: block, spot_product: spot_product, spot_found: spot_found, grid_id: grid_id -%}
+        {%- endif -%}
+        <div class="sa-merch__head" id="{{ grid_id }}">
           <h2 class="sa-heading h2">{{ block.settings.title | escape }}</h2>
           {%- if block.settings.text != blank -%}<p class="sa-merch__text">{{ block.settings.text | escape }}</p>{%- endif -%}
         </div>
@@ -68,6 +105,10 @@
                 endfor
               endif
             -%}
+            {%- if match and product.id == spot_id -%}
+              {%- assign match = false -%}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
             {%- if match -%}
               {%- assign shown = shown | plus: 1 -%}
               <li class="grid__item">
@@ -141,7 +182,28 @@
         { "type": "text", "id": "title", "label": "Title", "default": "clothing" },
         { "type": "text", "id": "text", "label": "Short text" },
         { "type": "text", "id": "tag", "label": "Product tags", "info": "Products with one of these tags (comma separated) show here. Leave empty for everything that has none of the other categories' tags." },
-        { "type": "text", "id": "placeholders", "label": "Coming soon cards (comma separated)", "info": "Shown while no product is in this category." }
+        { "type": "text", "id": "placeholders", "label": "Coming soon cards (comma separated)", "info": "Shown while no product is in this category." },
+        { "type": "header", "content": "Spotlight (full screen, top of the category)" },
+        { "type": "checkbox", "id": "spotlight", "label": "Show spotlight", "default": false },
+        { "type": "product", "id": "spotlight_product", "label": "Featured product" },
+        { "type": "text", "id": "spotlight_match", "label": "Or find by title words", "info": "Used when no product is picked: the first product whose title contains all these words (comma separated), e.g. sinner, box." },
+        { "type": "text", "id": "spotlight_eyebrow", "label": "Eyebrow", "default": "featured" },
+        { "type": "textarea", "id": "spotlight_text", "label": "Text", "info": "Leave empty to use the start of the product description." },
+        { "type": "text", "id": "spotlight_button", "label": "Button label", "default": "shop now" },
+        { "type": "text", "id": "spotlight_badge", "label": "Badge on the image", "default": "new drop" },
+        {
+          "type": "select", "id": "spotlight_scene", "label": "Built-in video background",
+          "options": [
+            { "value": "clothing", "label": "Neon beach (wide)" },
+            { "value": "accessories", "label": "Neon beach (skyline)" },
+            { "value": "none", "label": "None (page photo only)" }
+          ],
+          "default": "clothing"
+        },
+        { "type": "video", "id": "spotlight_video", "label": "Own video background (optional)", "info": "Upload a video to replace the built-in loop. Muted, loops." },
+        { "type": "text", "id": "spotlight_soon_title", "label": "Placeholder title", "info": "Shown while no product is found.", "default": "coming soon" },
+        { "type": "text", "id": "spotlight_soon_label", "label": "Placeholder label", "default": "dropping soon" },
+        { "type": "image_picker", "id": "spotlight_soon_image", "label": "Placeholder image (optional)" }
       ]
     }
   ],

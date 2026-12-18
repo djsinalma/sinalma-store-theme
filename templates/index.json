@@ -99,55 +99,8 @@
     },
     "vault": {
       "type": "sa-free-downloads",
-      "blocks": {
-        "g1": {
-          "type": "game",
-          "settings": {
-            "title": "sinlash",
-            "url": "https://sinlash.sinalma-official.workers.dev",
-            "icon_asset": "sa-sinlash-logo.svg"
-          }
-        },
-        "g2": {
-          "type": "game",
-          "settings": {
-            "title": "Never Have I Ever Sinned",
-            "url": "https://never-have-i-ever-sinned.sinalma-official.workers.dev",
-            "icon_asset": "sa-nhies-logo.svg"
-          }
-        },
-        "g3": {
-          "type": "game",
-          "settings": {
-            "title": "SIN & TONIC",
-            "url": "https://sin-tonic.sinalma-official.workers.dev",
-            "icon_asset": "sa-sintonic-logo.svg"
-          }
-        },
-        "g4": {
-          "type": "game",
-          "settings": {
-            "title": "Sinner's Cup",
-            "url": "https://sinners-cup.sinalma-official.workers.dev",
-            "icon_asset": "sa-sinnerscup-logo.svg"
-          }
-        },
-        "g5": {
-          "type": "game",
-          "settings": {
-            "title": "Kink Rank",
-            "url": "https://kinkrank.sinalma-official.workers.dev",
-            "icon_asset": "sa-kinkrank-logo.svg"
-          }
-        }
-      },
-      "block_order": [
-        "g1",
-        "g2",
-        "g3",
-        "g4",
-        "g5"
-      ],
+      "blocks": {},
+      "block_order": [],
       "settings": {
         "tag": "vault",
         "color_scheme": "scheme-2",
@@ -171,12 +124,6 @@
             "text": "afterhours · every friday"
           }
         },
-        "t1": {
-          "type": "item",
-          "settings": {
-            "text": "bunker tapes"
-          }
-        },
         "t2": {
           "type": "item",
           "settings": {
@@ -192,7 +139,6 @@
       },
       "block_order": [
         "t0",
-        "t1",
         "t2",
         "t3"
       ],
@@ -209,6 +155,103 @@
         "color_scheme": "scheme-1",
         "heading": "sin alma"
       }
+    },
+    "games_slider": {
+      "type": "sa-games-slider",
+      "blocks": {
+        "sinlash": {
+          "type": "game",
+          "settings": {
+            "title": "sinlash",
+            "slug": "sinlash",
+            "tagline": "Say it. Own it. Get roasted.",
+            "description": "The Berlin nightlife party game. Duel your friends on wild prompts, vote anonymously, survive the roast battle.",
+            "meta": "18+ · 3-10 players · 4 rounds · 20 min",
+            "logo_asset": "sa-sinlash-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 50%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
+        },
+        "never-have-i-ever-sinned": {
+          "type": "game",
+          "settings": {
+            "title": "Never Have I Ever Sinned",
+            "slug": "never-have-i-ever-sinned",
+            "tagline": "Confess. Drink. Repeat.",
+            "description": "The confession drinking game. Tap \"I have\" or \"Never\" in front of everyone. Guilty drinks, and the Biggest Sinner picks a drinking buddy.",
+            "meta": "18+ · 2-12 players · 3 rounds · 15 min",
+            "logo_asset": "sa-nhies-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 50%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
+        },
+        "sin-tonic": {
+          "type": "game",
+          "settings": {
+            "title": "SIN & TONIC",
+            "slug": "sin-tonic",
+            "tagline": "The Underground Pub Quiz.",
+            "description": "Trivia for ravers. Berlin nights, club legends, techno history and Track ID. Answer fast, build streaks, and the Final Drop counts double.",
+            "meta": "1-12 players · 5 rounds · 25 questions · 20 min",
+            "logo_asset": "sa-sintonic-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 50%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
+        },
+        "sinners-cup": {
+          "type": "game",
+          "settings": {
+            "title": "Sinner's Cup",
+            "slug": "sinners-cup",
+            "tagline": "Draw. Sin. Fill the cup.",
+            "description": "The card drinking game with a sinful twist. Every card has a rule, every King pours into the Sinner's Cup, and whoever draws the 4th King drinks it or confesses.",
+            "meta": "18+ · 2-12 players · 1 deck · 30 min",
+            "logo_asset": "sa-sinnerscup-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 50%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
+        },
+        "kinkrank": {
+          "type": "game",
+          "settings": {
+            "title": "Kink Rank",
+            "slug": "kinkrank",
+            "tagline": "Take the test. Guess the kinkiest.",
+            "description": "Everyone takes a short kink test on their phone. Then a category gets drawn and the room guesses who ranks highest. Wrong guess? Drink. Your full result stays on your phone.",
+            "meta": "18+ · 2-12 players · 1 phone each · 30 min",
+            "logo_asset": "sa-kinkrank-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 50%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
+        }
+      },
+      "block_order": [
+        "sinlash",
+        "never-have-i-ever-sinned",
+        "sin-tonic",
+        "sinners-cup",
+        "kinkrank"
+      ],
+      "settings": {
+        "eyebrow": "player select",
+        "heading": "free games",
+        "all_label": "all games",
+        "all_url": "/pages/games",
+        "interval": 7,
+        "color_scheme": "scheme-1",
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
     }
   },
   "order": [
@@ -216,6 +259,7 @@
     "ticker",
     "featured_collection",
     "vault",
+    "games_slider",
     "ticker_2",
     "mainsite"
   ]
