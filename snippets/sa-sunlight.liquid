@@ -1,0 +1,14 @@
+{%- comment -%}
+  Sin Alma · animated sunlight over a photo: breathing glow, slowly turning rays, a lens-flare
+  chain through the frame and a light leak sweeping across. at: "x,y" sun position in % of the parent box.
+{%- endcomment -%}
+{%- assign sun = at | split: ',' -%}
+<div class="sa-sun" aria-hidden="true" style="--sx: {{ sun[0] }}%; --sy: {{ sun[1] }}%;">
+  <span class="sa-sun__rays"></span>
+  <span class="sa-sun__glow"></span>
+  <span class="sa-sun__core"></span>
+  <span class="sa-sun__flare sa-sun__flare--1"></span>
+  <span class="sa-sun__flare sa-sun__flare--2"></span>
+  <span class="sa-sun__flare sa-sun__flare--3"></span>
+  <span class="sa-sun__leak"></span>
+</div>
