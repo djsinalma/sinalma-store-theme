@@ -118,9 +118,13 @@
 .sa-merch { overflow-x: clip; }
 
 /* Merch page: the head (title, text, category buttons) sits on plain black, not on the page photo */
-.sa-pagebg-merch .collection-hero,
+/* The category buttons sit right under the menu: the collection title stays for screen readers and SEO only. */
 .sa-pagebg-merch main .shopify-section:has(~ .shopify-section .sa-merch__top) { background: var(--sa-bg, #121212); }
-.sa-merch__top { position: relative; background: var(--sa-bg, #121212); box-shadow: 0 0 0 100vmax var(--sa-bg, #121212); clip-path: inset(-100vmax -100vmax 0 -100vmax); padding-bottom: 2.4rem; }
+.sa-pagebg-merch .collection-hero {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.sa-merch__top { position: relative; background: var(--sa-bg, #121212); box-shadow: 0 0 0 100vmax var(--sa-bg, #121212); clip-path: inset(0 -100vmax); padding: 2rem 0 2.4rem; }
+.sa-merch:has(.sa-merch__top) > .page-width { padding-top: 0; }
 .sa-merch__top .sa-merch__chips { margin-bottom: 0; }
 
 /* Photo backgrounds: cover-sized frame (so overlays stay on the photo), slow push-in */
