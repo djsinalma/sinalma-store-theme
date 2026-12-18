@@ -242,11 +242,30 @@
             "spotlight_eyebrow": "featured",
             "spotlight_button": "shop now",
             "spotlight_badge": "new drop",
-            "spotlight_scene": "clothing",
+            "spotlight_scene": "berlin-dj",
             "spotlight_soon_title": "sinner box tee",
             "spotlight_soon_label": "dropping soon"
           }
-        },
+        }
+      },
+      "block_order": [
+        "c1"
+      ],
+      "settings": {
+        "collection_handle": "merch",
+        "soon_label": "coming soon",
+        "columns_desktop": 3,
+        "color_scheme": "scheme-1",
+        "padding_top": 16,
+        "padding_bottom": 32,
+        "show_nav": true,
+        "nav_titles": "clothing, accessories",
+        "extra_claimed_tags": "accessories, accessoires, accessory, accessoire"
+      }
+    },
+    "merch_accessories": {
+      "type": "sa-merch-categories",
+      "blocks": {
         "c2": {
           "type": "category",
           "settings": {
@@ -258,7 +277,7 @@
             "spotlight_eyebrow": "featured",
             "spotlight_button": "shop now",
             "spotlight_badge": "new drop",
-            "spotlight_scene": "accessories",
+            "spotlight_scene": "berlin-victory",
             "spotlight_soon_title": "such a vibe",
             "spotlight_soon_label": "dropping soon",
             "spotlight_text": "Kiss-cut stickers for laptops, bottles and bathroom mirrors. Coming very soon."
@@ -266,7 +285,6 @@
         }
       },
       "block_order": [
-        "c1",
         "c2"
       ],
       "settings": {
@@ -274,8 +292,49 @@
         "soon_label": "coming soon",
         "columns_desktop": 3,
         "color_scheme": "scheme-1",
-        "padding_top": 16,
-        "padding_bottom": 64
+        "padding_top": 32,
+        "padding_bottom": 64,
+        "show_nav": false,
+        "nav_titles": "",
+        "extra_claimed_tags": ""
+      }
+    },
+    "club_digital": {
+      "type": "sa-free-downloads",
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "tag": "vault",
+        "color_scheme": "scheme-2",
+        "collection": "free",
+        "products_to_show": 6,
+        "eyebrow": "bonus stage",
+        "heading": "join the sinner's club",
+        "text": "<p>Free wallpapers and goodies, no strings attached. Drop your email to unlock first access to new tracks, drops and secret freebies.</p>",
+        "button_label": "unlock",
+        "email_label": "insert email to continue",
+        "success_text": "you're in · watch your inbox",
+        "games_label": "free games",
+        "only_on_handles": "digital"
+      }
+    },
+    "club_merch": {
+      "type": "sa-free-downloads",
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "tag": "vault",
+        "color_scheme": "scheme-2",
+        "collection": "free",
+        "products_to_show": 6,
+        "eyebrow": "bonus stage",
+        "heading": "join the sinner's club",
+        "text": "<p>Free wallpapers and goodies, no strings attached. Drop your email to unlock first access to new tracks, drops and secret freebies.</p>",
+        "button_label": "unlock",
+        "email_label": "insert email to continue",
+        "success_text": "you're in · watch your inbox",
+        "games_label": "free games",
+        "only_on_handles": "merch"
       }
     }
   },
@@ -284,8 +343,11 @@
     "chips",
     "recipe",
     "videos",
+    "club_digital",
     "afterhours",
     "merch",
+    "club_merch",
+    "merch_accessories",
     "product-grid"
   ]
 }

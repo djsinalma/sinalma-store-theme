@@ -14,7 +14,8 @@
 .sa-merch__cat.has-spot + .sa-merch__cat.has-spot { margin-top: 7.2rem; }
 .sa-spot__bg { position: absolute; inset: 0; z-index: -1; background: #120a1c; }
 .sa-spot__video,
-.sa-spot__bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sa-spot__bg video,
+.sa-spot__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sa-spot__shade {
   position: absolute; inset: 0;
   background:
@@ -115,3 +116,19 @@
   .sa-spot__media { animation: none; }
 }
 .sa-merch { overflow-x: clip; }
+
+/* Photo backgrounds: slow push-in, lighter shade so the photo stays visible */
+.sa-spot__photo { animation: sa-spot-push 24s ease-in-out infinite alternate; }
+.sa-spot__photo--berlin-dj { object-position: 60% 50%; }
+.sa-spot__photo--berlin-victory { object-position: 70% 50%; }
+.sa-spot:has(.sa-spot__photo) .sa-spot__shade {
+  background:
+    linear-gradient(90deg, rgba(14, 6, 20, 0.8) 0%, rgba(14, 6, 20, 0.45) 40%, rgba(14, 6, 20, 0.05) 70%),
+    linear-gradient(0deg, rgba(18, 18, 18, 0.85) 0%, transparent 25%, transparent 85%, rgba(18, 18, 18, 0.5) 100%),
+    linear-gradient(rgba(var(--sa-pink-rgb), 0.08), rgba(var(--sa-pink-rgb), 0.08));
+}
+@keyframes sa-spot-push { from { transform: scale(1); } to { transform: scale(1.07); } }
+@media screen and (max-width: 989px) {
+  .sa-spot:has(.sa-spot__photo) .sa-spot__shade { background: linear-gradient(0deg, rgba(14, 6, 20, 0.92) 0%, rgba(14, 6, 20, 0.5) 50%, rgba(14, 6, 20, 0.1) 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .sa-spot__photo { animation: none; } }

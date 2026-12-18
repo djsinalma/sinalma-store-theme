@@ -15,6 +15,13 @@
   <div class="sa-spot__bg" aria-hidden="true">
     {%- if s.spotlight_video != blank -%}
       {{ s.spotlight_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, preload: 'auto', class: 'sa-spot__video', image_size: '1600x' }}
+    {%- elsif s.spotlight_image != blank -%}
+      {{ s.spotlight_image | image_url: width: 2400 | image_tag: widths: '750, 1200, 1800, 2400', sizes: '100vw', loading: 'lazy', class: 'sa-spot__photo', alt: '' }}
+    {%- elsif scene contains 'berlin' -%}
+      <picture>
+        <source media="(max-width: 749px)" srcset="{{ 'sa-spot-' | append: scene | append: '-portrait.jpg' | asset_url }}">
+        <img class="sa-spot__photo sa-spot__photo--{{ scene }}" src="{{ 'sa-spot-' | append: scene | append: '.jpg' | asset_url }}" alt="" width="1600" height="900" loading="lazy">
+      </picture>
     {%- elsif scene != 'none' -%}
       <video
         class="sa-spot__video"

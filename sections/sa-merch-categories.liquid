@@ -17,7 +17,7 @@
   if collection and collection.handle == section.settings.collection_handle
     assign sa_show = true
   endif
-  assign claimed_tags = ''
+  assign claimed_tags = section.settings.extra_claimed_tags | downcase | remove: ' ' | append: ','
   for block in section.blocks
     if block.settings.tag != blank
       assign claimed_tags = claimed_tags | append: block.settings.tag | downcase | remove: ' ' | append: ','
@@ -28,11 +28,23 @@
 {%- if sa_show -%}
 <div class="sa-merch color-{{ section.settings.color_scheme }}">
   <div class="page-width section-{{ section.id }}-padding">
-    {%- if section.blocks.size > 1 -%}
+    {%- liquid
+      if section.settings.nav_titles != blank
+        assign nav_titles = section.settings.nav_titles | split: ','
+      else
+        assign nav_list = ''
+        for block in section.blocks
+          assign nav_list = nav_list | append: block.settings.title | append: ','
+        endfor
+        assign nav_titles = nav_list | split: ','
+      endif
+    -%}
+    {%- if section.settings.show_nav and nav_titles.size > 1 -%}
       <nav class="sa-chips sa-merch__chips" aria-label="Categories">
         <ul class="sa-chips__list" role="list">
-          {%- for block in section.blocks -%}
-            <li><a class="sa-chip{% if forloop.first %} is-active{% endif %}" href="#{{ block.settings.title | handleize }}">{{ block.settings.title | escape }}</a></li>
+          {%- for nav_title in nav_titles -%}
+            {%- assign nav_title = nav_title | strip -%}
+            <li><a class="sa-chip{% if forloop.first %} is-active{% endif %}" href="#{{ nav_title | handleize }}">{{ nav_title | escape }}</a></li>
           {%- endfor -%}
         </ul>
       </nav>
@@ -168,6 +180,9 @@
   "class": "section",
   "settings": [
     { "type": "text", "id": "collection_handle", "label": "Collection (handle)", "default": "merch" },
+    { "type": "checkbox", "id": "show_nav", "label": "Show category buttons", "default": true },
+    { "type": "text", "id": "nav_titles", "label": "Category buttons (comma separated)", "info": "Leave empty to use this section's categories. Use it when categories are split over several sections, e.g. clothing, accessories." },
+    { "type": "text", "id": "extra_claimed_tags", "label": "Tags shown in another section", "info": "Products with these tags stay out of the 'everything else' category here, e.g. accessories." },
     { "type": "text", "id": "soon_label", "label": "Coming soon label", "default": "coming soon" },
     { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 3 },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
@@ -192,14 +207,17 @@
         { "type": "text", "id": "spotlight_button", "label": "Button label", "default": "shop now" },
         { "type": "text", "id": "spotlight_badge", "label": "Badge on the image", "default": "new drop" },
         {
-          "type": "select", "id": "spotlight_scene", "label": "Built-in video background",
+          "type": "select", "id": "spotlight_scene", "label": "Built-in background",
           "options": [
-            { "value": "clothing", "label": "Neon beach (wide)" },
-            { "value": "accessories", "label": "Neon beach (skyline)" },
+            { "value": "berlin-dj", "label": "Berlin · open-air DJ booth (photo)" },
+            { "value": "berlin-victory", "label": "Berlin · Siegessäule crowd (photo)" },
+            { "value": "clothing", "label": "Neon beach video (wide)" },
+            { "value": "accessories", "label": "Neon beach video (skyline)" },
             { "value": "none", "label": "None (page photo only)" }
           ],
           "default": "clothing"
         },
+        { "type": "image_picker", "id": "spotlight_image", "label": "Own background photo (optional)" },
         { "type": "video", "id": "spotlight_video", "label": "Own video background (optional)", "info": "Upload a video to replace the built-in loop. Muted, loops." },
         { "type": "text", "id": "spotlight_soon_title", "label": "Placeholder title", "info": "Shown while no product is found.", "default": "coming soon" },
         { "type": "text", "id": "spotlight_soon_label", "label": "Placeholder label", "default": "dropping soon" },

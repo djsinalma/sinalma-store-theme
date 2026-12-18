@@ -72,9 +72,29 @@
         "kinkrank"
       ],
       "settings": {}
+    },
+    "club": {
+      "type": "sa-free-downloads",
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "tag": "vault",
+        "color_scheme": "scheme-2",
+        "collection": "free",
+        "products_to_show": 6,
+        "eyebrow": "bonus stage",
+        "heading": "join the sinner's club",
+        "text": "<p>Free wallpapers and goodies, no strings attached. Drop your email to unlock first access to new tracks, drops and secret freebies.</p>",
+        "button_label": "unlock",
+        "email_label": "insert email to continue",
+        "success_text": "you're in · watch your inbox",
+        "games_label": "free games",
+        "only_on_handles": ""
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "club"
   ]
 }
