@@ -364,15 +364,17 @@
         "paradice"
       ],
       "settings": {
-        "eyebrow": "bonus round",
-        "heading": "free game",
+        "eyebrow": "",
+        "heading": "",
         "all_label": "all games",
         "all_url": "/pages/games",
         "interval": 7,
         "only_on_handles": "free",
         "color_scheme": "scheme-1",
-        "padding_top": 24,
-        "padding_bottom": 24
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "all_in_slide": true,
+        "flush": true
       }
     },
     "club_free": {
