@@ -5,11 +5,20 @@
   - block: the category block (spotlight_* settings)
   - spot_product / spot_found: the product to feature; spot_found false shows the "coming soon" placeholder
   - grid_id: anchor of the grid below (for the scroll hint)
+  - more_url / more_label (optional): link under the button instead of the grid anchor
 {%- endcomment -%}
 {%- liquid
   assign s = block.settings
   assign scene = s.spotlight_scene | default: 'clothing'
   assign cat_title = s.title | escape
+  assign more_href = '#' | append: grid_id
+  if more_url != blank
+    assign more_href = more_url
+  endif
+  assign more_text = 'more ' | append: cat_title | append: ' ↓'
+  if more_label != blank
+    assign more_text = more_label | escape
+  endif
 -%}
 <div class="sa-spot{% unless spot_found %} sa-spot--soon{% endunless %}" data-sa-spot>
   <div class="sa-spot__bg" aria-hidden="true">
@@ -32,15 +41,23 @@
             assign px = '0.7'
             assign steam_land = '52,80,8|60,83,8|68,88,9|76,95,9|84,97,8|92,90,7|62,74,6|56,90,8|49,97,8'
             assign steam_port = '6,82,22|20,73,14|32,74,12|43,78,18|43,95,26|60,79,14|68,83,16|83,79,14|95,83,14|25,90,16'
+          when 'berlin-sun'
+            assign px = '0.5'
+            assign steam_land = ''
+            assign steam_port = ''
+            assign sun_land = '64.9,30'
+            assign sun_port = '64.9,41.1'
         endcase
       -%}
       <div class="sa-spot__frame sa-spot__frame--land" style="--ar: 1.7778; --px: {{ px }};">
         <img class="sa-spot__photo" src="{{ 'sa-spot-' | append: scene | append: '.jpg' | asset_url }}" alt="" width="1600" height="900" loading="lazy">
-        {%- render 'sa-steam', spots: steam_land -%}
+        {%- if steam_land != blank -%}{%- render 'sa-steam', spots: steam_land -%}{%- endif -%}
+        {%- if sun_land != blank -%}{%- render 'sa-sunlight', at: sun_land -%}{%- endif -%}
       </div>
       <div class="sa-spot__frame sa-spot__frame--port" style="--ar: 0.5859; --px: 0.5;">
         <img class="sa-spot__photo" src="{{ 'sa-spot-' | append: scene | append: '-portrait.jpg' | asset_url }}" alt="" width="900" height="1536" loading="lazy">
-        {%- render 'sa-steam', spots: steam_port -%}
+        {%- if steam_port != blank -%}{%- render 'sa-steam', spots: steam_port -%}{%- endif -%}
+        {%- if sun_port != blank -%}{%- render 'sa-sunlight', at: sun_port -%}{%- endif -%}
       </div>
     {%- elsif scene != 'none' -%}
       <video
@@ -80,7 +97,7 @@
         {%- endif -%}
         <div class="sa-spot__actions">
           <a class="button button--primary sa-spot__btn" href="{{ spot_product.url }}">{{ s.spotlight_button | default: 'shop now' | escape }}</a>
-          <a class="sa-spot__more sa-pixel" href="#{{ grid_id }}">more {{ cat_title }} ↓</a>
+          <a class="sa-spot__more sa-pixel" href="{{ more_href }}">{{ more_text }}</a>
         </div>
       {%- else -%}
         <h3 class="sa-spot__title">{{ s.spotlight_soon_title | default: 'coming soon' | escape }}</h3>
@@ -88,7 +105,7 @@
         {%- if s.spotlight_text != blank -%}<p class="sa-spot__text">{{ s.spotlight_text | escape }}</p>{%- endif -%}
         <div class="sa-spot__actions">
           <span class="button button--primary sa-spot__btn is-disabled" aria-disabled="true">{{ s.spotlight_soon_label | default: 'dropping soon' | escape }}</span>
-          <a class="sa-spot__more sa-pixel" href="#{{ grid_id }}">more {{ cat_title }} ↓</a>
+          <a class="sa-spot__more sa-pixel" href="{{ more_href }}">{{ more_text }}</a>
         </div>
       {%- endif -%}
     </div>

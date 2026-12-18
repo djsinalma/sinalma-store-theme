@@ -213,3 +213,57 @@
   .sa-spot__photo, .sa-spot__frame, .sa-steam__spot i, .sa-steam__spot b, .sa-steam__haze { animation: none; }
   .sa-steam__spot i:nth-child(n+2), .sa-steam__spot b { opacity: 0.45; }
 }
+
+/* Sunlight over a photo (berlin-sun scene) */
+.sa-sun { position: absolute; inset: 0; pointer-events: none; overflow: hidden; mix-blend-mode: screen; }
+.sa-sun > span { position: absolute; }
+.sa-sun__rays {
+  left: var(--sx); top: var(--sy); width: 160%; aspect-ratio: 1; translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 240, 200, 0.16) 0deg 3deg, transparent 3deg 14deg, rgba(255, 220, 170, 0.08) 14deg 17deg, transparent 17deg 31deg);
+  -webkit-mask: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 25%, transparent 70%);
+          mask: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.55) 25%, transparent 70%);
+  animation: sa-sun-spin 90s linear infinite, sa-sun-breathe 7s ease-in-out infinite alternate;
+}
+.sa-sun__glow {
+  left: var(--sx); top: var(--sy); width: 70%; aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255, 250, 225, 0.9), rgba(255, 210, 150, 0.35) 35%, rgba(252, 140, 120, 0.12) 60%, transparent 100%);
+  animation: sa-sun-breathe 6s ease-in-out infinite alternate;
+}
+.sa-sun__core {
+  left: var(--sx); top: var(--sy); width: 9%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 240, 0.85) 45%, transparent);
+  animation: sa-sun-twinkle 3.5s ease-in-out infinite alternate;
+}
+.sa-sun__flare { border-radius: 50%; aspect-ratio: 1; translate: -50% -50%; animation: sa-sun-flare 8s ease-in-out infinite alternate; }
+.sa-sun__flare--1 { left: calc(var(--sx) - 14%); top: calc(var(--sy) + 18%); width: 5%; background: radial-gradient(closest-side, rgba(120, 230, 255, 0.35), transparent); }
+.sa-sun__flare--2 { left: calc(var(--sx) - 28%); top: calc(var(--sy) + 36%); width: 9%; background: radial-gradient(closest-side, transparent 55%, rgba(var(--sa-pink-rgb), 0.28) 70%, transparent); animation-delay: -3s; }
+.sa-sun__flare--3 { left: calc(var(--sx) - 40%); top: calc(var(--sy) + 52%); width: 3.5%; background: radial-gradient(closest-side, rgba(255, 220, 140, 0.45), transparent); animation-delay: -5s; }
+.sa-sun__leak {
+  inset: -20% auto -20% 0; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 190, 120, 0.22) 40%, rgba(252, 4, 140, 0.12) 60%, transparent);
+  filter: blur(20px);
+  animation: sa-sun-leak 14s ease-in-out infinite;
+}
+@keyframes sa-sun-spin { to { rotate: 360deg; } }
+@keyframes sa-sun-breathe { from { opacity: 0.65; scale: 0.94; } to { opacity: 1; scale: 1.08; } }
+@keyframes sa-sun-twinkle { from { opacity: 0.8; } to { opacity: 1; scale: 1.15; } }
+@keyframes sa-sun-flare { from { opacity: 0.3; transform: translate(4%, -4%); } to { opacity: 1; transform: translate(-6%, 6%); } }
+@keyframes sa-sun-leak { 0%, 100% { translate: -120% 0; opacity: 0; } 20% { opacity: 1; } 60% { translate: 260% 0; opacity: 0.8; } 61% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sa-sun > span { animation: none; } .sa-sun__leak { display: none; } }
+/* Sunny photo: lighter shade so the daylight stays, stronger rays reaching past the product card */
+.sa-spot:has(.sa-sun) .sa-spot__shade {
+  background:
+    linear-gradient(90deg, rgba(14, 6, 20, 0.62) 0%, rgba(14, 6, 20, 0.3) 38%, transparent 62%),
+    linear-gradient(0deg, rgba(18, 18, 18, 0.75) 0%, transparent 22%);
+}
+.sa-spot:has(.sa-sun) .sa-sun__rays {
+  width: 240%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 190, 0.5) 0deg 2.5deg, transparent 2.5deg 11deg, rgba(255, 205, 150, 0.3) 11deg 14deg, transparent 14deg 26deg);
+}
+/* the sun sits behind the product card: let the card glow warm from behind */
+.sa-spot:has(.sa-sun) .sa-spot__media { box-shadow: 0 0 0 6px rgba(18, 18, 18, 0.5), 0 0 90px 10px rgba(255, 214, 150, 0.55), 0 0 160px 40px rgba(255, 180, 120, 0.25), 0 30px 80px rgba(0, 0, 0, 0.45); }
+.sa-spot:has(.sa-sun) .sa-sun__glow { width: 110%; }
+@media screen and (max-width: 989px) {
+  .sa-spot:has(.sa-sun) .sa-spot__shade { background: linear-gradient(0deg, rgba(14, 6, 20, 0.88) 0%, rgba(14, 6, 20, 0.4) 45%, transparent 75%); }
+}
+.sa-spot:has(.sa-sun) :is(.sa-spot__price, .sa-eyebrow, .sa-spot__text, .sa-spot__more) { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 2px 14px rgba(0, 0, 0, 0.7); }
