@@ -31,6 +31,15 @@
     data-sa-vault="{{ section.settings.tag | handleize | default: section.id }}"
     data-just-unlocked="{{ just_unlocked }}"
   >
+    {%- if section.settings.bg_image != blank or section.settings.bg_builtin -%}
+      <div class="sa-vault__bg" aria-hidden="true">
+        {%- if section.settings.bg_image != blank -%}
+          {{ section.settings.bg_image | image_url: width: 2400 | image_tag: widths: '750, 1200, 1800, 2400', sizes: '100vw', loading: 'lazy', alt: '' }}
+        {%- else -%}
+          <img src="{{ 'sa-club-bg.jpg' | asset_url }}" alt="" width="1170" height="865" loading="lazy">
+        {%- endif -%}
+      </div>
+    {%- endif -%}
     <div class="page-width section-{{ section.id }}-padding">
       <div class="sa-vault__layout">
         <div class="sa-vault__intro">
@@ -245,6 +254,8 @@
       "info": "Added to everyone who signs up here, so you can segment them in Shopify Email.",
       "default": "vault"
     },
+    { "type": "checkbox", "id": "bg_builtin", "label": "Sinner's club background photo", "default": true },
+    { "type": "image_picker", "id": "bg_image", "label": "Own background photo (optional)" },
     { "type": "text", "id": "only_on_handles", "label": "Only on these collection pages", "info": "Collection handles, comma separated (e.g. merch). Leave empty to always show." },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-2" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 72 },

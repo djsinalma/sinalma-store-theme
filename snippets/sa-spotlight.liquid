@@ -18,10 +18,30 @@
     {%- elsif s.spotlight_image != blank -%}
       {{ s.spotlight_image | image_url: width: 2400 | image_tag: widths: '750, 1200, 1800, 2400', sizes: '100vw', loading: 'lazy', class: 'sa-spot__photo', alt: '' }}
     {%- elsif scene contains 'berlin' -%}
-      <picture>
-        <source media="(max-width: 749px)" srcset="{{ 'sa-spot-' | append: scene | append: '-portrait.jpg' | asset_url }}">
-        <img class="sa-spot__photo sa-spot__photo--{{ scene }}" src="{{ 'sa-spot-' | append: scene | append: '.jpg' | asset_url }}" alt="" width="1600" height="900" loading="lazy">
-      </picture>
+      {%- comment -%}
+        Photo in a box that is cover-sized like object-fit (container query units), so the steam
+        puffs stay glued to the faces. Puffs: "x,y,size" in % of the photo, one list per orientation.
+      {%- endcomment -%}
+      {%- liquid
+        case scene
+          when 'berlin-dj'
+            assign px = '0.6'
+            assign steam_land = '35,4,11|47,8,12|57,10,12|67,14,10|74,9,9|61,26,10|63,35,10|76,26,8|73,53,13|83,45,11|89,62,9|94,88,10|50,2,9'
+            assign steam_port = '6,18,20|8,30,20|16,38,20|20,22,18|28,27,18|33,32,16|25,45,16|37,40,16|46,40,16|55,42,16|63,46,16|72,53,20|82,49,18|95,63,16'
+          when 'berlin-victory'
+            assign px = '0.7'
+            assign steam_land = '52,80,8|60,83,8|68,88,9|76,95,9|84,97,8|92,90,7|62,74,6|56,90,8|49,97,8'
+            assign steam_port = '6,82,22|20,73,14|32,74,12|43,78,18|43,95,26|60,79,14|68,83,16|83,79,14|95,83,14|25,90,16'
+        endcase
+      -%}
+      <div class="sa-spot__frame sa-spot__frame--land" style="--ar: 1.7778; --px: {{ px }};">
+        <img class="sa-spot__photo" src="{{ 'sa-spot-' | append: scene | append: '.jpg' | asset_url }}" alt="" width="1600" height="900" loading="lazy">
+        {%- render 'sa-steam', spots: steam_land -%}
+      </div>
+      <div class="sa-spot__frame sa-spot__frame--port" style="--ar: 0.5859; --px: 0.5;">
+        <img class="sa-spot__photo" src="{{ 'sa-spot-' | append: scene | append: '-portrait.jpg' | asset_url }}" alt="" width="900" height="1536" loading="lazy">
+        {%- render 'sa-steam', spots: steam_port -%}
+      </div>
     {%- elsif scene != 'none' -%}
       <video
         class="sa-spot__video"

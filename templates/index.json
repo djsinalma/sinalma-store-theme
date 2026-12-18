@@ -112,7 +112,8 @@
         "button_label": "unlock",
         "email_label": "insert email to continue",
         "success_text": "you're in · watch your inbox",
-        "games_label": "free games"
+        "games_label": "free games",
+        "bg_builtin": true
       }
     },
     "ticker_2": {

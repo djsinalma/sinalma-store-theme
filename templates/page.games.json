@@ -89,7 +89,8 @@
         "email_label": "insert email to continue",
         "success_text": "you're in · watch your inbox",
         "games_label": "free games",
-        "only_on_handles": ""
+        "only_on_handles": "",
+        "bg_builtin": true
       }
     }
   },
