@@ -315,7 +315,8 @@
         "email_label": "insert email to continue",
         "success_text": "you're in · watch your inbox",
         "games_label": "free games",
-        "only_on_handles": "digital"
+        "only_on_handles": "digital",
+        "bg_builtin": true
       }
     },
     "club_merch": {
@@ -334,7 +335,8 @@
         "email_label": "insert email to continue",
         "success_text": "you're in · watch your inbox",
         "games_label": "free games",
-        "only_on_handles": "merch"
+        "only_on_handles": "merch",
+        "bg_builtin": true
       }
     }
   },

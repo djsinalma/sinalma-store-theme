@@ -117,10 +117,50 @@
 }
 .sa-merch { overflow-x: clip; }
 
-/* Photo backgrounds: slow push-in, lighter shade so the photo stays visible */
-.sa-spot__photo { animation: sa-spot-push 24s ease-in-out infinite alternate; }
-.sa-spot__photo--berlin-dj { object-position: 60% 50%; }
-.sa-spot__photo--berlin-victory { object-position: 70% 50%; }
+/* Photo backgrounds: cover-sized frame (so overlays stay on the photo), slow push-in */
+.sa-spot__bg { container-type: size; }
+.sa-spot__frame {
+  position: absolute;
+  width: max(100cqw, 100cqh * var(--ar));
+  height: max(100cqh, 100cqw / var(--ar));
+  left: calc((100cqw - max(100cqw, 100cqh * var(--ar))) * var(--px, 0.5));
+  top: calc((100cqh - max(100cqh, 100cqw / var(--ar))) * 0.5);
+  animation: sa-spot-push 24s ease-in-out infinite alternate;
+  transform-origin: 60% 50%;
+}
+.sa-spot__frame .sa-spot__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: none; }
+.sa-spot__frame--port { display: none; }
+@media screen and (max-width: 749px) {
+  .sa-spot__frame--land { display: none; }
+  .sa-spot__frame--port { display: block; }
+}
+.sa-spot__bg > .sa-spot__photo { animation: sa-spot-push 24s ease-in-out infinite alternate; }
+
+/* Steam puffs over faces: three layered puffs per spot, staggered so a face is never clear */
+.sa-steam { position: absolute; inset: 0; pointer-events: none; }
+.sa-steam__spot { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
+.sa-steam__spot i {
+  position: absolute;
+  inset: -35%;
+  background: url('sa-steam-puff.webp') center / contain no-repeat;
+  opacity: 0.8;
+  filter: blur(3px);
+  animation: sa-steam 9s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.sa-steam__spot i:nth-child(1) { inset: -20%; opacity: 0.95; animation-name: sa-steam-core; animation-duration: 7s; }
+.sa-steam__spot i:nth-child(2) { animation-delay: calc(var(--d, 0s) - 3s); }
+.sa-steam__spot i:nth-child(3) { animation-delay: calc(var(--d, 0s) - 6s); scale: -1 1; }
+@keyframes sa-steam-core {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(6%, -6%) rotate(25deg) scale(1.12); }
+}
+@keyframes sa-steam {
+  0% { transform: translate(-8%, 12%) rotate(0deg) scale(0.8); opacity: 0; }
+  20% { opacity: 0.8; }
+  70% { opacity: 0.65; }
+  100% { transform: translate(14%, -38%) rotate(90deg) scale(1.45); opacity: 0; }
+}
 .sa-spot:has(.sa-spot__photo) .sa-spot__shade {
   background:
     linear-gradient(90deg, rgba(14, 6, 20, 0.8) 0%, rgba(14, 6, 20, 0.45) 40%, rgba(14, 6, 20, 0.05) 70%),
@@ -131,4 +171,7 @@
 @media screen and (max-width: 989px) {
   .sa-spot:has(.sa-spot__photo) .sa-spot__shade { background: linear-gradient(0deg, rgba(14, 6, 20, 0.92) 0%, rgba(14, 6, 20, 0.5) 50%, rgba(14, 6, 20, 0.1) 100%); }
 }
-@media (prefers-reduced-motion: reduce) { .sa-spot__photo { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sa-spot__photo, .sa-spot__frame, .sa-steam__spot i:nth-child(n+2) { animation: none; }
+  .sa-steam__spot i:nth-child(n+2) { opacity: 0.5; }
+}
