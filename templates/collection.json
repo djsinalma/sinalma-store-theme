@@ -396,6 +396,43 @@
         "only_on_handles": "free",
         "bg_builtin": true
       }
+    },
+    "digital_game": {
+      "type": "sa-games-slider",
+      "blocks": {
+        "sin-tonic": {
+          "type": "game",
+          "settings": {
+            "title": "SIN & TONIC",
+            "slug": "sin-tonic",
+            "tagline": "",
+            "description": "Trivia for ravers. Berlin nights, club legends, techno history and Track ID. Answer fast, build streaks, and the Final Drop counts double.",
+            "meta": "1-12 players · 5 rounds · 25 questions · 20 min",
+            "logo_asset": "sa-sintonic-logo.svg",
+            "bg_asset": "sin-tonic-yard",
+            "focus": "50% 55%",
+            "url": "",
+            "button_label": "insert coin · play",
+            "shots": "sa-sintonic-shot-1.webp, sa-sintonic-shot-2.webp, sa-sintonic-shot-3.webp"
+          }
+        }
+      },
+      "block_order": [
+        "sin-tonic"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "all_label": "all games",
+        "all_url": "/pages/games",
+        "interval": 7,
+        "only_on_handles": "digital",
+        "color_scheme": "scheme-1",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "all_in_slide": true,
+        "flush": true
+      }
     }
   },
   "order": [
@@ -410,6 +447,7 @@
     "merch_accessories",
     "product-grid",
     "free_game",
-    "club_free"
+    "club_free",
+    "digital_game"
   ]
 }
