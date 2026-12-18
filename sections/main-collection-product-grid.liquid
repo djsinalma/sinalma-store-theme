@@ -48,6 +48,15 @@
     endfor
   endif
 -%}
+{%- liquid
+  assign sa_facets = true
+  if section.settings.no_facets_on_handles != blank
+    assign sa_nf_list = section.settings.no_facets_on_handles | downcase | remove: ' ' | split: ','
+    if sa_nf_list contains collection.handle
+      assign sa_facets = false
+    endif
+  endif
+-%}
 {%- if collection.all_products_count > 0 and sa_grid_hidden == false -%}
 <collection-component
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
@@ -56,7 +65,7 @@
   <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
-      {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
+      {%- if sa_facets and section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
         <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
           <form class="facets-vertical-form" id="FacetSortForm">
             <div class="facet-filters sorting caption">
@@ -117,7 +126,7 @@
       <div class="{% if section.settings.filter_type == 'vertical' %} facets-vertical page-width{% endif %}">
         {{ 'component-facets.css' | asset_url | stylesheet_tag }}
         <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
-        {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+        {%- if sa_facets and section.settings.enable_filtering or sa_facets and section.settings.enable_sorting -%}
           <aside
             aria-labelledby="verticalTitle"
             class="facets-wrapper{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
@@ -224,6 +233,12 @@
       "id": "hide_on_handles",
       "label": "Hide on collections (handles, comma separated)",
       "info": "Sin Alma: collections that list their products in another section, e.g. merch (SA · Merch categories)."
+    },
+    {
+      "type": "text",
+      "id": "no_facets_on_handles",
+      "label": "No filter/sort bar on these collections",
+      "info": "Collection handles, comma separated (e.g. free)."
     },
     {
       "type": "range",

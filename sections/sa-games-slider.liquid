@@ -3,6 +3,17 @@
   photo background the game uses on its own start screen, with a button into the game.
   Swipe on touch, arrows + dots on desktop, auto-advance (paused on hover/focus and for reduced motion).
 {%- endcomment -%}
+{%- liquid
+  assign gs_show = true
+  if section.settings.only_on_handles != blank
+    assign gs_show = false
+    assign gs_handles = section.settings.only_on_handles | downcase | remove: ' ' | split: ','
+    if collection and gs_handles contains collection.handle
+      assign gs_show = true
+    endif
+  endif
+-%}
+{%- if gs_show -%}
 {{ 'section-sa-games-slider.css' | asset_url | stylesheet_tag }}
 
 <div class="sa-gslide color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding" data-sa-gslide data-interval="{{ section.settings.interval }}">
@@ -47,8 +58,16 @@
             {%- endif -%}
             <span class="sa-gslide__shade"></span>
           </div>
+          {%- if b.shots != blank -%}
+            {%- assign shots = b.shots | remove: ' ' | split: ',' -%}
+            <div class="sa-gslide__phones sa-gslide__phones--{{ shots.size }}" aria-hidden="true">
+              {%- for shot in shots -%}
+                <div class="sa-gslide__phone"><img src="{{ shot | asset_url }}" alt="" width="540" height="1169" loading="lazy"></div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
           <div class="page-width sa-gslide__content">
-            <p class="sa-gslide__num sa-pixel">game {{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ section.blocks.size | prepend: '0' | slice: -2, 2 }}</p>
+            {%- if section.blocks.size > 1 -%}<p class="sa-gslide__num sa-pixel">game {{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ section.blocks.size | prepend: '0' | slice: -2, 2 }}</p>{%- endif -%}
             {%- if b.logo_asset != blank -%}
               <img class="sa-gslide__logo" src="{{ b.logo_asset | asset_url }}" alt="{{ b.title | escape }}" width="640" height="240" loading="lazy">
             {%- else -%}
@@ -171,6 +190,7 @@
     .section-{{ section.id }}-padding { padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px; }
   }
 {%- endstyle -%}
+{%- endif -%}
 
 {% schema %}
 {
@@ -183,6 +203,7 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "free games" },
     { "type": "text", "id": "all_label", "label": "Link to all games", "default": "all games" },
     { "type": "text", "id": "all_url", "label": "Games page address", "default": "/pages/games", "info": "Buttons open the game on this page (…?game=short-name) unless a slide has its own link." },
+    { "type": "text", "id": "only_on_handles", "label": "Only on these collection pages", "info": "Collection handles, comma separated (e.g. free). Leave empty to always show." },
     { "type": "range", "id": "interval", "min": 3, "max": 15, "step": 1, "unit": "s", "label": "Next slide after", "default": 7 },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Padding top", "default": 56 },
@@ -198,6 +219,7 @@
         { "type": "text", "id": "tagline", "label": "Tagline" },
         { "type": "textarea", "id": "description", "label": "Description" },
         { "type": "text", "id": "meta", "label": "Info line" },
+        { "type": "text", "id": "shots", "label": "Screenshots", "info": "Theme asset file names, comma separated (e.g. sa-paradice-shot-1.webp). Shown as phones next to the text." },
         { "type": "text", "id": "logo_asset", "label": "Logo file (theme asset)", "info": "e.g. sa-sinlash-logo.svg" },
         { "type": "image_picker", "id": "image", "label": "Own background (optional)", "info": "Replaces the built-in game background." },
         { "type": "text", "id": "bg_asset", "label": "Built-in background key", "info": "Leave empty to use the short name." },
