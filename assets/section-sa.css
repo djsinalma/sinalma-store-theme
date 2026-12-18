@@ -747,3 +747,25 @@ a.sa-game-mini__link:hover, a.sa-game-mini__link:focus-visible { border-color: v
 @media screen and (max-width: 749px) {
   .sa-vault__bg::after { background: linear-gradient(rgba(14, 8, 18, 0.82), rgba(14, 8, 18, 0.9)); }
 }
+
+/* Sinner's club: slow drift of the photo, warm sun glow breathing, stripes sliding */
+.sa-vault__bg img { animation: sa-club-drift 32s ease-in-out infinite alternate; transform-origin: 40% 45%; }
+.sa-vault__bg::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  background: radial-gradient(40% 35% at 78% 22%, rgba(255, 170, 90, 0.35), transparent 70%),
+              radial-gradient(35% 30% at 20% 80%, rgba(var(--sa-pink-rgb), 0.22), transparent 70%);
+  mix-blend-mode: screen;
+  animation: sa-club-glow 9s ease-in-out infinite alternate;
+}
+.sa-vault__bg::after { z-index: 2; }
+.sa-vault:has(.sa-vault__bg)::before { z-index: 3; animation: sa-club-stripes 14s linear infinite; }
+.sa-vault:has(.sa-vault__bg) > .page-width { z-index: 4; }
+@keyframes sa-club-drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.12) translate(-2.5%, -1.5%); } }
+@keyframes sa-club-glow { from { opacity: 0.45; transform: translate(0, 0); } to { opacity: 1; transform: translate(-4%, 3%); } }
+@keyframes sa-club-stripes { from { background-position: 0 0; } to { background-position: 27.7rem 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sa-vault__bg img, .sa-vault__bg::before, .sa-vault:has(.sa-vault__bg)::before { animation: none; }
+}
