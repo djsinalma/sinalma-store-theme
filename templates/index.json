@@ -250,6 +250,21 @@
             "url": "",
             "button_label": "insert coin · play"
           }
+        },
+        "paradice": {
+          "type": "game",
+          "settings": {
+            "title": "PARADICE",
+            "slug": "paradice",
+            "tagline": "Roll. Bluff. Survive.",
+            "description": "Everyone rolls five dice under the cup and only sees their own. Bid on the whole table, ones are wild. Raise it, call BLUFF, or call EXACTLY. Lose your last die and you're out, last one holding dice wins. Pure Chaos mode: knock someone out and you claim their last die. Soul claimed.",
+            "meta": "18+ · 2-8 players · 1 phone each · 20 min",
+            "logo_asset": "sa-paradice-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 60%",
+            "url": "",
+            "button_label": "insert coin · play"
+          }
         }
       },
       "block_order": [
@@ -258,7 +273,8 @@
         "sin-tonic",
         "sinners-cup",
         "kinkrank",
-        "sin-speed"
+        "sin-speed",
+        "paradice"
       ],
       "settings": {
         "eyebrow": "player select",
