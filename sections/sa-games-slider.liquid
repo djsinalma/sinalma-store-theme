@@ -50,7 +50,7 @@
           endif
           assign bg_key = b.bg_asset | default: slug
         -%}
-        <li class="sa-gslide__slide" id="sa-gslide-{{ section.id }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ section.blocks.size }}: {{ b.title | escape }}" {{ block.shopify_attributes }}>
+        <li class="sa-gslide__slide{% if b.shots != blank %} sa-gslide__slide--shots{% endif %}" id="sa-gslide-{{ section.id }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ section.blocks.size }}: {{ b.title | escape }}" {{ block.shopify_attributes }}>
           <div class="sa-gslide__bg" aria-hidden="true">
             {%- if b.image != blank -%}
               {{ b.image | image_url: width: 1920 | image_tag: widths: '960, 1440, 1920', sizes: '100vw', loading: 'lazy', class: 'sa-gslide__img', alt: '' }}
