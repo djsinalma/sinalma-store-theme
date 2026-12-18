@@ -58,6 +58,14 @@
             {%- endif -%}
             <span class="sa-gslide__shade"></span>
           </div>
+          {%- if b.shots != blank -%}
+            {%- assign shots = b.shots | remove: ' ' | split: ',' -%}
+            <div class="sa-gslide__phones sa-gslide__phones--{{ shots.size }}" aria-hidden="true">
+              {%- for shot in shots -%}
+                <div class="sa-gslide__phone"><img src="{{ shot | asset_url }}" alt="" width="540" height="1169" loading="lazy"></div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
           <div class="page-width sa-gslide__content">
             {%- if section.blocks.size > 1 -%}<p class="sa-gslide__num sa-pixel">game {{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ section.blocks.size | prepend: '0' | slice: -2, 2 }}</p>{%- endif -%}
             {%- if b.logo_asset != blank -%}
@@ -211,6 +219,7 @@
         { "type": "text", "id": "tagline", "label": "Tagline" },
         { "type": "textarea", "id": "description", "label": "Description" },
         { "type": "text", "id": "meta", "label": "Info line" },
+        { "type": "text", "id": "shots", "label": "Screenshots", "info": "Theme asset file names, comma separated (e.g. sa-paradice-shot-1.webp). Shown as phones next to the text." },
         { "type": "text", "id": "logo_asset", "label": "Logo file (theme asset)", "info": "e.g. sa-sinlash-logo.svg" },
         { "type": "image_picker", "id": "image", "label": "Own background (optional)", "info": "Replaces the built-in game background." },
         { "type": "text", "id": "bg_asset", "label": "Built-in background key", "info": "Leave empty to use the short name." },

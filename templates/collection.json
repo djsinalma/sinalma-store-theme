@@ -355,7 +355,8 @@
             "bg_asset": "paradice-beach",
             "focus": "50% 42%",
             "url": "",
-            "button_label": "insert coin · play"
+            "button_label": "insert coin · play",
+            "shots": "sa-paradice-shot-1.webp, sa-paradice-shot-2.webp, sa-paradice-shot-3.webp"
           }
         }
       },
