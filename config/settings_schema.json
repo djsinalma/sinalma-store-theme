@@ -1564,6 +1564,13 @@
         "default": true
       },
       {
+        "type": "checkbox",
+        "id": "sa_radio",
+        "label": "Sin Radio boombox",
+        "info": "Phil's releases with Nicole's station voice, bottom right. Starts when a visitor taps it.",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "sa_added_text",
         "label": "Add to cart pop-up text",
