@@ -128,3 +128,7 @@
   .sa-gslide__phone:nth-child(3) { translate: -2rem 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sa-gslide__slide.is-active .sa-gslide__phone { animation: none; } }
+
+.sa-gslide--flush .sa-gslide__viewport { border-block: 0; }
+.sa-gslide__btn--all { display: block; width: fit-content; min-width: 22rem; margin-top: 1.4rem; }
+@media screen and (max-width: 749px) { .sa-gslide__btn--all { width: 100%; } }
