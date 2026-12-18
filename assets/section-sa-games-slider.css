@@ -104,7 +104,7 @@
 .sa-gslide__btn.button--primary { --color-button: 252, 4, 140; --color-button-text: 255, 255, 255; }
 .sa-gslide__phones { position: absolute; z-index: 0; right: max(4rem, calc((100% - 120rem) / 2 + 2rem)); top: 50%; translate: 0 -50%; display: flex; align-items: center; pointer-events: none; }
 .sa-gslide__phone {
-  width: clamp(13rem, 12.5vw, 21rem); aspect-ratio: 540 / 1169; border-radius: 2.6rem; padding: 0.7rem;
+  width: clamp(12rem, 9vw, 17rem); aspect-ratio: 540 / 1169; border-radius: 2.6rem; padding: 0.7rem;
   background: linear-gradient(145deg, #2a2a2e, #0b0b0d); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 2.4rem 5rem rgba(0, 0, 0, 0.6), 0 0 4rem rgba(var(--sa-pink-rgb, 252, 4, 140), 0.25);
   position: relative; flex: none;
 }
@@ -130,5 +130,23 @@
 @media (prefers-reduced-motion: reduce) { .sa-gslide__slide.is-active .sa-gslide__phone { animation: none; } }
 
 .sa-gslide--flush .sa-gslide__viewport { border-block: 0; }
-.sa-gslide__btn--all { display: block; width: fit-content; min-width: 22rem; margin-top: 1.4rem; }
+.sa-gslide__btn--all { display: flex; align-items: center; justify-content: center; text-align: center; width: fit-content; min-width: 22rem; margin-top: 1.4rem; }
 @media screen and (max-width: 749px) { .sa-gslide__btn--all { width: 100%; } }
+
+/* Slides with phones: text keeps to the left half, phones to the right */
+@media screen and (min-width: 1200px) {
+  .sa-gslide__slide--shots .sa-gslide__content > * { max-width: min(48rem, 38vw); }
+  .sa-gslide__slide--shots .sa-gslide__phones { right: max(3rem, calc((100% - 120rem) / 2)); }
+}
+/* Gentle life in the photo: slow drift + a soft light passing over the water */
+.sa-gslide__slide--shots .sa-gslide__img { animation: sa-gslide-drift 26s ease-in-out infinite alternate; }
+.sa-gslide__slide--shots .sa-gslide__bg::after {
+  content: ""; position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(40% 30% at 50% 50%, rgba(255, 190, 150, 0.22), transparent 70%);
+  animation: sa-gslide-glow 18s ease-in-out infinite alternate;
+}
+@keyframes sa-gslide-drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.12) translate(-2%, -1.5%); } }
+@keyframes sa-gslide-glow { from { translate: -25% -10%; opacity: 0.6; } to { translate: 25% 8%; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sa-gslide__slide--shots .sa-gslide__img, .sa-gslide__slide--shots .sa-gslide__bg::after { animation: none; }
+}
