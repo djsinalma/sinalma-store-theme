@@ -433,6 +433,43 @@
         "all_in_slide": true,
         "flush": true
       }
+    },
+    "merch_game": {
+      "type": "sa-games-slider",
+      "blocks": {
+        "nhies": {
+          "type": "game",
+          "settings": {
+            "title": "Never Have I Ever Sinned",
+            "slug": "never-have-i-ever-sinned",
+            "tagline": "Confess. Drink. Repeat.",
+            "description": "The confession drinking game. Tap \"I have\" or \"Never\" in front of everyone. Guilty drinks, and the Biggest Sinner picks a drinking buddy.",
+            "meta": "18+ · 2-12 players · 3 rounds · 15 min",
+            "logo_asset": "sa-nhies-logo.svg",
+            "bg_asset": "",
+            "focus": "50% 50%",
+            "url": "",
+            "button_label": "insert coin · play",
+            "shots": "sa-nhies-shot-1.webp, sa-nhies-shot-2.webp, sa-nhies-shot-3.webp"
+          }
+        }
+      },
+      "block_order": [
+        "nhies"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "all_label": "all games",
+        "all_url": "/pages/games",
+        "interval": 7,
+        "only_on_handles": "merch",
+        "color_scheme": "scheme-1",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "all_in_slide": true,
+        "flush": true
+      }
     }
   },
   "order": [
@@ -448,6 +485,7 @@
     "product-grid",
     "free_game",
     "club_free",
-    "digital_game"
+    "digital_game",
+    "merch_game"
   ]
 }
