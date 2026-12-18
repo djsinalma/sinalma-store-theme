@@ -62,6 +62,18 @@
             "url": "https://kinkrank.sinalma-official.workers.dev",
             "button_label": "insert coin · play"
           }
+        },
+        "sin-speed": {
+          "type": "game",
+          "settings": {
+            "title": "SIN & SPEED",
+            "slug": "sin-speed",
+            "tagline": "Think fast. Name first. Race ahead.",
+            "description": "A category drops for everyone at once. Type matching terms on your phone as fast as you can: every term only counts once, whoever names it first owns it. Each one fires your hypercar forward. First across the line wins. Bogus term? The room flags it out and you drink.",
+            "meta": "18+ · 2-12 players · 1 phone each · 20 min",
+            "url": "https://sin-speed.sinalma-official.workers.dev",
+            "button_label": "insert coin · play"
+          }
         }
       },
       "block_order": [
@@ -69,7 +81,8 @@
         "never-have-i-ever-sinned",
         "sin-tonic",
         "sinners-cup",
-        "kinkrank"
+        "kinkrank",
+        "sin-speed"
       ],
       "settings": {}
     },
