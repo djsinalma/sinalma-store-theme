@@ -28,3 +28,4 @@
   .sa-games__frame { height: calc(100svh - 90px); }
 }
 .sa-game__mark { width: 82%; height: auto; position: relative; filter: drop-shadow(0 0 14px rgba(252, 4, 140, 0.45)); }
+.sa-game__mark--tall { width: 62%; }
