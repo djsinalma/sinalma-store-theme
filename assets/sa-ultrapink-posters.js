@@ -111,13 +111,16 @@ export const POSTERS = {
   // 01 ------------------------------------------------------------------------------------------
   'want-u-so-badly': {
     accent: [1, .20, .05],
+    photo: 'openair', grain: .35,
     type(d) { H(d, 'r', 'want u', 40, 318); H(d, 'r', 'so', 40, 538); H(d, 'r', 'badly', 40, 758); frame(d, '01', { foot: 'next stop: your place' }); },
     scene: `
 float beat(){float t=fract(uT*.95);return (exp(-t*9.)+.65*exp(-abs(t-.24)*14.))*(1.-.6*uPlay)+uPlay*uBass*1.1+uHit*.9;}
 float heart2(vec2 p){p.x=abs(p.x);p.y+=.55;if(p.y+p.x>1.)return sqrt(dot(p-vec2(.25,.75),p-vec2(.25,.75)))-.35355;
   vec2 a=p-vec2(0.,1.),b=p-.5*max(p.x+p.y,0.);return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y);}
 float gB;
-float map(vec3 p){float b=.60*(1.+.085*gB);p/=b;
+// the picture is zoomed a little so the crane has room for the heart on its hook
+vec2 ph(vec2 uv){return (uv-vec2(.80,.0))/(1.12+.012*gB*uPlay)+vec2(.80+(uS-.5)*.05+.006*uM.x,.0);}
+float map(vec3 p){float b=.50*(1.+.095*gB);p/=b;
   p.xz*=rot(sin(uT*.6)*.42+uM.x*.5+(uS-.5)*2.2);p.xy*=rot(-.16+.07*sin(uT*.8));
   float R=length(p);if(R>1.75)return (R-1.55)*b;
   // cube-root form of the algebraic heart: no flat spot at the waist, so no crease
@@ -125,27 +128,35 @@ float map(vec3 p){float b=.60*(1.+.085*gB);p/=b;
   vec3 g=vec3(2.*p.x*(1.-w),2.*p.y-k,p.z*(4.5-.225*w));return clamp((q-p.y*k)/(length(g)+.25),-.3,.3)*b*.7;}
 ${MARCH(90, '6.')}
 vec4 scene(vec2 p,vec2 uv){
-  gB=beat();vec2 hc=vec2(.86,.02),q=p-hc;float sp=uT*.35+uBeat*.8+uS*4.;
-  // the tunnel: clean light trails racing out of the heart
-  float d=pow(pow(abs(q.x)/1.5,4.)+pow(abs(q.y)/.9,4.),.25)+.02,z=1./d,a=atan(q.y,q.x*.62)/6.2832;
-  vec3 c=mix(vec3(1.,.80,.91),ROSE,smoothstep(.1,1.5,d));
-  for(int i=0;i<3;i++){float f=float(i),n=18.+f*20.,id=floor(a*n),h=h11(id+f*71.),x=abs(fract(a*n)-.5);
-    float len=fract(z*(.06+.07*h)+sp*(.35+h*.6)+h*9.),e=fwidth(a*n);e=min(e,.5);
-    float s=smoothstep(.0,.75,len)*smoothstep(1.,.97,len)*step(.45,h)*smoothstep(.36+e,.30-e,x);
-    vec3 k=h>.90?ACC:h>.70?PINK:h>.57?HOT:MILK;c=mix(c,k,s*smoothstep(.05,.5,d)*.92);}
-  float rib=abs(fract(z*.42+sp*.8)-.5);c=mix(c,PINK,smoothstep(.03+.02*z*.3,.0,rib)*.55*smoothstep(4.5,1.,z));
-  c=mix(c,MILK,exp(-d*5.)*.9);
+  gB=beat();float sw=.055*sin(uT*.9)*(1.+.6*uPlay)+.10*uHit*sin(uT*9.);
+  // the hook follows the crane, the heart swings below it
+  vec2 J=vec2((.865-(uS-.5)*.056-.5)*3.5556,.655),hc=J+rot(sw)*vec2(0.,-.70),q=p-hc;
+  vec2 u=ph(uv);
+  // the crowd jumps on the bass, every row a little later
+  float row=smoothstep(.215,.04,u.y);u.y-=row*(.004+.020*uBass*uPlay+.02*uHit)*(.5+.5*sin(uT*7.5+u.x*62.+u.y*40.));u.x+=row*.0025*sin(uT*2.1+u.y*50.);
+  // clouds drift, the crane stands still
+  float sky=smoothstep(.40,.54,u.y)*smoothstep(.68,.56,u.x);u+=sky*vec2(.012*sin(uT*.16),.004*sin(uT*.21+u.x*5.));
+  vec3 c=textureLod(uPh,clamp(u,.001,.999),0.).rgb;
+  c=mix(c,c*c*(3.-2.*c),.35);
+  // coloured smoke rolls over the heads
+  float sm=fbm(vec2(p.x*1.5-uT*.10,p.y*2.6-uT*.16))*.65+fbm(vec2(p.x*3.4+uT*.13,p.y*5.-uT*.30))*.35;float band=smoothstep(-.80,-.56,p.y)*smoothstep(.12+.25*uBass*uPlay,-.50,p.y);
+  c=mix(c,mix(PINK,vec3(1.,.78,.90),smoothstep(.40,.72,sm)),smoothstep(.34,.74,sm)*band*(.62+.25*uPlay));
+  // the sun burns behind the heart
+  vec2 so=vec2(((.80-.80-(uS-.5)*.05)*1.12+.80-.5)*3.5556,.355),g0=p-so;float sd=length(g0),sa_=atan(g0.y,g0.x);
+  float ray=.6+.4*sin(sa_*9.+uT*.25)*sin(sa_*5.-uT*.17);c+=vec3(1.,.72,.42)*(exp(-sd*2.6)*.42*ray+exp(-sd*7.)*.5)*(1.+.7*gB*uPlay);
+  // steel cable
+  {vec2 e=hc+rot(sw)*vec2(0.,.26)-J,w=p-J;float h=sat(dot(w,e)/dot(e,e));c=mix(c,vec3(.07,.05,.06),smoothstep(.0085,.0055,length(w-e*h)));}
   // every beat sends a heart outwards
-  for(int i=0;i<3;i++){float t=fract(uT*.32+uBeat*.10+float(i)/3.);float h=heart2(q/(.75+t*1.9)*vec2(.92,.92)-vec2(0.,.06))*(.75+t*1.9);c=mix(c,i==1?ACC:PINK,smoothstep(.012,.006,abs(h))*(1.-t)*(1.-t)*.9);}
+  for(int i=0;i<3;i++){float t=fract(uT*.32+uBeat*.10+float(i)/3.);float h=heart2(q/(.75+t*1.9)*vec2(.92,.92)-vec2(0.,.06))*(.75+t*1.9);c=mix(c,i==1?ACC:PINK,smoothstep(.012,.006,abs(h))*(1.-t)*(1.-t)*.75);}
   // sparks
   for(int i=0;i<30;i++){float f=float(i),h=h11(f*5.3+.7),k=h11(f*2.1+3.);float t=fract(uT*(.22+.35*h)+uBeat*.22+k);
     float an=6.2832*k+f+.25*sin(uT+f);float R=.38+pow(t,.65)*(1.0+.7*h)*(1.+.35*uHit);vec2 D=vec2(cos(an),sin(an)),g=q-D*R-vec2(0.,-.35*t*t);
-    float u=dot(g,D),v=dot(g,vec2(-D.y,D.x)),L=.06+.13*(1.-t);float s=smoothstep(.0055,.002,abs(v)*(1.+3.*smoothstep(0.,-L,u)))*smoothstep(-L,0.,u)*smoothstep(.006,.0,u);
-    c=mix(c,mix(ACC,MILK,smoothstep(-L*.5,0.,u)),s*(1.-t)*(.55+.45*uPlay+uHit));}
+    float u=dot(g,D),v=dot(g,vec2(-D.y,D.x)),L=.06+.13*(1.-t);float s=smoothstep(.0095,.004,abs(v)*(1.+3.*smoothstep(0.,-L,u)))*smoothstep(-L,0.,u)*smoothstep(.006,.0,u);
+    c=mix(c,mix(h>.5?ACC:PINK,MILK*1.15,smoothstep(-L*.4,0.,u)),s*sqrt(1.-t)*(.8+.2*uPlay+uHit));}
   float m=0.;vec3 S0=c;
   // sparkles behind and in front of the heart
   vec3 ro=vec3(0.,0.,-3.4),rd=normalize(vec3(q,2.75));float t=march(ro,rd,2.);vec3 hrt=c;float hit=0.;
-  float sh=smoothstep(.62,.1,length((q-vec2(.03,-.16))*vec2(1.,1.08)));c=mix(c,PINK*.8,sh*.45);
+  
   if(t>0.){vec3 P=ro+rd*t,n=nrm(P);hrt=balloon(mix(PINK,ACC,.42+.35*n.x),WINE*1.1,n,rd,1.);hit=1.;}
   for(int i=0;i<22;i++){float f=float(i),h=h11(f*7.7+1.),w=uT*(.35+.25*h)+f*2.399+uBeat*.25;float dep=sin(w);
     vec2 o=vec2(cos(w)*(.72+.35*h),(h11(f+4.)-.5)*1.45+.10*sin(w*1.7));float z0=(.085+.14*h*h)*(1.+.30*dep)*(.55+.45*sin(uT*2.6+f*4.))*(1.+.5*gB*h);
@@ -155,10 +166,10 @@ vec4 scene(vec2 p,vec2 uv){
   return vec4(c,m);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
-  vec4 s=S(uv);vec3 c=s.rgb;vec2 c0=vec2(.742,.51);float k=.02+.10*abs(uV)+.03*uBass*uPlay+.14*uHit,sm=0.;
+  vec4 s=S(uv);vec3 c=s.rgb;vec2 c0=vec2(.80,.60);float k=.03+.10*abs(uV)+.04*uBass*uPlay+.07*uHit,sm=0.;
   for(int i=1;i<14;i++){float f=float(i)/13.;sm+=R(c0+(uv-c0)*(1.-k*f*1.6))*(1.-f);}
-  float t=R(uv);c=mix(c,PINK,sat(sm/3.5)*(1.-t)*(1.-s.a)*.85);c=mix(c,INK,t*(1.-s.a));
-  c=mix(c,INK,T(uv).g);return c;}`,
+  float t=R(uv);c=mix(c,PINK,sat(sm/2.6)*(1.-t)*(1.-s.a));c=mix(c,MILK,t*(1.-s.a));
+  float g=T(uv).g;c*=1.-.35*smoothstep(.86,1.,uv.y)-.35*smoothstep(.14,.0,uv.y);c=mix(c,MILK,g);return c;}`,
   },
 
   // 02 ------------------------------------------------------------------------------------------
