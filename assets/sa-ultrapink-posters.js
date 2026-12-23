@@ -76,7 +76,6 @@ vec4 S(vec2 u){vec2 t=1./vec2(textureSize(uSc,0));vec3 w=vec3(.3,.55,.15);vec4 M
   float lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d)));if(hi-lo<.06)return M;
   vec2 v=vec2(-((a+b)-(c+d)),(a+c)-(b+d));v=clamp(v/(min(abs(v.x),abs(v.y))+max((a+b+c+d)*.03,.008)),-6.,6.)*t;
   vec4 A=.5*(S0(u-v*.1667)+S0(u+v*.1667)),B=A*.5+.25*(S0(u-v*.5)+S0(u+v*.5));float l=dot(B.rgb,w);return l<lo||l>hi?A:B;}
-vec3 TL(vec2 u,float l){vec2 a=step(0.,u)*step(u,vec2(1.));return textureLod(uTy,u,max(0.,l+log2(float(textureSize(uTy,0).x)/1280.))).rgb*a.x*a.y;}
 vec3 T(vec2 u){vec2 a=step(0.,u)*step(u,vec2(1.));return texture(uTy,u).rgb*a.x*a.y;}
 float R(vec2 u){return T(u).r;}
 `;
@@ -628,62 +627,45 @@ vec3 print(vec2 uv,vec2 p){
 
   // 10 ------------------------------------------------------------------------------------------
   'neon-lovers': {
-    accent: [0, .9, 1], fonts: ['kr'],
-    // drawn in real colours: every line is a glass tube
-    type(d) {
-      const P = '#ff0a86', C = '#00d8ff', Y = '#ffd400', G = '#2bff3c', R = '#ff1a1a', W = '#ffb4dc';
-      d.raw((g) => {
-        g.lineJoin = g.lineCap = 'round'; const f = F.grotesk;
-        const txt = (s, x, y, z, font, col, w, fill) => { g.font = `${z}px "${font}"`; if ('letterSpacing' in g) g.letterSpacing = `${font === f ? -0.03 * z : 0}px`; if (fill) { g.globalAlpha = fill; g.fillStyle = col; g.fillText(s, x, y); g.globalAlpha = 1; } if (w) { g.strokeStyle = col; g.lineWidth = w; g.strokeText(s, x, y); } };
-        g.textAlign = 'left'; [['neon', 350], ['lovers', 604]].forEach(([w, y]) => { g.save(); g.globalCompositeOperation = 'source-over'; txt(w, 60, y, 290, f, P, 24); txt(w, 60, y, 290, f, '#000', 0, 1); txt(w, 60, y, 290, f, P, 0, 0.42); g.restore(); });
-        // the kiss
-        const face = (col, flip, dy, hair) => { g.save(); g.translate(1262 - flip * 5, 86 + dy); g.scale(flip * 1.42, 1.42); g.rotate(-0.03); g.strokeStyle = col; g.lineWidth = 7.5;
-          const path = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i], [a, b] = pts[i + 1]; g.quadraticCurveTo(x, y, i === pts.length - 2 ? a : (x + a) / 2, i === pts.length - 2 ? b : (y + b) / 2); } g.stroke(); };
-          path([[-62, 38], [-44, 52], [-36, 82], [-40, 104], [-30, 118], [-6, 142], [-14, 152], [-22, 154], [-22, 162], [-8, 168], [-6, 176], [-18, 180], [-8, 186], [-10, 196], [-24, 202], [-22, 214], [-28, 234], [-52, 240], [-84, 236], [-96, 262], [-92, 306]]);
-          path([[-74, 116], [-64, 124], [-52, 122], [-46, 114]]);
-          hair.forEach(path); g.restore(); };
-        face(C, 1, 0, [[[-62, 38], [-92, 6], [-150, 14], [-176, 66], [-170, 120], [-150, 160], [-148, 196]], [[-62, 38], [-100, 44], [-122, 76], [-120, 112]], [[-120, 112], [-138, 118], [-134, 144], [-116, 142]], [[-148, 196], [-150, 240], [-170, 300]]]);
-        face(P, -1, 0, [[[-62, 38], [-86, 0], [-154, 0], [-192, 60], [-190, 130], [-214, 190], [-200, 250], [-222, 306]], [[-62, 38], [-108, 52], [-128, 96], [-124, 150], [-146, 200], [-136, 252], [-154, 300]]]);
-        // signs, real words only: karaoke, love, street bar, open 24 h
-        const sign = (s, x, y, w, h, z, col, box, vert) => { g.strokeStyle = box; g.lineWidth = 7; g.beginPath(); g.roundRect(x, y, w, h, 18); g.stroke(); g.textAlign = 'center'; if (vert) [...s].forEach((c, i) => txt(c, x + w / 2, y + z * (0.98 + i * 1.02), z, F.kr, col, 0, 1)); else txt(s, x + w / 2, y + h / 2 + z * 0.36, z, F.kr, col, 0, 1); };
-        sign('연인', 1036, 624, 452, 176, 150, R, Y); sign('노래방', 60, 672, 300, 122, 86, Y, R); sign('사랑', 392, 672, 208, 122, 86, W, P); sign('24시', 632, 672, 218, 122, 82, G, P);
-        g.textAlign = 'left'; g.strokeStyle = Y; g.lineWidth = 7; // arrow
-        g.beginPath(); g.moveTo(60, 832); g.lineTo(820, 832); g.moveTo(790, 812); g.lineTo(822, 832); g.lineTo(790, 852); g.stroke();
-      });
-      const m = d.sm ? 44 : 40, k = d.sm ? 40 : 23; d.raw((g) => { g.fillStyle = '#ff9fd2'; g.font = `${k}px "${F.grotesk}"`; if ('letterSpacing' in g) g.letterSpacing = '0px'; g.textAlign = 'left'; g.fillText('ultrapink', m, m + k * 0.73); g.textAlign = 'right'; g.fillText('sin alma', 1600 - m, m + k * 0.73); if (!d.sm) { g.textAlign = 'center'; g.fillText('open until love', 800, m + k * 0.73); } });
-    },
+    accent: [0, .85, 1], photo: 'neon',
+    type(d) { H(d, 'r', 'neon', 40, 540); H(d, 'r', 'lovers', 40, 758); frame(d, '10', { mid: 'lights off', foot: 'paint me' }); },
     scene: `
+// the dancers fill the right 55 % of the sheet; they sway from the hips, breathe and turn a little
+vec2 sway(vec2 u,float t){vec2 q=(u-vec2(.76,.0))*vec2(1.7778,1.);float a=(.030*sin(t*.9)+.012*sin(t*1.8+1.))*(.75+.6*uPlay);
+  q*=rot(a*smoothstep(-.1,.9,q.y));q.x+=.018*sin(t*.9-.6)*sin(q.y*3.1);q.y+=.008*sin(t*1.8);q/=1.055+.012*sin(t*.9+1.)+.025*uBass*uPlay+.03*uHit;
+  q+=vec2(.004*sin(q.y*9.+t*1.3),.003*sin(q.x*8.+t));return q*vec2(.5625,1.)+vec2(.76,.0);}
+vec4 pic(vec2 u,float l){vec2 v=vec2((u.x-.45)/.55,u.y);float e=smoothstep(.0,.05,v.x)*smoothstep(1.,.985,v.x)*step(v.y,1.);return textureLod(uPh,clamp(v,.002,.998),l)*e;}
+float paint(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b));return smoothstep(.34,.62,a)*smoothstep(.30,.55,(a-b)/(a+.001));}
 vec4 scene(vec2 p,vec2 uv){
-  // tiled facade between the signs
-  vec2 g=vec2(p.x*7.+.5*mod(floor(p.y*16.),2.),p.y*16.),f=fract(g),i=floor(g);float e=fwidth(g.x)*1.5;
-  float j=smoothstep(.0,.03+e,f.x)*smoothstep(1.,.97-e,f.x)*smoothstep(.0,.08+e,f.y)*smoothstep(1.,.92-e,f.y);
-  float h=h21(i);return vec4(vec3(j*(.55+.45*h)),smoothstep(.55,1.,f.y)*j);}`,
+  float T=uT+uBeat*.9+(uS-.5)*3.;vec2 par=vec2(.012*uM.x+.02*uV,0.),u=uv+par;float b=uBass*uPlay;
+  // black light haze
+  vec2 h=p-vec2(.95,.05);float n=fbm(p*1.3+vec2(uT*.05,-uT*.03));vec3 c=mix(INK*.35,WINE*.85,smoothstep(2.9,.0,length(h*vec2(.8,1.)))*(.35+.75*n));
+  c+=PINK*.22*exp(-length(h*vec2(1.,.8))*1.9)*(1.+1.2*b);
+  // light painting: where the paint has just been
+  float L=.07+.09*uPlay+.08*uHit;for(int i=9;i>0;i--){float f=float(i);vec2 v=sway(u+vec2(.0042,-.0012)*f*(1.+uPlay*.9+uHit),T-f*L);vec3 k=pic(v,2.2+f*.28).rgb;float m=paint(k)*(1.-f/10.);
+    vec3 g=mix(k,mix(PINK,ACC,fract(f*.34+.2))*1.1,.45);c+=g*m*m*(.20+.26*uPlay+.25*uHit);}
+  // the couple
+  vec2 v=sway(u,T);vec4 K=pic(v,0.);vec3 k=K.rgb;float m=paint(k);float lum=dot(k,vec3(.3,.5,.2));
+  vec3 skin=k*1.45+k*k*.6+vec3(.040,.008,.045)+PINK*.05*b;c=mix(c,skin,K.a);
+  // paint switches itself on in waves and drinks the music
+  float w=.5+.5*sin(v.y*11.-v.x*7.-uT*1.8-uBeat*2.6);vec3 hot=k/max(max(k.r,max(k.g,k.b)),.001);
+  c=mix(c,mix(hot,vec3(1.),.12+.18*w)*(.86+.30*w+.28*b),m);
+  vec3 g=pic(v,3.).rgb*.5+pic(v,4.3).rgb*.7+pic(v,5.6).rgb*.9;c+=g*(.30+.55*b+.3*uHit+.15*w);
+  // droplets of paint come off the skin and float
+  for(int i=0;i<26;i++){float f=float(i),q=h11(f*3.1+.6),r=h11(f*7.7+2.);float t=fract(uT*(.035+.05*q)+uBeat*.03+r);
+    vec2 o=vec2(mix(1.45,.10,h11(f*1.9))-t*(.5+.9*q)+.10*sin(uT*.7+f),mix(-.8,.75,r)+.35*t+.06*sin(uT+f*2.));float z=(.006+.013*q*q)*sin(3.1416*t)*(1.+.6*b);
+    float d=length(p-o);vec3 a=q>.72?vec3(1.,.86,.05):q>.42?ACC:q>.2?PINK:vec3(1.,.35,.05);c=mix(c,mix(a,vec3(1.),.25),smoothstep(z,z*.7,d));c+=a*.22*exp(-d/(z*2.6+.001))*step(.001,z);}
+  return vec4(c,0.);}`,
     print: `
-float seg(vec2 u){ // which sign is this, so each one can flicker by itself
-  float x=u.x*1600.,y=(1.-u.y)*900.;if(x<900.&&y<370.)return 1.;if(x<900.&&y<655.)return 2.;if(x<900.)return y>808.?6.:x<376.?3.:x<616.?4.:5.;return x<1262.?7.:8.;}
-float lit(vec2 u){float i=seg(u);float t=uT*1.3+i*7.3;float buzz=1.-.85*step(.965,h11(floor(uT*17.)+i*13.))*step(.80,h11(floor(uT*.8)+i*3.));
-  float ch=.5+.5*sin(uBeat*3.+i*1.7);return buzz*mix(1.,.62+.75*ch+.35*uBass,uPlay)*(1.+.5*uHit);}
-vec3 glow(vec2 u){vec3 g=vec3(0.);g+=TL(u,2.)*.55;g+=TL(u,3.5)*.75;g+=TL(u,5.)*1.25;g+=TL(u,6.2)*1.5;g+=TL(u,7.4)*1.5;return g;}
 vec3 print(vec2 uv,vec2 p){
-  float fy=.055;vec2 u=uv;float wet=0.;if(uv.y<fy){wet=1.;u.y=2.*fy-uv.y;u.x+=.0016*sin(uv.y*160.+uT*2.);}
-  float L=lit(u);vec4 s=S(uv);vec3 g=glow(u+vec2(0.,.0))*mix(1.,L,.75);
-  vec3 wall=mix(vec3(.035,.012,.05),vec3(.30,.10,.26),s.r);vec3 c=wall*(1.+g*4.4)+g*.55;
-  c+=TL(u+vec2(.004,.010),1.5)*vec3(0.)-0.;
-  // overdriven light keeps its colour instead of clipping
-  float mx=max(c.r,max(c.g,c.b));if(mx>1.)c=mix(c/mx,vec3(1.),sat((mx-1.)*.14));
-  // unlit glass, shadow on the wall, then gas
-  float sh=max(max(TL(u+vec2(-.005,.011),1.2).r,TL(u+vec2(-.005,.011),1.2).g),TL(u+vec2(-.005,.011),1.2).b);c*=1.-.45*sh;
-  vec3 t=T(u),w=TL(u,1.3);float I=max(t.r,max(t.g,t.b)),K=max(w.r,max(w.g,w.b));
-  vec3 hue=t/max(I,.001);float core=smoothstep(.80,1.,K)*smoothstep(.5,1.,I);
-  vec3 tube=mix(hue*1.15,mix(hue,vec3(1.),.86)*1.3,core);c=mix(c,tube*(.25+.85*L),smoothstep(.25,.75,I));c+=t*.20*L*(1.-smoothstep(.25,.75,I));
-  // running bulbs around the big sign
-  {vec2 b=vec2(u.x*1600.-1262.,(1.-u.y)*900.-712.),h=vec2(258.,120.),q=abs(b)-h;float sd=length(max(q,0.))+min(max(q.x,q.y),0.);if(abs(sd)<40.){
-    bool ho=q.y>q.x;float st=ho?h.x*2./17.:h.y*2./8.;float along=ho?b.x+h.x:b.y+h.y,id=floor(along/st+.5);vec2 bc=ho?vec2(id*st-h.x,sign(b.y)*h.y):vec2(sign(b.x)*h.x,id*st-h.y);
-    float o=length(b-bc),ph=ho?id*sign(b.y):-id*sign(b.x);float on=.25+.75*step(1.,mod(ph+floor(uT*5.+uBeat*4.),3.));c=mix(c,mix(vec3(1.,.55,.1),vec3(1.,.97,.80),on),smoothstep(8.5,6.5,o));c+=vec3(1.,.62,.15)*on*.55*exp(-o*.085);}}
-  // sparks of love where the lips meet
-  vec2 k=(uv-vec2(.7889,.665))*vec2(1.7778,1.)*2.;for(int i=0;i<9;i++){float f=float(i),a=f*.698+.2,q=fract(uT*.4+uBeat*.3+h11(f));vec2 o=vec2(cos(a),sin(a))*(.05+.38*q),z=(k-o)/(.055*(1.-q)*(.6+.6*h11(f+3.))+.002);if(dot(z,z)<1.2)c=mix(c,i%3==0?vec3(1.,.95,.6):vec3(1.,.9,.96),smoothstep(.1,-.1,spark(z)));}
-  if(wet>.5)c=c*.55+g*.12;
-  return pow(c,vec3(.92));}`,
+  vec4 s=S(uv);vec3 c=s.rgb;float b=uBass*uPlay;
+  // headline: wet fluorescent paint with a slow wave of colour
+  vec2 u=uv+vec2(.0016*sin(uv.y*13.+uT*1.3),.003*sin(uv.x*9.+uT*1.1+uBeat))*(1.+2.5*b+6.*uHit+6.*abs(uV));
+  float w=.5+.5*sin(uv.x*6.-uv.y*3.5-uT*.7-uBeat*1.2);vec3 k=mix(PINK,HOT,w*.5);k=mix(k,vec3(1.,.42,.10),smoothstep(.80,1.,w)*.75);
+  float q=log2(float(textureSize(uTy,0).x)/1280.);vec3 g=vec3(0.);g+=textureLod(uTy,u,max(0.,4.+q)).r*.30;g+=textureLod(uTy,u,max(0.,5.6+q)).r*.40;g+=textureLod(uTy,u,max(0.,6.8+q)).r*.35;c+=PINK*g*(.55+.6*b+.4*uHit);
+  float e=.10*(1.+uPlay);float t2=R(u+vec2(-.006,.004)*(1.+1.5*b+2.*uHit)),t=R(u);c=mix(c,ACC,t2*(1.-t)*.95);
+  c=mix(c,k*1.05,t);c+=t*.22*vec3(1.,.7,.85)*smoothstep(.55,.95,fbm(uv*vec2(30.,5.)+3.));
+  c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
   // 11 ------------------------------------------------------------------------------------------
