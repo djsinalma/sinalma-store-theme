@@ -246,42 +246,44 @@ vec3 print(vec2 uv,vec2 p){
 
   // 03 ------------------------------------------------------------------------------------------
   'drifting-away': {
-    accent: [.10, .72, 1], photo: 'platz', grain: .5,
-    type(d) { H(d, 'r', 'drifting', 40, 318); [...'away'].reduce((x, c, i) => { H(d, 'b', c, x, 540); return x + [142, 214, 142, 140][i] ; }, 40); frame(d, '03', { mid: 'weightless', foot: 'no signal up here' }); },
+    accent: [.62, 1, .12], photo: 'platz', grain: .5,
+    type(d) { H(d, 'r', 'drifting', 1560, 318, 262, { align: 'right' }); [...'away'].reduce((x, c, i) => { H(d, 'b', c, x, 540); return x + [142, 214, 142, 140][i] ; }, 730); frame(d, '03', { mid: 'weightless', foot: 'no signal up here' }); },
     scene: `
 float gI;vec3 gQ;
-// striped balloons, the big one first, its friends already far away
-vec3 pos(int i){float t=uT*.35+uBeat*.12,f=float(i),up=(uS-.5)*1.2;
-  if(i==0)return vec3(1.88+.07*sin(t),.66+.07*sin(t*1.7)+.07*uBass*uPlay+.16*uHit+up*.5,0.);
-  return i==1?vec3(-3.2+.2*sin(t+1.),-1.62+.16*sin(t*1.3+1.)+up,4.6):i==2?vec3(-1.05+.25*sin(t+2.),-3.1+.2*sin(t*1.1+2.)+up*2.,9.):vec3(8.1+.3*sin(t+4.),-1.2+.3*sin(t*.9)+up*3.,15.);}
-float map(vec3 w){float d=1e3;for(int i=0;i<4;i++){vec3 p=w-pos(i);float f=float(i),L=length(p);if(L>1.0){d=min(d,L-.8);continue;}
-    p.xy*=rot(.13*sin(uT*.8+f*2.)-.12+.2*uHit);p.yz*=rot(.42+.08*sin(uT*.6+f));p.xz*=rot(uT*.25+f*1.3+uBeat*.15+uM.x*.5);
-    float lo=sat(-p.y/.62);vec3 q=p;q.xz*=1.+.34*lo*lo;q.y*=p.y<0.?.80:1.;float a=atan(p.z,p.x),b=length(q)-.44-.006*uBass*uPlay;
-    float kn=max(length(p.xz)-(.018+.11*sat((-p.y-.575)*1.3)),abs(p.y+.61)-.045);b=smin(b,kn,.03);
-    if(b<d){d=b;gI=a;gQ=p;}}
-  return d*.8;}
+// festival beach balls, batted up again on every beat
+vec4 ball(int i){float t=uT*.5+uBeat*.5,f=float(i),h=abs(sin(t*1.5708+f*1.3)),up=(uS-.5)*.8;h=h*(.06+.08*uPlay)+.16*uHit;
+  return i==0?vec4(1.86+.06*sin(uT*.5),-1.12+h+up*.4,0.,.56):i==1?vec4(1.10+.08*sin(uT*.4+1.),-1.95+h*1.8+up,2.6,.56):i==2?vec4(-1.35+.15*sin(uT*.3+2.),4.05-h*2.+up*1.5,6.5,.56):vec4(5.0+.2*sin(uT*.35+4.),-3.9+h*3.+up*2.,8.,.56);}
+float map(vec3 w){float d=1e3;for(int i=0;i<4;i++){vec4 B=ball(i);vec3 p=w-B.xyz;float f=float(i),L=length(p);if(L>B.w+.3){d=min(d,L-B.w);continue;}
+    p.xy*=rot(.55+f*1.1+uT*.22+uBeat*.10);p.yz*=rot(.75+f*.6+uT*.31+uM.y*.3);p.xz*=rot(uT*.2+f+uM.x*.5);
+    float a=atan(p.z,p.x),r=length(p.xz)/L;float b=L-B.w+.012*pow(abs(cos(a*3.)),18.)*smoothstep(.15,.6,r)*r;
+    if(b<d){d=b;gI=a;gQ=p/B.w;}}
+  return d*.9;}
 ${MARCH(80, '26.')}
-const vec3 DEEP=vec3(.012,.085,.33),SEA=vec3(.025,.215,.62),NIGHT=vec3(.0,.035,.17);
-vec3 skin(vec3 P,vec3 rd){map(P);float a=gI;vec3 q=gQ;vec3 n=nrm(P);
-  float k=fract(a/6.2832*8.),e=min(fwidth(a/6.2832*8.),.1);float st=smoothstep(.0,e+.004,k)*smoothstep(.5+e,.5,k);
-  float seam=smoothstep(.030+e,.018,min(abs(k),min(abs(k-.5),abs(k-1.))))*smoothstep(.03,.12,length(q.xz));
-  vec3 col=mix(PINK,vec3(1.,.93,.96),st),sh=mix(WINE*1.2,PINK*.80,st);col=mix(col,ACC,seam);sh=mix(sh,ACC*.5,seam);
-  return balloon(col,sh,n,rd,1.);}
+const vec3 DEEP=vec3(.018,.105,.060),SEA=vec3(.115,.330,.085),NIGHT=vec3(.008,.050,.030);
+vec3 skin(vec3 P,vec3 rd){map(P);float a=gI;vec3 q=gQ,n=nrm(P);
+  float v=a/6.2832*6.+.5,e=min(fwidth(v),.12),k=fract(v),id=mod(floor(v),6.);
+  vec3 W=vec3(1.,.985,.97),A=id<1.||id==3.?PINK:id==1.?vec3(1.,.86,.04):id==4.?vec3(0.,.70,.95):W;if(id==2.||id==5.)A=W;if(id==3.)A=vec3(1.,.34,.05);
+  float cap=smoothstep(.0,.012,length(q.xz)-.24);vec3 col=mix(q.y>0.?W:PINK,A,cap);
+  float weld=smoothstep(.022+e,.008,min(k,1.-k))*cap+smoothstep(.022,.010,abs(length(q.xz)-.24));
+  float w=min(col.r,min(col.g,col.b));vec3 sh=mix(col*col*.50,vec3(.50,.66,.58),smoothstep(.5,.95,w));
+  // inflation valve
+  float va=length(vec2((k-.5)*length(q.xz),q.y-.62));if(id==1.)col=mix(col,W,smoothstep(.055,.045,va));
+  vec3 c=balloon(col,sh,n,rd,1.);return mix(c,c*.72+.10,weld*.55);}
 // the hypnotic sea, now poured into the sky
 vec3 waves(vec2 p,vec2 c,float lap){
   vec2 g=p+vec2(.13*sin(p.y*2.3+uT*.5)+.05*sin(p.y*5.1-uT*.7),.13*sin(p.x*2.1-uT*.4)+.05*sin(p.x*4.3+uT*.6));
-  float D=length(g-c);D=smin(D,length(g-vec2(-1.75,-1.15))*1.15,.9);D=smin(D,length(g-vec2(-.5,1.5))*1.3,.7);
+  float D=length(g-c);D=smin(D,length(g-vec2(1.75,1.15))*1.15,.9);D=smin(D,length(g-vec2(.1,-1.6))*1.3,.7);
   D=smin(D,abs(lap)/330.,.30);
   float v=D*5.2-uT*.45-uBeat*.6+.30*sin(atan(g.y-c.y,g.x-c.x)*3.+uT*.3)*(1.+uBass*uPlay),e=min(fwidth(v),.5);
   float k=fract(v);bool o=mod(floor(v),2.)<1.;vec3 A=o?DEEP:SEA,B=o?SEA:DEEP;vec3 w=mix(A,B,smoothstep(1.-2.*e-.01,1.,k));
   return w*(1.+.16*(k-.5));}
 vec4 scene(vec2 p,vec2 uv){
-  vec3 ro=vec3(0.,0.,-3.),rd=normalize(vec3(p,2.05));vec3 P0=pos(0);vec2 bc=P0.xy*2.05/3.;
+  vec3 ro=vec3(0.,0.,-3.),rd=normalize(vec3(p,2.05));vec4 P0=ball(0);vec2 bc=P0.xy*2.05/3.;
   // Mariannenplatz, cut out of its sky; the waves lap over the edges
-  vec2 px=uv*vec2(1600.,900.);vec2 u=(px-vec2(800.-10.*uM.x,-6.+(uS-.5)*26.))/vec2(714.,952.);
-  float lap=min(px.x-(842.+22.*sin(px.y*.018+uT*.8)+9.*sin(px.y*.043-uT*1.1)),(1488.+14.*sin(px.y*.02-uT*.7))-px.x);
+  vec2 px=uv*vec2(1600.,900.),PO=vec2(-22.-10.*uM.x,-6.+(uS-.5)*26.);vec2 u=(px-PO)/vec2(714.,952.);
+  float lap=(664.+16.*sin(px.y*.018+uT*.8)+7.*sin(px.y*.043-uT*1.1))-px.x;
   lap=min(lap,px.y-(34.+13.*sin(px.x*.017+uT*.9)+6.*sin(px.x*.041-uT*1.3)+22.*uBass*uPlay+30.*uHit));
-  vec3 c=waves(p,bc,lap);c=mix(c,NIGHT,.45*smoothstep(.60,.25,length(p-bc-vec2(-.05,-.10))));
+  vec3 c=waves(p,bc,lap);c=mix(c,NIGHT,.45*smoothstep(.60,.25,length(p-bc-vec2(.03,-.12))));
   {float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);
     // leaves tremble, steel and climber stay put
     vec2 w=u;vec4 k0=textureLod(uPh,w,3.);float leaf=smoothstep(.02,.12,k0.g-k0.b);w+=leaf*vec2(.0022*sin(uT*2.3+u.y*60.),.0014*sin(uT*2.9+u.x*70.))*(1.+uMid*uPlay);
@@ -290,10 +292,9 @@ vec4 scene(vec2 p,vec2 uv){
     c=mix(c,b,a);float ed=k.a*in_;c=mix(c,NIGHT,ed*smoothstep(26.,0.,lap)*step(0.,lap)*.55);
   }
   // the lamp comes on with the bass
-  {vec2 l=px-(vec2(800.-10.*uM.x,-6.+(uS-.5)*26.)+vec2(.543,.752)*vec2(714.,952.));float r=length(l*vec2(1.,.9))/450.;c+=vec3(1.,.80,.40)*(exp(-r*20.)*.9+exp(-r*5.)*.32)*(.35+.25*sin(uT*1.3)*(1.-uPlay)+1.1*uBass*uPlay+uHit);}
-  // string
-  float m=0.;{vec2 kz=vec2(-.63,0.)*rot(-.42-.08*sin(uT*.6)),kx=vec2(0.,kz.x)*rot(.12-.13*sin(uT*.8)-.2*uHit);vec2 a=(P0.xy+kx)*2.05/(3.+kz.y),q=p-a;float y=-q.y;float x=.055*sin(y*6.+uT*1.4)*smoothstep(0.,.5,y)+.05*y*sin(uT*.6);float s=smoothstep(.0065,.0035,abs(q.x-x))*step(-.01,y)*step(y,.62);c=mix(c,MILK,s);}
-  float t=march(ro,rd,1.);if(t>0.){vec3 P=ro+rd*t;c=mix(skin(P,rd),SEA,.7*(1.-exp(-max(t-3.6,0.)*.09)));m=smoothstep(7.,5.,t);}
+  {vec2 l=px-(PO+vec2(.543,.752)*vec2(714.,952.));float r=length(l*vec2(1.,.9))/450.;c+=vec3(1.,.80,.40)*(exp(-r*20.)*.9+exp(-r*5.)*.32)*(.35+.25*sin(uT*1.3)*(1.-uPlay)+1.1*uBass*uPlay+uHit);}
+  float m=0.;
+  float t=march(ro,rd,1.);if(t>0.){vec3 P=ro+rd*t;c=mix(skin(P,rd),SEA,.45*(1.-exp(-max(t-3.6,0.)*.09)));m=smoothstep(7.,5.,t);}
   return vec4(c,m);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
@@ -301,8 +302,8 @@ vec3 print(vec2 uv,vec2 p){
   // 'away' really does: every letter leaves a wake and bobs on its own
   for(int i=8;i>=0;i--){float f=float(i);vec2 v=uv;float L=floor((uv.x*1600.-40.)/160.);
     v.x-=f*.0075*dr;v.y+=.010*dr*sin(uT*1.1+uv.x*9.-f*.35)+f*.0045*dr;v.x+=.004*dr*sin(uT*.8+uv.y*8.+f*.3);
-    float t=T(v).b;vec3 k=i==0?Y:i<3?vec3(.0,.03,.15):mix(vec3(.02,.16,.50),vec3(.20,.62,1.),f/8.);c=mix(c,k,t*(i==0?1.:.85-.08*f)*(1.-s.a));}
-  vec2 u=uv+vec2(0.,.004*dr*sin(uv.x*7.+uT*.9));float sh=0.;for(int i=1;i<5;i++)sh=max(sh,R(u+vec2(-.0013,.0023)*float(i)));c=mix(c,vec3(.0,.03,.15),sh*(1.-s.a));c=mix(c,Y,R(u)*(1.-s.a));
+    float t=T(v).b;vec3 k=i==0?Y:i<3?vec3(.008,.05,.03):mix(vec3(.06,.26,.08),vec3(.45,.78,.16),f/8.);c=mix(c,k,t*(i==0?1.:.85-.08*f)*(1.-s.a));}
+  vec2 u=uv+vec2(0.,.004*dr*sin(uv.x*7.+uT*.9));float sh=0.;for(int i=1;i<5;i++)sh=max(sh,R(u+vec2(-.0013,.0023)*float(i)));c=mix(c,vec3(.008,.05,.03),sh*(1.-s.a));c=mix(c,Y,R(u)*(1.-s.a));
   c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
@@ -500,7 +501,7 @@ vec3 print(vec2 uv,vec2 p){
   // 07 ------------------------------------------------------------------------------------------
   'dune-drifter': {
     accent: [1, .42, 0],
-    photo: 'dune', grain: .6,
+    photo: 'dune',
     type(d) {
       H(d, 'r', 'dune', 40, 318); H(d, 'r', 'drifter', 1560, 318, 262, { align: 'right' });
       frame(d, '07', { mid: 'long live the bassline', foot: 'desert power, sea view' });
@@ -508,62 +509,66 @@ vec3 print(vec2 uv,vec2 p){
     scene: `
 float dune(vec2 x){float t=uT*.02+uBeat*.01;x.x+=t*2.;
   float a=sin(x.x*.55+1.3*sin(x.y*.33)+.5),b=sin(x.x*1.2-x.y*.55+1.7*sin(x.y*.21+1.));
-  float h=.95*(1.-abs(a))*1.15+.42*(1.-abs(b));return h*.62+.16*sin(x.y*.4)-.42-3.*smoothstep(5.6,8.6,x.y);}
-// Phil's beach: one point per row for sky, sea and sand
-vec3 bea(vec2 u,float l){u.x=abs(fract(u.x*.5+.5)*2.-1.);return textureLod(uPh,vec2(mix(.002,.683,u.x),1.-u.y/1100.),l).rgb;}
-float mono(vec3 p){vec3 a=p-vec3(-3.4,1.6,10.);a.xz*=rot(.5+uS);float d=box3(a,vec3(.55,3.1,.55),.02);
-  vec3 b=p-vec3(3.6,2.3+.15*sin(uT*.5)+.3*uBass*uPlay,12.);b.xz*=rot(.7+uT*.15);b.xy*=rot(.25*sin(uT*.2));d=min(d,box3(b,vec3(.5,1.7,.5),.02));
-  vec3 c=p-vec3(5.6,1.2,8.);c.xz*=rot(-.4);d=min(d,box3(c,vec3(.32,2.5,.32),.02));
-  return d;}
-float map(vec3 p){return min((p.y-dune(p.xz))*.62,mono(p));}
+  float h=.95*(1.-abs(a))*1.15+.42*(1.-abs(b));return mix(h*.62+.16*sin(x.y*.4)-.40,(8.3-x.y)*.11+.02*sin(x.x*.8+x.y),smoothstep(4.9,6.7,x.y));}
+// the sea from Phil's photo: long low swell, breakers rolling up the beach
+float swell(vec2 x){return x.y*1.05+uT*.85+uBeat*.12+1.5*ns(vec2(x.x*.28,x.y*.10+uT*.05))+.25*sin(x.x*.7);}
+float crest(vec2 x){float k=fract(swell(x)/6.2832);return pow(smoothstep(.0,.86,k)*smoothstep(1.,.90,k),3.);}
+float sea(vec2 x){float n=smoothstep(26.,9.,x.y);return crest(x)*(.17+.10*uBass*uPlay)*(.35+.65*n)+.018*sin(x.x*3.+uT*1.3+x.y*2.)+.014*sin(x.x*5.3-uT*1.7-x.y*3.1)-1.5*smoothstep(7.2,6.4,x.y);}
+float map(vec3 p){return (p.y-max(dune(p.xz),sea(p.xz)))*.62;}
 vec3 nr(vec3 p,float e){return normalize(vec3(map(p+vec3(e,0,0))-map(p-vec3(e,0,0)),map(p+vec3(0,e,0))-map(p-vec3(0,e,0)),map(p+vec3(0,0,e))-map(p-vec3(0,0,e))));}
-vec2 sunp(){return vec2(.02,.10+(uS-.5)*.22);}
-vec3 skyd(vec3 rd){vec2 q=rd.xy/rd.z;float y=max(q.y,0.);vec3 c=bea(vec2(.5+q.x*.575+uT*.0025,404.-y*690.),0.);
-  vec2 s=q-sunp();float d=length(s),disc=smoothstep(.262,.258,d);float bn=smoothstep(-.12,.12,sin(s.y*150.-uT*1.5-uBeat*3.)+.6+s.y*9.);
-  c=mix(c,mix(vec3(1.,.86,.55),c,.35),exp(-max(d-.25,0.)*5.)*(.55+.35*uBass*uPlay));
-  return mix(c,mix(PINK,mix(ACC,vec3(1.,.80,.35),smoothstep(.0,.25,s.y)),smoothstep(-.16,.08,s.y)),disc*bn);}
-vec3 stone(vec3 P,vec3 rd){vec3 n=nr(P,.004),r=reflect(rd,n);r.z=abs(r.z)+.4;r.y=abs(r.y);
-  vec3 c=mix(vec3(.018,.02,.024),bea(vec2(.5+r.x/r.z*.5,400.-min(r.y/r.z,.57)*650.),2.5),.06+.16*smoothstep(1.,6.,P.y));
-  float sd=sat(dot(n,normalize(vec3(-sign(P.x),.05,.35))));c=mix(c,vec3(1.,.55,.22),pow(sd,1.5)*.85);
-  return mix(c,PINK,smoothstep(.07,.0,abs(fract(P.y*.22-uT*.05-uBeat*.05)-.5))*(.55+.45*uPlay));}
+vec3 skyd(vec3 rd){float y=rd.y;vec3 c=mix(ROSE,PINK,smoothstep(-.02,.20,y));c=mix(c,WINE,smoothstep(.12,.48,y));c=mix(c,INK*.7,smoothstep(.38,.75,y));
+  // his clouds: small flakes on the left, long veils on the right
+  {vec2 k=vec2(rd.x/rd.z,y/rd.z);vec2 g=vec2(k.x*2.6+uT*.015,k.y*8.);g.y+=k.x*.8;float n=fbm(g+fbm(g*1.6+3.)*.9),v=fbm(vec2(k.x*1.3-uT*.01,k.y*13.-k.x*2.5)+7.);
+    float cl=mix(smoothstep(.50,.72,n),smoothstep(.46,.74,v)*.8,smoothstep(-.3,.5,k.x))*smoothstep(.03,.14,y)*smoothstep(.62,.36,y);
+    c=mix(c,mix(HOT,mix(ROSE,vec3(1.,.80,.62),exp(-length(k-vec2(.02,.13))*3.)),smoothstep(.5,.8,mix(n,v,.5))),cl*.72);}
+  vec2 s=vec2(rd.x/rd.z-.02,y/rd.z-.13-(uS-.5)*.22);float d=length(s);
+  float disc=smoothstep(.262,.258,d);float bn=step(.0,sin(s.y*150.-uT*1.5-uBeat*3.)+.6+s.y*9.);
+  c=mix(c,mix(ACC,vec3(1.,.85,.6),smoothstep(-.15,.25,s.y)),disc*bn);c+=PINK*.7*exp(-max(d-.25,0.)*7.)*(1.-disc)*(1.+.6*uBass*uPlay);
+  float d2=length(vec2(rd.x/rd.z-.52,y/rd.z-.36));c=mix(c,ROSE*.9,smoothstep(.045,.043,d2)*smoothstep(.03,.06,length(vec2(rd.x/rd.z-.535,y/rd.z-.37))));
+  return c;}
 vec4 scene(vec2 p,vec2 uv){
   vec3 ro=vec3((uS-.5)*2.2+uM.x*.3,1.62+.05*sin(uT*.3),-1.5),rd=normalize(vec3(p.x,p.y+.10+uM.y*.04,2.05));
-  vec3 c=skyd(rd);float m=0.;vec2 q=rd.xy/rd.z;float sea=-1.;
-  if(rd.y<0.){float y=-q.y;vec2 u=vec2(.5+q.x*.575,y<.176?mix(408.,712.,y/.176):mix(712.,1090.,sat((y-.176)/.265)));
-    sea=smoothstep(.182,.166,y);float roll=sin(u.y*.055-uT*1.1+2.*ns(vec2(u.x*5.,uT*.15)));u.y-=sea*(3.+7.*y/.176)*roll*(1.+.8*uBass*uPlay);u.x+=sea*.004*sin(u.y*.09+uT*.9);
-    c=bea(u,0.);
-    // the sun lies down on the water
-    float ln=exp(-pow((q.x-sunp().x)/(.17+y*.5),2.)*2.);vec2 gp=vec2(q.x*42.,log(y+.02)*24.);float gh=h21(floor(gp));vec2 gf=(fract(gp)-.5)*vec2(1.,2.4);
-    c=mix(c,mix(ACC,PINK,.35),ln*sea*.38);c+=vec3(1.,.72,.40)*smoothstep(.5,.1,length(gf))*step(.55,gh)*pow(.5+.5*sin(uT*(1.5+2.*gh)+gh*70.),3.)*ln*sea*(.55+.9*uHi*uPlay);
-    // stones mirrored in the wet
-    vec3 W=ro-rd*ro.y/rd.y,rr=normalize(vec3(rd.x+.02*roll,-rd.y,rd.z));float t=.05;bool g=false;for(int i=0;i<28;i++){float d=mono(W+rr*t);if(d<.01){g=true;break;}t+=d;if(t>14.)break;}
-    if(g&&sea>.01)c=mix(c,stone(W+rr*t,rr)*.8,sea*.5);}
-  float t=.6;bool hit=false;for(int i=0;i<90;i++){float d=map(ro+rd*t);if(d<.0015*t){hit=true;break;}t+=d;if(t>32.)break;}
-  vec3 L=normalize(vec3(.35,.34,.9));
-  if(hit){vec3 P=ro+rd*t;bool mn=mono(P)<P.y-dune(P.xz);
-    if(mn){if(P.y>0.)c=mix(stone(P,rd),c,.04);}
-    else if(P.y>-1.2){vec3 n=nr(P,.03);float rp=sin((P.x*1.2+.6*sin(P.z*1.3)+.35*ns(P.xz*2.))*24.+P.z*7.);n=normalize(n+vec3(.13*rp*smoothstep(14.,1.,t),0.,.05*rp*smoothstep(14.,1.,t)));
-      float df=sat(dot(n,L));float s=1.;float k=.15;for(int i=0;i<14;i++){float h=map(P+vec3(0.,.02,0.)+L*k);s=min(s,4.*h/k);k+=clamp(h,.08,.7);if(s<.01)break;}s=sat(s);
-      float x=P.x+uT*.04+uBeat*.02,zf=abs(fract(P.z*.27)*2.-1.);vec3 sd=bea(vec2(x*.40,800.+zf*250.),1.);float l=dot(sd,vec3(.35,.5,.15));
-      vec3 a=mix(vec3(.20,.19,.13),vec3(.60,.45,.26),sat(.3+.7*n.y));a=mix(a,vec3(1.,.74,.42),sat(df*1.5)*s);a=mix(a,vec3(1.,.87,.60),smoothstep(.55,.95,df)*s);
-      vec3 g=a*(.42+l*1.35);g+=mix(ACC,PINK,.5)*.30*pow(sat(1.+dot(n,rd)),3.);
-      g+=MILK*step(.992,h21(floor(P.xz*90.)))*s*smoothstep(7.,1.,t)*(.4+uHi*uPlay);
-      c=mix(c,g,smoothstep(8.4,6.6,P.z));}}
-  // Phil on the ridge, the only human for miles
-  float zz=5.2;float tz=(zz-ro.z)/rd.z;vec3 W=ro+rd*tz;float gx=-.62+.0*uT,gy=dune(vec2(gx,zz))-.09;
-  vec2 g=vec2(W.x-gx,W.y-gy)/vec2(.92,1.24)*1.08+vec2(.5,.0);
-  if((!hit||t>tz-.35)&&all(greaterThan(g,vec2(0.)))&&all(lessThan(g,vec2(1.)))){vec4 k=textureLod(uPh,vec2(mix(.6860,.9995,g.x),mix(.3640,.9995,g.y)),0.);vec3 b=mix(INK*.5,vec3(.42,.20,.12),smoothstep(.25,1.,k.r));c=mix(c,b,smoothstep(.3,.7,k.a));}
+  vec3 c=skyd(rd);float t=.6,m=0.;bool hit=false;for(int i=0;i<100;i++){float d=map(ro+rd*t);if(d<.0012*t){hit=true;break;}t+=d;if(t>40.)break;}
+  if(!hit&&rd.y<-.0005){hit=true;t=-ro.y/rd.y;}
+  vec3 L=normalize(vec3(.12,.30,.9));float zz=4.9;vec2 fo=vec2(-.56,dune(vec2(-.56,zz))-.07),fs=vec2(1.02,1.373)*1.08;
+  if(hit){vec3 P=ro+rd*t;float du=dune(P.xz),se=sea(P.xz);
+    if(se>du){
+      vec3 n=nr(P,.02+.004*t);float rp=ns(P.xz*vec2(3.,7.)+uT*vec2(.3,1.))-.5;n=normalize(n+vec3(.25*rp,0.,.45*rp)*smoothstep(30.,6.,t));
+      float fr=pow(1.-sat(-dot(n,rd)),3.);vec3 r=reflect(rd,n);r.y=abs(r.y)+.02;
+      c=mix(vec3(.20,.0,.17),WINE*1.25,sat(.5+n.z*1.6));c=mix(c,mix(PINK,ROSE,.25),fr*.62);
+      // the sun lies down on the water
+      float ln=exp(-pow((rd.x/rd.z-.02)/(.10-rd.y*.55),2.));c=mix(c,ACC,ln*(.30+.55*smoothstep(.0,.35,rp+.18)));c=mix(c,vec3(1.,.85,.6),ln*smoothstep(.20,.40,rp+.12*uHi*uPlay)*.9);
+      // foam on the breakers and along the sand
+      float k=fract(swell(P.xz)/6.2832),lace=fbm(P.xz*vec2(2.6,5.)+vec2(uT*.1,-uT*.3)),gate=smoothstep(.34,.56,ns(vec2(P.x*.35+floor(swell(P.xz)/6.2832)*7.3,2.)));
+      float fo1=smoothstep(.72,.90,k)*smoothstep(1.,.95,k)*smoothstep(.30,.55,lace+.12)*mix(gate,1.,smoothstep(10.5,8.6,P.z));
+      float dd=se-du,ed=smoothstep(.045,.005,dd+.05*(lace-.5))+smoothstep(.40,.62,lace)*smoothstep(.20,.05,dd)*.7;
+      c=mix(c,mix(ROSE,MILK,.45),sat(fo1+ed)*.92*smoothstep(34.,12.,t));}
+    else{vec3 n=nr(P,.03);float rp=sin((P.x*1.2+.6*sin(P.z*1.3)+.35*ns(P.xz*2.))*24.+P.z*7.);n=normalize(n+vec3(.13*rp*smoothstep(14.,1.,t),0.,.05*rp*smoothstep(14.,1.,t)));
+      float df=sat(dot(n,L));float s=1.;float q=.15;for(int i=0;i<14;i++){float h=map(P+vec3(0.,.02,0.)+L*q);s=min(s,9.*h/q);q+=clamp(h,.08,.7);if(s<.01)break;}s=sat(s);
+      // the dancer throws a long shadow
+      if(P.z<zz){vec3 Q=P+L*((zz-P.z)/L.z);vec2 g=(Q.xy-fo)/fs+vec2(.5,0.);if(all(greaterThan(g,vec2(0.)))&&all(lessThan(g,vec2(1.))))s*=1.-.85*smoothstep(.2,.8,textureLod(uPh,g,1.5+(zz-P.z)*.8).a);}
+      c=mix(INK*.65,WINE*1.1,sat(.4+.6*n.y));c=mix(c,PINK,sat(df*1.5)*s);c=mix(c,ACC,smoothstep(.35,.75,df)*s*.85);c=mix(c,vec3(1.,.80,.62),smoothstep(.70,.98,df)*s);c+=PINK*.35*pow(sat(1.+dot(n,rd)),3.);
+      {float wt=smoothstep(.13,.02,du-se)*smoothstep(6.4,7.2,P.z);c=mix(c,mix(WINE*1.1,PINK,.35),wt*.8);c=mix(c,ACC,wt*.5*exp(-pow((rd.x/rd.z-.02)/.16,2.)));}
+      c+=MILK*step(.992,h21(floor(P.xz*90.)))*s*smoothstep(7.,1.,t)*(.4+uHi*uPlay);}
+    c=mix(c,mix(ROSE,PINK,.45),(1.-exp(-pow(t*.036,2.)))*.85);}
+  // Phil, cast from the same light as the dunes
+  {float tz=(zz-ro.z)/rd.z;vec3 W=ro+rd*tz;vec2 g=(W.xy-fo)/fs+vec2(.5,0.);g.x+=.012*sin(uT*2.2)*g.y*uPlay;
+  if((!hit||t>tz-.35)&&all(greaterThan(g,vec2(0.)))&&all(lessThan(g,vec2(1.)))){vec4 k=texture(uPh,g);float l=textureLod(uPh,g,1.3).r;
+    vec2 e=vec2(.010,.0);float gx=textureLod(uPh,g+e,2.).a-textureLod(uPh,g-e,2.).a,gy=textureLod(uPh,g+e.yx,2.).a-textureLod(uPh,g-e.yx,2.).a;
+    vec3 b=mix(INK*.55,vec3(.20,.01,.12),smoothstep(.05,.40,l));b=mix(b,PINK*.75,smoothstep(.48,.90,l)*.7);
+    float rim=smoothstep(.10,.50,-gx*.75-gy*.65);b=mix(b,mix(ACC,vec3(1.,.80,.62),smoothstep(.5,1.,rim)),rim);b=mix(b,PINK,.6*smoothstep(.2,.6,gx));
+    c=mix(c,b,smoothstep(.3,.7,k.a));}}
   // spice
-  vec2 dp=p*vec2(5.,9.)+vec2(uT*1.3+uBeat*.6,uT*.15);float sp=smoothstep(.93,.98,ns(dp*2.6))*smoothstep(.2,-.7,p.y);c+=ACC*sp*(.25+.5*uPlay);
+  vec2 dp=p*vec2(5.,9.)+vec2(uT*1.3+uBeat*.6,uT*.15);float sp=smoothstep(.93,.98,ns(dp*2.6))*smoothstep(.2,-.7,p.y);c+=ACC*sp*(.7+uPlay);
   return vec4(c,m);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
-  float hz=smoothstep(.45,.25,abs(uv.y-.42));vec2 u=uv;u.x+=sin(uv.y*70.+uT*4.)*.0003*hz*(1.+uBass*uPlay)+.006*uHit*sin(uv.y*40.+uT*20.)*hz;
+  float hz=smoothstep(.45,.25,abs(uv.y-.42));vec2 u=uv;u.x+=sin(uv.y*70.+uT*4.)*.0006*hz*(1.+uBass*uPlay)+.006*uHit*sin(uv.y*40.+uT*20.)*hz;
   vec4 s=S(u);vec3 c=s.rgb;
   vec2 v=uv;float sl=floor(uv.y*70.);v.x+=(h11(sl+floor(uT*9.))-.5)*(.004*uPlay+.10*uHit+.06*abs(uV))*step(.5,h11(sl*3.+floor(uT*9.)));
   float t=R(v),sh=0.;for(int i=0;i<8;i++){float a=float(i)*.785;sh+=R(v+vec2(cos(a)*.5625,sin(a))*.007);}
-  c=mix(c,PINK,sat(sh*.6)*(1.-t));c=mix(c,MILK,t);c=mix(c,ACC,sat(R(v+vec2(.004,0.))-t)*.9*(uPlay*.6+uHit));
-  c=mix(c,INK,T(uv).g);return c;}`,
+  c=mix(c,PINK*.85,sat(sh*.22)*(1.-t)*.8);c=mix(c,MILK,t);c=mix(c,ACC,sat(R(v+vec2(.004,0.))-t)*.9*(uPlay*.6+uHit));
+  c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
   // 08 ------------------------------------------------------------------------------------------
