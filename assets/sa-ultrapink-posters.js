@@ -370,41 +370,45 @@ vec3 print(vec2 uv,vec2 p){
 
   // 05 ------------------------------------------------------------------------------------------
   'pleasure-prophet': {
-    accent: [.42, .14, 1], photo: 'prophet', grain: 0.45,
-    type(d) { H(d, 'r', 'pleasure', 1560, 520, 226, { align: 'right' }); H(d, 'r', 'prophet', 1560, 712, 226, { align: 'right' }); frame(d, '05', { mid: 'taste the light', foot: 'amen' }); },
+    accent: [.42, .14, 1], photo: 'prophet', grain: 0.35,
+    type(d) { H(d, 'r', 'pleasure', 1560, 520, 226, { align: 'right' }); H(d, 'r', 'prophet', 1560, 712, 226, { align: 'right' }); frame(d, '05', { mid: 'close your eyes', foot: 'amen' }); },
     scene: `
-const vec2 M=vec2(.270,.553),AS=vec2(1.7778,1.); // the mirror ball between the lips
+const vec2 M=vec2(.366,.728),AS=vec2(1.7778,1.); // her lips
+// one laser fan: thin sheets of light that sweep out of a lamp
+float fan(vec2 z,vec2 o,float dir,float open,float t){vec2 d=z-o;float r=length(d),a=atan(d.y,d.x)-dir;a=mod(a+3.1416,6.2832)-3.1416;float s=0.;
+  for(int i=0;i<6;i++){float f=float(i);float w=open*sin(t*(.50+.09*f)+f*1.05);float k=abs(a-w)*r;s+=(exp(-k*150.)*.55+exp(-k*26.)*.16)*(.55+.45*sin(t*1.3+f*2.));}
+  return s*exp(-r*.62);}
 vec4 scene(vec2 p,vec2 uv){
-  float b=uBass*uPlay,T=uT+uBeat*.6;
-  // slow push-in and a breath: the lips part and close around the ball
-  vec2 u=(uv-M)/(1.03+.018*sin(uT*.45)+.02*b+.035*uHit+(uS-.5)*.05)+M+vec2(.006*uM.x,.006*uM.y);
-  vec2 q=(u-M)*AS;float r=length(q*vec2(.82,1.));float br=.020*sin(uT*.9)+.030*b+.045*uHit;
-  float lipz=smoothstep(.075,.15,r)*smoothstep(.42,.17,r);u.y-=sign(q.y)*smoothstep(.0,.10,abs(q.y))*br*lipz*.55;u.x+=q.x*br*lipz*.12;
-  q=(u-M)*AS;vec3 c=texture(uPh,u).rgb;float L=dot(c,vec3(.3,.55,.15));
-  float bg=smoothstep(.44,.56,uv.x);
-  // wet gloss: highlights swell and travel over the lacquer
-  float red=smoothstep(.12,.32,c.r-max(c.g,c.b*.8))*smoothstep(.30,.24,abs(q.y))*smoothstep(.34,.28,abs(q.x));
-  float sw=smoothstep(.16,.0,abs(fract(u.x*1.1+u.y*.7-uT*.11-uBeat*.10)-.5));c+=red*vec3(1.,.50,.72)*sw*(.10+.75*L)*(.55+.8*b);c*=1.+red*.16*b;
-  // the ball turns: every tile catches the light for a moment
-  vec2 k=q/vec2(.168,.142);float in_=smoothstep(1.,.90,length(k));if(in_>0.){vec3 n=vec3(k,sqrt(max(.02,1.-dot(k,k))));float lo=atan(n.x,n.z)+T*.45,la=asin(clamp(n.y,-1.,1.));vec2 g=vec2(lo*5.2,la*6.2),id=floor(g);float h=h21(id);
-    float fl=pow(.5+.5*sin(h*60.+T*(1.6+2.*h)),7.);vec2 gf=abs(fract(g)-.5);float tl=smoothstep(.5,.40,max(gf.x,gf.y));
-    vec3 kc=h>.7?mix(ACC,vec3(1.),.35):h>.4?MILK:mix(PINK,vec3(1.),.35);float mir=smoothstep(.20,.05,c.r-c.b*1.15)*in_;c=mix(c,kc*1.15,fl*tl*mir*(.62+.35*uHi*uPlay));c*=1.+.30*b*mir;}
-  // sacred geometry breathes out of the mouth into the dark
-  vec2 z=(uv-M)*AS;float R=length(z),a=atan(z.y,z.x),ln=0.;for(int i=0;i<12;i++){float w=float(i)*.5236+uT*.04+uBeat*.03;ln=max(ln,line(length(z-.62*vec2(cos(w),sin(w)))-.62,.0009));}
-  for(int i=0;i<4;i++){float t=fract(uT*.07+uBeat*.10+float(i)*.25);ln=max(ln,line(R-.35-1.35*t,.0014)*(1.-t)*1.6);}
-  c+=mix(ROSE,ACC,.35)*ln*.42*bg*(1.+1.3*b);
-  c=mix(c,PINK,exp(-abs(R-.55)*2.2)*bg*(.22+.30*b));
-  // light thrown by the mirrors wanders over skin and wall
-  for(int i=0;i<34;i++){float f=float(i),h=h11(f*3.7+.3),e=h11(f*9.1+4.);float w=6.2832*h+T*(.10+.05*e),d=.34+1.25*e*(1.+.08*sin(uT*.5+f));vec2 o=vec2(cos(w)*d,sin(w)*d*.85);
-    vec2 g=(z-o);g*=rot(-w);g/=vec2(.010+.016*e,.007+.007*e)*(1.+1.4*smoothstep(.8,1.6,d));float dt=smoothstep(1.25,.75,max(abs(g.x),abs(g.y)));float s1=.35+.65*pow(.5+.5*sin(uT*1.3+f*2.1),2.);
-    c=mix(c,h>.75?mix(ACC,vec3(1.),.5):vec3(1.,.86,.95),dt*s1*(.42+.35*uHi*uPlay+.2*uHit));}
-  // star flares on the ball and the gloss
-  for(int i=0;i<4;i++){float f=float(i);vec2 o=i==0?vec2(.075,.075):i==1?vec2(-.02,.215):i==2?vec2(-.10,.02):vec2(.055,-.155);float zz=(.070+.03*h11(f))*pow(.5+.5*sin(uT*1.15+f*1.9),4.)*(1.+.35*uHi*uPlay+.35*uHit);vec2 g=(z-o)/max(zz,.003);if(dot(g,g)<1.1)c=mix(c,vec3(1.,.97,1.)*1.15,smoothstep(.06,-.12,spark(g)));}
-  c=mix(c,c*vec3(1.08,.90,1.10),.6);
+  float b=uBass*uPlay,T=uT+uBeat*.6;vec2 z=uv*AS;
+  // the room: dancers bounce on the beat, lamps flicker, haze rolls through
+  vec2 g=uv+vec2(-.010*uM.x-.02*uV,-.006*uM.y);float low=smoothstep(.52,.20,uv.y);g.y+=low*(.006*sin(uT*2.1+uv.x*9.)+.016*b*sin(uv.x*21.+uBeat*3.1416)+.012*uHit);g.x+=low*.006*sin(uT*1.3+uv.x*14.);
+  g=(g-vec2(1.,.6))/(1.03+.02*b)+vec2(1.,.6);vec4 G=textureLod(uPh,g,0.);vec3 dark=vec3(.030,.004,.060);vec3 c=mix(G.rgb,dark,smoothstep(.0,.5,textureLod(uPh,g,4.).a));
+  float bo=smoothstep(.35,.60,max(G.r,G.b))*low;c*=1.+bo*(.35*sin(uT*2.3+floor(uv.x*6.)*2.)+.9*b);
+  float n=fbm(vec2(uv.x*2.6-uT*.05,uv.y*3.2+uT*.03)),n2=fbm(vec2(uv.x*5.+uT*.07,uv.y*5.-uT*.04)+4.);float hz=.35+1.1*n*n2*2.;
+  vec3 V=vec3(.36,.10,1.);
+  c+=V*fan(z,vec2(1.80,.675),3.14,.42+.18*b,T)*hz*(.75+.9*b+.8*uHit);c+=PINK*fan(z,vec2(1.25,1.12),-1.75,.62+.2*b,T*.8+3.)*hz*(.42+.7*b+.7*uHit);
+  c=mix(c,mix(V,PINK,n2)*.55,(.10+.16*b+.12*uHit)*hz*smoothstep(.0,.7,uv.x));
+  // her: slow sway of the head, a breath, the lips part a little
+  vec2 q=(uv-vec2(.25,-.05))*AS;float a=(.020*sin(uT*.75)+.012*sin(uT*.41+1.)+.012*b*sin(uBeat*1.5708))*smoothstep(.10,.95,q.y);q*=rot(a);q/=1.045+.012*sin(uT*.45)+.018*b+.03*uHit+(uS-.5)*.05;
+  vec2 u=q/AS+vec2(.25,-.05)+vec2(.008*uM.x,.004*uM.y);vec2 l=(u-M)*AS;float br=.010*sin(uT*.9)+.018*b+.028*uHit;float lz=smoothstep(.010,.05,abs(l.y))*smoothstep(.17,.06,length(l*vec2(.75,1.)));u.y-=sign(l.y)*br*lz*.42;
+  float in_=step(0.,u.x)*step(u.y,1.);vec4 K=textureLod(uPh,clamp(u,.001,.999),0.);vec3 k=K.rgb;l=(u-M)*AS;float L=dot(k,vec3(.3,.55,.15));
+  // stage light: magenta edge pumps with the kick, violet washes over the cheek
+  float rim=smoothstep(.30,.75,k.r-k.g)*smoothstep(-.10,.06,u.x-.30-.16*u.y);k*=1.+rim*(.12*sin(uT*1.1)+.55*b+.45*uHit);
+  float wash=smoothstep(.30,.0,abs(fract(u.x*.55-u.y*.35-uT*.055-uBeat*.045)-.5));k+=k*mix(vec3(.55,.30,1.9),vec3(1.7,.25,.9),.5+.5*sin(uT*.31))*wash*(.42+.6*b);
+  // wet gloss travels over the lips, sweat glints on the skin
+  float lip=smoothstep(.10,.26,K.r-K.g)*smoothstep(.50,.66,(K.r-K.g)/(K.r+.02))*smoothstep(1.,.80,length(l/vec2(.185,.105)));float sw=smoothstep(.20,.0,abs(fract(u.x*1.7+u.y*.9-uT*.13-uBeat*.10)-.5));k=mix(k,k*vec3(1.42,1.05,1.22),lip);k+=lip*vec3(1.,.62,.80)*sw*L*L*(1.5+1.6*b);
+  float h2=dot(textureLod(uPh,clamp(u,.001,.999),3.).rgb,vec3(.3,.55,.15));float gl=smoothstep(.035,.14,L-h2)*(1.-lip);float h=h21(floor(u*vec2(420.,236.)));k+=vec3(1.,.72,1.)*gl*pow(.5+.5*sin(uT*(1.3+2.*h)+h*50.),5.)*(.55+.9*uHi*uPlay+.5*b);
+  c=mix(c,k,K.a*in_);
+  // light bleeds around her into the haze
+  c+=textureLod(uPh,clamp(u,.001,.999),5.).rgb*(1.-K.a)*(.25+.6*b)*smoothstep(.62,.40,uv.x);
+  // two tiny flares on the gloss
+  for(int i=0;i<2;i++){float f=float(i);vec2 o=i==0?vec2(.004,-.050):vec2(-.050,.045);float zz=.052*pow(.5+.5*sin(uT*.95+f*2.6),6.)*(1.+.5*b+.4*uHit);vec2 s=(l-o)/max(zz,.003);if(dot(s,s)<1.1)c=mix(c,vec3(1.,.93,1.),smoothstep(.06,-.12,spark(s)));}
+  // dust in the beams
+  for(int i=0;i<22;i++){float f=float(i),e=h11(f*5.3+.7),r=h11(f*2.9+3.);vec2 o=vec2(.75+1.05*fract(e+uT*.008*(1.+r)),fract(r*7.+uT*.012*(.5+e)));float s=(.0016+.0026*e)*(1.+.6*b);c+=mix(V,vec3(1.,.8,1.),.5)*smoothstep(s,s*.3,length(z-o))*(.25+.6*pow(.5+.5*sin(uT*1.2+f*3.),3.));}
   return vec4(c,0.);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
-  vec4 s=S(uv);vec3 c=s.rgb;vec2 q=p-vec2(-.82,.11);float r=length(q),b=uBass*uPlay;
+  vec4 s=S(uv);vec3 c=s.rgb;vec2 q=p-vec2(-.477,.456);float r=length(q),b=uBass*uPlay;
   vec2 u=uv+normalize(q)*vec2(.5625,1.)*.5*sin(r*7.-uT*1.4-uBeat*2.)*(.0015+.007*b+.03*uHit+.03*abs(uV));
   float q2=log2(float(textureSize(uTy,0).x)/1280.);c=mix(c,PINK,(textureLod(uTy,u,max(0.,5.+q2)).r*.35+textureLod(uTy,u,max(0.,6.5+q2)).r*.35)*(.6+.4*b));
   float t=R(u),sh=R(u+vec2(-.0035,.006)*(1.+b+uHit));c=mix(c,PINK,sh*(1.-t));c=mix(c,MILK,t);c=mix(c,MILK,T(uv).g);return c;}`,
@@ -672,10 +676,10 @@ vec3 print(vec2 uv,vec2 p){
   vec4 s=S(uv);vec3 c=s.rgb;float b=uBass*uPlay;
   // headline: wet fluorescent paint with a slow wave of colour
   vec2 u=uv+vec2(.0016*sin(uv.y*13.+uT*1.3),.003*sin(uv.x*9.+uT*1.1+uBeat))*(1.+2.5*b+6.*uHit+6.*abs(uV));
-  float w=.5+.5*sin(uv.x*6.-uv.y*3.5-uT*.7-uBeat*1.2);vec3 k=mix(PINK,HOT,w*.5);
-  float q=log2(float(textureSize(uTy,0).x)/1280.);vec3 g=vec3(0.);g+=textureLod(uTy,u,max(0.,4.+q)).r*.30;g+=textureLod(uTy,u,max(0.,5.6+q)).r*.40;g+=textureLod(uTy,u,max(0.,6.8+q)).r*.35;c+=PINK*g*(.55+.6*b+.4*uHit);
-  float e=.10*(1.+uPlay);float t2=R(u+vec2(-.006,.004)*(1.+1.5*b+2.*uHit)),t=R(u);c=mix(c,ACC,t2*(1.-t)*.95);
-  c=mix(c,k*1.05,t);c+=t*.22*vec3(1.,.7,.85)*smoothstep(.55,.95,fbm(uv*vec2(30.,5.)+3.));
+  float w=.5+.5*sin(uv.x*6.-uv.y*3.5-uT*.7-uBeat*1.2);vec3 Y=vec3(.90,1.,.04),k=mix(Y,vec3(1.,.95,.10),w*.6);
+  float q=log2(float(textureSize(uTy,0).x)/1280.);vec3 g=vec3(0.);g+=textureLod(uTy,u,max(0.,4.+q)).r*.30;g+=textureLod(uTy,u,max(0.,5.6+q)).r*.40;g+=textureLod(uTy,u,max(0.,6.8+q)).r*.35;c+=Y*g*(.20+.35*b+.25*uHit);
+  float e=.10*(1.+uPlay);float t2=R(u+vec2(-.006,.004)*(1.+1.5*b+2.*uHit)),t=R(u);c=mix(c,PINK,t2*(1.-t)*.95);
+  c=mix(c,k*1.05,t);c+=t*.14*vec3(1.,1.,.7)*smoothstep(.55,.95,fbm(uv*vec2(30.,5.)+3.));
   c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
