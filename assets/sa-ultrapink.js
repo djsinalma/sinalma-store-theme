@@ -1,7 +1,7 @@
 // ultrapink · engine of the homepage poster slider: renders the live posters (WebGL2), plays the songs, handles swipe/scroll.
 // The artwork itself lives in sa-ultrapink-posters.js. Loaded by sections/sa-ultrapink.liquid when the section comes close.
 //
-// Songs come from Sin Radio (sinlash audio/radio.json, matched by id), so new masters show up here without a theme change.
+// Songs are the teaser snippets assets/sa-up-teaser-<track>.mp3 (already levelled to the same loudness).
 // While a poster plays, Sin Radio pauses ("sa-radio:hold" event, see snippets/sa-radio.liquid) and comes back afterwards.
 
 const VERT = `#version 300 es
@@ -18,12 +18,12 @@ void main(){vec2 u=gl_FragCoord.xy/uRes;float x=uDir>0.?1.-u.x:u.x;
   vec3 a=texture(uA,clamp(u+s,.001,.999)).rgb,b=texture(uB,clamp(u-s*.7,.001,.999)).rgb;
   vec3 c=mix(a,b,smoothstep(-.006,.006,d));c+=vec3(.988,.016,.549)*exp(-abs(d)*38.)*sin(uK*3.14159)*1.1;
   o=vec4(c,1.);}`;
-const UNI = ['uRes', 'uT', 'uS', 'uV', 'uPlay', 'uBass', 'uMid', 'uHi', 'uBeat', 'uHit', 'uM', 'uTap', 'uPh', 'uSc', 'uTy', 'uGrain', 'uA', 'uB', 'uK', 'uDir'];
+const UNI = ['uRes', 'uBox', 'uT', 'uS', 'uV', 'uPlay', 'uBass', 'uMid', 'uHi', 'uBeat', 'uHit', 'uM', 'uTap', 'uPh', 'uSc', 'uTy', 'uGrain', 'uA', 'uB', 'uK', 'uDir'];
 
 /** Draws posters into a canvas. Knows nothing about the page: call draw() with the state you want to see. */
 export class Stage {
   constructor(canvas, lib, assets) {
-    this.canvas = canvas; this.lib = lib; this.assets = assets; this.scale = 1;
+    this.canvas = canvas; this.lib = lib; this.assets = assets; this.scale = 1; this.box = [0, 0, 1, 1];
     const gl = (this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }));
     if (!gl) throw new Error('no webgl2');
     this.par = gl.getExtension('KHR_parallel_shader_compile');
@@ -73,6 +73,7 @@ export class Stage {
       const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
       im.onload = () => {
         const gl = this.gl; x.photo = this.texture(true);
+        if (def.mirror) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT); }
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.generateMipmap(gl.TEXTURE_2D); x.photoOk = true;
       };
@@ -140,7 +141,7 @@ export class Stage {
   use(g, fb, w, h, s) {
     const gl = this.gl, u = g.u;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.useProgram(g.p);
-    gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uT, s.t);
+    gl.uniform2f(u.uRes, w, h); if (u.uBox) gl.uniform4f(u.uBox, ...this.box); gl.uniform1f(u.uT, s.t);
     if (u.uS) gl.uniform1f(u.uS, s.scroll); if (u.uV) gl.uniform1f(u.uV, s.speed); if (u.uPlay) gl.uniform1f(u.uPlay, s.play);
     if (u.uBass) gl.uniform1f(u.uBass, s.bass); if (u.uMid) gl.uniform1f(u.uMid, s.mid); if (u.uHi) gl.uniform1f(u.uHi, s.hi);
     if (u.uBeat) gl.uniform1f(u.uBeat, s.beat); if (u.uHit) gl.uniform1f(u.uHit, s.hit); if (u.uM) gl.uniform2f(u.uM, s.mx, s.my);
@@ -149,7 +150,7 @@ export class Stage {
   poster(key, fb, s) {
     const gl = this.gl, x = this.load(key), W = this.canvas.width, H = this.canvas.height;
     gl.activeTexture(gl.TEXTURE0);
-    this.letter(x, Math.min(W, 1920, this.max), s.small);
+    this.letter(x, Math.round(Math.min(W * this.box[2], 1920, this.max)), s.small);
     const w = Math.max(16, Math.round(W * this.scale)), h = Math.max(9, Math.round(H * this.scale)), sc = this.target('scene', w, h);
     this.use(x.scene, sc.fb, w, h, s); this.bind(0, x.photo || this.blank, x.scene.u.uPh); gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.use(x.print, fb, W, H, s); this.bind(1, sc.tex, x.print.u.uSc); this.bind(2, x.type, x.print.u.uTy);
@@ -167,10 +168,10 @@ export class Stage {
   }
 }
 
-/** Plays one song at a time from its highlight and measures it for the visuals. */
+/** Plays one teaser at a time and measures it for the visuals. */
 class Player {
-  constructor(cfg, on) {
-    this.cfg = cfg; this.on = on; this.ctx = null; this.cur = null; this.playing = false; this.tracks = null; this.peak = [0.4, 0.3, 0.2]; this.lv = [0, 0, 0]; this.token = 0;
+  constructor(on) {
+    this.on = on; this.ctx = null; this.cur = null; this.playing = false; this.peak = [0.4, 0.3, 0.2]; this.lv = [0, 0, 0]; this.token = 0;
     this.el = new Audio(); this.el.crossOrigin = 'anonymous'; this.el.preload = 'none'; this.el.setAttribute('playsinline', '');
     this.el.addEventListener('playing', () => { this.fade(1, 0.5); this.set(true, false); });
     this.el.addEventListener('waiting', () => this.playing && this.set(true, true));
@@ -178,16 +179,8 @@ class Player {
     this.el.addEventListener('timeupdate', () => { if (this.busy && this.playing && !this.el.paused && !this.el.seeking) this.set(true, false); });
     this.el.addEventListener('ended', () => this.on.ended());
     this.el.addEventListener('error', () => { if (this.cur && this.el.getAttribute('src')) { this.set(false, false); this.on.error(); } });
-    // seek here as well: some browsers ignore the #t= start position
-    this.el.addEventListener('loadedmetadata', () => { const s = this.cur ? this.cur.start : 0; if (s && Math.abs(this.el.currentTime - s) > 1.5 && s < this.el.duration) this.el.currentTime = s; });
   }
   set(p, busy) { this.playing = p; this.busy = busy; this.on.state(); }
-  list() { // needed before the first tap, so that play() can run inside it (iOS)
-    if (!this.listP) this.listP = fetch(this.cfg.radio, { cache: 'no-cache' }).then((r) => r.json()).then((j) => {
-      this.tracks = new Map((j.tracks || []).map((t) => [t.id, { url: new URL(t.src, this.cfg.radio).href, gain: t.gain || 1, duration: t.duration || 0 }]));
-    }).catch(() => { this.listP = null; });
-    return this.listP;
-  }
   graph() {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -201,15 +194,10 @@ class Player {
     this.graph(); if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     if (this.cur && this.cur.id === track.id && this.el.getAttribute('src') && !this.el.ended) { this.el.play().catch(() => this.set(false, false)); return; }
     this.cur = track; this.set(true, true);
-    if (!this.tracks) await this.list();
-    if (me !== this.token) return;
-    const src = this.tracks && this.tracks.get(track.id);
-    if (!src) { this.set(false, false); this.on.error(); return; }
     this.switching = true; this.fade(0, 0.12);
     if (!this.el.paused) await new Promise((r) => setTimeout(r, 130));
     if (me !== this.token) return;
-    if (this.level) this.level.gain.value = src.gain;
-    this.el.src = track.start > 0 ? `${src.url}#t=${track.start}` : src.url;
+    this.el.src = track.src;
     const p = this.el.play(); this.switching = false;
     p.catch((e) => { if (me === this.token && e && e.name !== 'AbortError') { this.set(false, false); if (e.name !== 'NotAllowedError') this.on.error(); } });
   }
@@ -230,8 +218,8 @@ class Player {
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export async function start(root, cfg) {
-  const $ = (s) => root.querySelector(s), sheet = $('[data-up-sheet]'), canvas = $('canvas'), still = $('[data-up-still]');
-  const thumbs = [...root.querySelectorAll('[data-up-thumb]')], items = thumbs.map((b) => ({ id: b.dataset.id, title: b.dataset.title, start: parseFloat(b.dataset.start) || 0, still: b.dataset.still }));
+  const $ = (s) => root.querySelector(s), sheet = $('[data-up-sheet]'), canvas = $('canvas'), still = $('[data-up-still]'), print = $('[data-up-frame]');
+  const thumbs = [...root.querySelectorAll('[data-up-thumb]')], items = thumbs.map((b) => ({ id: b.dataset.id, title: b.dataset.title, src: b.dataset.src, still: b.dataset.still }));
   const N = items.length; if (!N) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let cur = 0, stage = null, lib = null, visible = false, raf = 0, last = 0, lastDraw = 0, active = 0;
@@ -240,7 +228,7 @@ export async function start(root, cfg) {
   const go = { to: -1, k: 0, dir: 1, goal: 0, drag: false }; // running change of poster
   let queued = 0, shown = 0; // shown: the track named under the poster (changes as soon as a change starts)
 
-  const player = new Player(cfg, { state: ui, ended: () => step(1, true), error: () => { $('[data-up-note]').textContent = 'this one is still in the oven, try another'; } });
+  const player = new Player({ state: ui, ended: () => step(1, true), error: () => { $('[data-up-note]').textContent = 'this one is still in the oven, try another'; } });
   const wrap = (i) => (i + N) % N;
 
   function hold(on) { if (hold.on !== on) { hold.on = on; document.dispatchEvent(new CustomEvent('sa-radio:hold', { detail: on })); } }
@@ -252,13 +240,13 @@ export async function start(root, cfg) {
   }
   function label(i = cur) {
     shown = i; const it = items[i];
-    $('[data-up-title]').textContent = it.title; $('[data-up-num]').textContent = String(i + 1).padStart(2, '0'); $('[data-up-note]').textContent = it.start > 0 ? `from ${fmt(it.start)}` : 'from the top';
+    $('[data-up-title]').textContent = it.title; $('[data-up-num]').textContent = String(i + 1).padStart(2, '0'); $('[data-up-note]').textContent = 'teaser';
     sheet.setAttribute('aria-label', `Poster ${i + 1} of ${N}: ${it.title}`);
     thumbs.forEach((b, n) => { b.classList.toggle('is-active', n === i); if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     const b = thumbs[i], bar = b.closest('[data-up-thumbs]'); bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: reduce.matches ? 'auto' : 'smooth' });
     ui();
   }
-  function showStill(i) { still.src = items[i].still; }
+  function showStill(i) { still.src = items[i].still; sheet.style.setProperty('--up-still', `url("${still.src}")`); }
   function play(i = shown) { player.play(items[i]); s.hit = 1; wake(); }
   function toggle() { if (player.playing) { player.pause(); s.hit = 0.5; wake(); } else play(); }
 
@@ -320,7 +308,13 @@ export async function start(root, cfg) {
   });
 
   // ---- drawing
-  function size() { const w = sheet.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2); s.small = w < 620; s.dpr = dpr; if (stage) stage.resize(Math.min(1920, w * dpr), Math.min(1920, w * dpr) * 9 / 16); }
+  // The canvas fills the whole section, the 16:9 poster sits in the frame above the controls.
+  function size() {
+    const a = sheet.getBoundingClientRect(), b = print.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    s.small = b.width < 620; s.dpr = dpr; if (!stage || !a.width || !a.height) return;
+    const W = Math.min(2240, a.width * dpr); stage.box = [(b.left - a.left) / a.width, (a.bottom - b.bottom) / a.height, b.width / a.width, b.height / a.height];
+    stage.resize(W, W * a.height / a.width);
+  }
   let slow = 0, quick = 0;
   function budget(dt) { // keep it fluid on weak graphics chips: draw the artwork smaller, the lettering stays sharp
     if (dt > 26) { slow++; quick = 0; } else { quick++; slow = Math.max(0, slow - 0.5); }
@@ -356,13 +350,13 @@ export async function start(root, cfg) {
   }
   function wake() { if (!raf && visible && stage) raf = requestAnimationFrame(frame); }
   function progress() {
-    const it = items[shown], on = player.cur && player.cur.id === it.id, d = (on && player.el.duration) || (player.tracks && player.tracks.get(it.id) || {}).duration || 0, t = on ? player.el.currentTime : it.start;
-    const k = d ? (t / d).toFixed(4) : 0; if (k !== progress.k) { progress.k = k; root.style.setProperty('--up-pos', k); root.style.setProperty('--up-mark', d ? (it.start / d).toFixed(4) : 0); $('[data-up-time]').textContent = d ? `${fmt(t)} / ${fmt(d)}` : fmt(t); }
+    const it = items[shown], on = player.cur && player.cur.id === it.id, d = (on && player.el.duration) || 0, t = on ? player.el.currentTime : 0;
+    const k = d ? (t / d).toFixed(4) : 0; if (k !== progress.k) { progress.k = k; root.style.setProperty('--up-pos', k); $('[data-up-time]').textContent = d ? `${fmt(t)} / ${fmt(d)}` : ''; }
     root.style.setProperty('--up-bass', s.bass.toFixed(2));
   }
   player.el.addEventListener('timeupdate', progress);
 
-  label(); player.list().then(progress);
+  label(); progress();
   try { lib = await import(cfg.posters); stage = new Stage(canvas, lib, cfg.assets); } catch (e) { console.info('[ultrapink] still posters only:', e.message); stage = null; }
   if (stage) {
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage = null; root.classList.remove('is-live'); showStill(cur); });

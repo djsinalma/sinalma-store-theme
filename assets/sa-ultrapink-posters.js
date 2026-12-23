@@ -3,18 +3,20 @@
 // and a type layout drawn on a canvas, so the lettering can melt, slice and hide behind the artwork.
 //
 // Live inputs in every shader:
+//   uBox the 16:9 sheet inside the canvas (x, y, width, height, 0..1): lettering stays inside it, the artwork runs on to the canvas edges
 //   uT time · uS page scroll 0..1 (0.5 = poster centred) · uV scroll speed -1..1 · uM pointer -1..1
 //   uPlay 0..1 song is playing · uBass/uMid/uHi music levels · uBeat music-driven clock · uHit tap impulse 1 -> 0
 // Type layers: texture channels r (headline), g and b (secondary), each 0..1.
 
 const COMMON = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uT,uS,uV,uPlay,uBass,uMid,uHi,uBeat,uHit; uniform vec2 uM,uTap;
+uniform vec2 uRes; uniform vec4 uBox; uniform float uT,uS,uV,uPlay,uBass,uMid,uHi,uBeat,uHit; uniform vec2 uM,uTap;
 uniform sampler2D uPh; out vec4 o;
 const vec3 INK=vec3(.071), PINK=vec3(.988,.016,.549), HOT=vec3(1.,.22,.66), ROSE=vec3(1.,.62,.84), MILK=vec3(.985,.945,.965),
   WINE=vec3(.36,.0,.20), GREY=vec3(.537), CYAN=vec3(0.,.878,1.);
 //ACCENT
 #define PI 3.14159265
+#define EX (uBox.x/uBox.z) // how far the artwork runs on beside the sheet, in sheet widths
 #define sat(x) clamp(x,0.,1.)
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
@@ -67,11 +69,11 @@ float occ(vec3 p,vec3 n){float a=0.;for(int i=1;i<5;i++){float h=.05*float(i);a+
 float march(vec3 ro,vec3 rd,float t){for(int i=0;i<${steps};i++){float d=map(ro+rd*t);if(d<.0012*t)return t;t+=d*${k};if(t>${far})break;}return -1.;}
 `;
 const SCENE_MAIN = `
-void main(){vec2 uv=gl_FragCoord.xy/uRes,p=(gl_FragCoord.xy*2.-uRes)/uRes.y;o=scene(p,uv);}`;
+void main(){vec2 uv=(gl_FragCoord.xy/uRes-uBox.xy)/uBox.zw,p=(uv*2.-1.)*vec2(1.77778,1.);o=scene(p,uv);}`;
 const PRINT_HEAD = `
 uniform sampler2D uSc,uTy; uniform float uGrain;
-vec4 S0(vec2 u){return texture(uSc,clamp(u,.001,.999));}
-vec4 S(vec2 u){vec2 t=1./vec2(textureSize(uSc,0));vec3 w=vec3(.3,.55,.15);vec4 M=S0(u);
+vec4 S0(vec2 u){return texture(uSc,clamp(uBox.xy+u*uBox.zw,.001,.999));}
+vec4 S(vec2 u){vec2 t=1./vec2(textureSize(uSc,0))/uBox.zw;vec3 w=vec3(.3,.55,.15);vec4 M=S0(u);
   float a=dot(S0(u+vec2(-t.x,t.y)).rgb,w),b=dot(S0(u+t).rgb,w),c=dot(S0(u-t).rgb,w),d=dot(S0(u+vec2(t.x,-t.y)).rgb,w),m=dot(M.rgb,w);
   float lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d)));if(hi-lo<.06)return M;
   vec2 v=vec2(-((a+b)-(c+d)),(a+c)-(b+d));v=clamp(v/(min(abs(v.x),abs(v.y))+max((a+b+c+d)*.03,.008)),-6.,6.)*t;
@@ -80,7 +82,7 @@ vec3 T(vec2 u){vec2 a=step(0.,u)*step(u,vec2(1.));return texture(uTy,u).rgb*a.x*
 float R(vec2 u){return T(u).r;}
 `;
 const PRINT_MAIN = `
-void main(){vec2 uv=gl_FragCoord.xy/uRes,p=(gl_FragCoord.xy*2.-uRes)/uRes.y;
+void main(){vec2 uv=(gl_FragCoord.xy/uRes-uBox.xy)/uBox.zw,p=(uv*2.-1.)*vec2(1.77778,1.);
   vec3 c=print(uv,p);
   float l=dot(c,vec3(.3,.6,.1)), g=h21(gl_FragCoord.xy*uGrain+fract(floor(uT*14.)*.137)*913.)-.5;
   float g2=ns(gl_FragCoord.xy*uGrain*.55+floor(uT*14.)*7.3)-.5;
@@ -98,7 +100,6 @@ const F = { grotesk: 'UP Grotesk', jp: 'UP JP', kr: 'UP KR' };
 const H = (d, l, str, x, y, s = 262, o = {}) => d.t(l, str, x, y, s, F.grotesk, { track: -0.055, ...o });
 const frame = (d, n, opt = {}) => {
   const l = opt.layer || 'g', s = d.sm ? 40 : 23, m = d.sm ? 44 : 40, f = F.grotesk;
-  d.t(l, 'ultrapink', m, m, s, f, { base: 'top' });
   d.t(l, 'sin alma', 1600 - m, m, s, f, { align: 'right', base: 'top' });
   if (!opt.noFoot) d.t(l, `${n}/11`, m, 900 - m, s, f, { base: 'bottom' });
   if (!d.sm) {
@@ -111,7 +112,7 @@ export const POSTERS = {
   // 01 ------------------------------------------------------------------------------------------
   'want-u-so-badly': {
     accent: [1, .20, .05],
-    photo: 'openair', grain: .35,
+    photo: 'openair', mirror: true, grain: .35,
     type(d) { H(d, 'r', 'want u', 40, 318); H(d, 'r', 'so', 40, 538); H(d, 'r', 'badly', 40, 758); frame(d, '01', { foot: 'next stop: your place' }); },
     scene: `
 float beat(){float t=fract(uT*.95);return (exp(-t*9.)+.65*exp(-abs(t-.24)*14.))*(1.-.6*uPlay)+uPlay*uBass*1.1+uHit*.9;}
@@ -136,7 +137,7 @@ vec4 scene(vec2 p,vec2 uv){
   float row=smoothstep(.215,.04,u.y);u.y-=row*(.004+.020*uBass*uPlay+.02*uHit)*(.5+.5*sin(uT*7.5+u.x*62.+u.y*40.));u.x+=row*.0025*sin(uT*2.1+u.y*50.);
   // clouds drift, the crane stands still
   float sky=smoothstep(.40,.54,u.y)*smoothstep(.68,.56,u.x);u+=sky*vec2(.012*sin(uT*.16),.004*sin(uT*.21+u.x*5.));
-  vec3 c=textureLod(uPh,clamp(u,.001,.999),0.).rgb;
+  vec3 c=textureLod(uPh,u,0.).rgb;
   c=mix(c,c*c*(3.-2.*c),.35);
   // coloured smoke rolls over the heads
   float sm=fbm(vec2(p.x*1.5-uT*.10,p.y*2.6-uT*.16))*.65+fbm(vec2(p.x*3.4+uT*.13,p.y*5.-uT*.30))*.35;float band=smoothstep(-.80,-.56,p.y)*smoothstep(.12+.25*uBass*uPlay,-.50,p.y);
@@ -189,7 +190,7 @@ vec3 print(vec2 uv,vec2 p){
       ['The dildo of', 'consequences rarely', 'arrives lubricated.'].forEach((l, i) => d.t('b', l, x + 28, ty + i * s * 1.06, s, g, { track: -0.03 }));
       if (!d.sm) { d.frame('b', x + 28, y + h - 58, 110, 38, 3); d.t('b', 'OK', x + 83, y + h - 31, 22, g, { align: 'center' }); d.frame('b', x + 152, y + h - 58, 150, 38, 3); d.t('b', 'OK, but pink', x + 227, y + h - 32, 20, g, { align: 'center' }); }
       const m = d.sm ? 44 : 40, fs = d.sm ? 40 : 23;
-      d.t('r', 'ultrapink', m, m, fs, g, { base: 'top' }); d.t('r', 'sin alma', 1600 - m, m, fs, g, { align: 'right', base: 'top' });
+      d.t('r', 'sin alma', 1600 - m, m, fs, g, { align: 'right', base: 'top' });
       if (!d.sm) { d.t('r', 'the album', 800, m, fs, g, { align: 'center', base: 'top' }); d.t('r', '02/11', m, 900 - m + 6, fs, g, { base: 'bottom' }); }
     },
     scene: `
@@ -246,7 +247,7 @@ vec3 print(vec2 uv,vec2 p){
 
   // 03 ------------------------------------------------------------------------------------------
   'drifting-away': {
-    accent: [.62, 1, .12], photo: 'platz', grain: .5,
+    accent: [.62, 1, .12], photo: 'platz', mirror: true, grain: .5,
     type(d) { H(d, 'r', 'drifting', 1560, 318, 262, { align: 'right' }); [...'away'].reduce((x, c, i) => { H(d, 'b', c, x, 540); return x + [142, 214, 142, 140][i] ; }, 730); frame(d, '03', { mid: 'weightless', foot: 'no signal up here' }); },
     scene: `
 float gI;vec3 gQ;
@@ -279,7 +280,7 @@ vec4 waves(vec2 p,vec2 c){
 vec4 scene(vec2 p,vec2 uv){
   vec3 ro=vec3(0.,0.,-3.),rd=normalize(vec3(p,2.05));vec4 P0=ball(0);vec2 bc=P0.xy*2.05/3.;
   // the evening at Mariannenplatz, wide; alpha: a third = sky, two thirds = leaves, one = climber, lamp and signs
-  vec2 sh=vec2(.006*uM.x,(uS-.5)*-.022),u=(uv-vec2(.0,.5))/1.03+vec2(.008,.5)+sh;
+  vec2 sh=vec2(.006*uM.x,(uS-.5)*-.022),u=(uv-vec2(-EX,.5))/1.03+vec2(.008+min(EX,.01),.5)+sh; // she stays at the left edge of the screen
   vec4 W=waves(p,bc);vec2 w=u+vec2(.0011*sin(uT*2.3+u.y*60.),.0012*sin(uT*2.9+u.x*110.))*(1.+uMid*uPlay);
   vec4 G=textureLod(uPh,w,0.),F=textureLod(uPh,u,0.);float tr=sat((G.a-.36)*3.4),a=sat((F.a-.69)*3.6);
   vec3 g=G.rgb;g=mix(g,g*g*(3.-2.*g),.35)*1.12;
@@ -414,7 +415,7 @@ vec3 print(vec2 uv,vec2 p){
 
   // 05 ------------------------------------------------------------------------------------------
   'pleasure-prophet': {
-    accent: [.42, .14, 1], photo: 'prophet', grain: 0.35,
+    accent: [.42, .14, 1], photo: 'prophet', mirror: true, grain: 0.35,
     type(d) { H(d, 'r', 'pleasure', 1560, 520, 226, { align: 'right' }); H(d, 'r', 'prophet', 1560, 712, 226, { align: 'right' }); frame(d, '05', { mid: 'read my lips', foot: 'amen' }); },
     scene: `
 const vec2 M=vec2(.269,.511),AS=vec2(1.7778,1.); // her lips
@@ -423,6 +424,7 @@ float fan(vec2 z,vec2 o,float dir,float open,float t){vec2 d=z-o;float r=length(
   for(int i=0;i<6;i++){float f=float(i);float w=open*sin(t*(.50+.09*f)+f*1.05);float k=abs(a-w)*r;s+=(exp(-k*150.)*.55+exp(-k*26.)*.16)*(.55+.45*sin(t*1.3+f*2.));}
   return s*exp(-r*.62);}
 vec4 scene(vec2 p,vec2 uv){
+  uv.x+=EX;p.x+=EX*3.5556; // the face is cut off on the left, so it stays at the edge of the screen
   float b=uBass*uPlay,T=uT+uBeat*.6;vec2 z=uv*AS;
   // the room: dancers bounce on the beat, lamps flicker, haze rolls through
   vec2 g=uv+vec2(-.010*uM.x-.02*uV,-.006*uM.y);float low=smoothstep(.52,.20,uv.y);g.y+=low*(.006*sin(uT*2.1+uv.x*9.)+.016*b*sin(uv.x*21.+uBeat*3.1416)+.012*uHit);g.x+=low*.006*sin(uT*1.3+uv.x*14.);
@@ -526,8 +528,12 @@ vec3 skyd(vec3 rd){float y=rd.y;vec3 c=mix(ROSE,PINK,smoothstep(-.02,.20,y));c=m
     float cl=mix(smoothstep(.50,.72,n),smoothstep(.46,.74,v)*.8,smoothstep(-.3,.5,k.x))*smoothstep(.03,.14,y)*smoothstep(.62,.36,y);
     c=mix(c,mix(HOT,mix(ROSE,vec3(1.,.80,.62),exp(-length(k-vec2(.02,.13))*3.)),smoothstep(.5,.8,mix(n,v,.5))),cl*.72);}
   vec2 s=vec2(rd.x/rd.z-.02,y/rd.z-.13-(uS-.5)*.22);float d=length(s);
-  float disc=smoothstep(.262,.258,d);float bn=step(.0,sin(s.y*150.-uT*1.5-uBeat*3.)+.6+s.y*9.);
-  c=mix(c,mix(ACC,vec3(1.,.85,.6),smoothstep(-.15,.25,s.y)),disc*bn);c+=PINK*.7*exp(-max(d-.25,0.)*7.)*(1.-disc)*(1.+.6*uBass*uPlay);
+  // a ball: the stripes run around it, light from the upper left, a dark limb with a hot rim
+  float disc=smoothstep(.262,.259,d);vec3 N=vec3(s/.262,0.);N.z=sqrt(max(0.,1.-dot(N.xy,N.xy)));float la=asin(clamp(N.y*.94+N.z*.34,-1.,1.));
+  float bn=smoothstep(-.10,.10,sin(la*44.-uT*1.2-uBeat*2.4)+.42+la*2.3);float li=sat(dot(N,normalize(vec3(-.50,.62,.60))));
+  vec3 b=mix(vec3(.93,.12,.22),ACC,smoothstep(.0,.40,li));b=mix(b,vec3(1.,.80,.42),smoothstep(.42,.95,li));b+=vec3(1.,.95,.8)*pow(sat(dot(N,normalize(vec3(-.36,.48,.80)))),26.)*.55;
+  vec3 gr=mix(vec3(.55,.0,.30),vec3(.90,.03,.42),li);b=mix(gr,b,bn);b=mix(b,HOT,pow(1.-N.z,3.)*.75*smoothstep(.3,-.6,N.y));
+  c=mix(c,b,disc);c+=PINK*.7*exp(-max(d-.25,0.)*7.)*(1.-disc)*(1.+.6*uBass*uPlay);
   float d2=length(vec2(rd.x/rd.z-.52,y/rd.z-.36));c=mix(c,ROSE*.9,smoothstep(.045,.043,d2)*smoothstep(.03,.06,length(vec2(rd.x/rd.z-.535,y/rd.z-.37))));
   return c;}
 vec4 scene(vec2 p,vec2 uv){
@@ -562,6 +568,7 @@ vec4 scene(vec2 p,vec2 uv){
     vec3 b=mix(INK*.55,vec3(.20,.01,.12),smoothstep(.05,.40,l));b=mix(b,PINK*.75,smoothstep(.48,.90,l)*.7);
     float rim=smoothstep(.10,.50,-gx*.75-gy*.65);b=mix(b,mix(ACC,vec3(1.,.80,.62),smoothstep(.5,1.,rim)),rim);b=mix(b,PINK,.6*smoothstep(.2,.6,gx));
     c=mix(c,b,smoothstep(.3,.7,k.a));}}
+  if(!hit){vec2 k=rd.xy/rd.z-vec2(.02,.13+(uS-.5)*.22);m=smoothstep(.262,.259,length(k))*step(k.x,0.);} // left half in front of the lettering
   // spice
   vec2 dp=p*vec2(5.,9.)+vec2(uT*1.3+uBeat*.6,uT*.15);float sp=smoothstep(.93,.98,ns(dp*2.6))*smoothstep(.2,-.7,p.y);c+=ACC*sp*(.7+uPlay);
   return vec4(c,m);}`,
@@ -570,8 +577,11 @@ vec3 print(vec2 uv,vec2 p){
   float hz=smoothstep(.45,.25,abs(uv.y-.42));vec2 u=uv;u.x+=sin(uv.y*70.+uT*4.)*.0006*hz*(1.+uBass*uPlay)+.006*uHit*sin(uv.y*40.+uT*20.)*hz;
   vec4 s=S(u);vec3 c=s.rgb;
   vec2 v=uv;float sl=floor(uv.y*70.);v.x+=(h11(sl+floor(uT*9.))-.5)*(.004*uPlay+.10*uHit+.06*abs(uV))*step(.5,h11(sl*3.+floor(uT*9.)));
-  float t=R(v),sh=0.;for(int i=0;i<8;i++){float a=float(i)*.785;sh+=R(v+vec2(cos(a)*.5625,sin(a))*.007);}
-  c=mix(c,vec3(.30,.0,.20),sat(sh*.45)*(1.-t)*.9);c=mix(c,vec3(.93,1.,.05),t);c=mix(c,ACC,sat(R(v+vec2(.004,0.))-t)*.9*(uPlay*.6+uHit));
+  // where the sun is: it throws a shadow on 'dune' behind it, 'drifter' throws one on the sun
+  float sd=length(p-vec2(.041,.1665+(uS-.5)*.451-uM.y*.04))/.537,sun=smoothstep(1.,.99,sd)*(1.-s.a);
+  float t=R(v)*(1.-s.a),cs=0.;for(int i=1;i<7;i++)cs+=R(v+vec2(-.0022,.0040)*float(i));c*=1.-.62*sat(cs*.3)*sun*(1.-t);
+  float sh=0.;for(int i=0;i<8;i++){float a=float(i)*.785;sh+=R(v+vec2(cos(a)*.5625,sin(a))*.007);}
+  c=mix(c,vec3(.30,.0,.20),sat(sh*.45)*(1.-t)*.9*(1.-s.a));c=mix(c,vec3(.93,1.,.05)*mix(1.,.38,smoothstep(1.16,.98,sd)*step(uv.x,.46)),t);c=mix(c,ACC,(1.-s.a)*sat(R(v+vec2(.004,0.))-t)*.9*(uPlay*.6+uHit));
   c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
@@ -709,6 +719,7 @@ vec2 loc(vec2 u){return vec2((u.x-.369)/.631,u.y);}
 vec4 pic(vec2 v,float l){float e=smoothstep(.0,.04,v.x)*smoothstep(1.,.99,v.x)*step(v.y,1.);return textureLod(uPh,clamp(v,.002,.998),l)*e;}
 float spot(vec2 v,vec2 o,vec2 s){vec2 d=(v-o)/s;return exp(-dot(d,d));}
 vec4 scene(vec2 p,vec2 uv){
+  uv.x-=EX;p.x-=EX*3.5556; // the couple stays at the right edge of the screen
   float T=uT+uBeat*.9+(uS-.5)*3.;vec2 u=uv+vec2(.012*uM.x+.02*uV,0.);float b=uBass*uPlay;
   // darkness, with a breath of pink on her side and cyan on his
   float n=fbm(p*1.3+vec2(uT*.05,-uT*.03));vec3 c=INK*.30;
