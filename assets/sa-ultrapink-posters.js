@@ -235,7 +235,7 @@ vec3 print(vec2 uv,vec2 p){
 
   // 03 ------------------------------------------------------------------------------------------
   'drifting-away': {
-    accent: [0, .80, .95],
+    accent: [.10, .72, 1],
     type(d) { H(d, 'r', 'drifting', 40, 318); [...'away'].reduce((x, c, i) => { H(d, 'b', c, x, 540); return x + [142, 214, 142, 140][i] ; }, 40); frame(d, '03', { mid: 'weightless', foot: 'no signal out here' }); },
     scene: `
 float gI;vec3 gQ;
@@ -248,11 +248,14 @@ float map(vec3 w){float d=1e3;for(int i=0;i<4;i++){vec3 p=w-pos(i);float f=float
     float t=length(vec2(R,p.y))-puff;if(t<d){d=t;gI=a;gQ=p;}}
   return d*.9;}
 ${MARCH(80, '26.')}
-vec3 haze(float y){vec3 c=mix(vec3(1.,.76,.89),HOT,smoothstep(-.01,.085,y));c=mix(c,PINK*.92,smoothstep(.07,.18,y));return mix(c,vec3(.52,.0,.34),smoothstep(.20,.46,y));}
+const vec3 DEEP=vec3(.012,.085,.33),SEA=vec3(.025,.215,.62),NIGHT=vec3(.0,.035,.17);
+vec3 haze(float y){vec3 c=mix(vec3(.72,.91,1.),vec3(.30,.70,1.),smoothstep(.0,.09,y));return mix(c,vec3(.04,.42,.95),smoothstep(.05,.22,y));}
 vec3 sky(vec3 rd){float y=rd.y;vec3 c=haze(y);
-  vec2 s=vec2(rd.x/rd.z-.46,y/rd.z-.165);float r=length(s);c=mix(c,MILK*1.02,smoothstep(.100,.0987,r));
-  c=mix(c,mix(ACC,MILK,.25),smoothstep(.0022,.0008,abs(r-.120-.01*uBass*uPlay))*.9);c=mix(c,MILK,smoothstep(.0018,.0006,abs(r-.142-.02*uBass*uPlay))*.8);
-  return c;}
+  // fair-weather clouds
+  vec2 q=vec2(rd.x/rd.z*2.2+uT*.012,y/rd.z*7.);float n=fbm(q+vec2(0.,fbm(q*1.7)*.8));float cl=smoothstep(.56,.72,n)*smoothstep(.02,.06,y)*smoothstep(.20,.10,y);c=mix(c,mix(vec3(.78,.90,1.),vec3(1.),smoothstep(.55,.80,n)),cl*.85);
+  // the sun, breathing with the bass
+  vec2 s=vec2(rd.x/rd.z-.46,y/rd.z-.165);float r=length(s),b=uBass*uPlay;c=mix(c,vec3(1.,.93,.50),.62*exp(-max(r-.09,0.)*(24.-8.*b)));c+=vec3(1.,.85,.45)*.16*exp(-r*3.)*(1.+b);
+  c=mix(c,vec3(1.,.985,.74),smoothstep(.100,.0975,r));return c;}
 vec3 skin(vec3 P,vec3 rd){map(P);float a=gI;vec3 q=gQ;vec3 n=nrm(P);float ao=occ(P,n);
   float k=fract(a/6.2832*8.+.0),e=fwidth(a/6.2832*8.);e=min(e,.1);float st=smoothstep(.0,e+.004,k)*smoothstep(.5+e,.5,k);
   float seam=smoothstep(.030+e,.018,min(abs(k),min(abs(k-.5),abs(k-1.))));
@@ -261,30 +264,33 @@ vec3 skin(vec3 P,vec3 rd){map(P);float a=gI;vec3 q=gQ;vec3 n=nrm(P);float ao=occ
 vec4 scene(vec2 p,vec2 uv){
   vec3 ro=vec3(.0,1.45,-3.1),rd=normalize(vec3(p.x+.04*uM.x,p.y-.30-.03*uM.y,2.05));rd.yz*=rot(.09);
   vec3 c=sky(rd);float t=march(ro,rd,1.),m=0.;float tw=rd.y<0.?-ro.y/rd.y:1e3;
-  if(t>0.&&t<tw){c=mix(skin(ro+rd*t,rd),haze(.05),1.-exp(-pow(max(t-3.,0.)*.055,1.6)));m=smoothstep(7.,5.,t);}
+  if(t>0.&&t<tw){c=mix(skin(ro+rd*t,rd),haze(.05),.7*(1.-exp(-pow(max(t-3.,0.)*.045,1.6))));m=smoothstep(7.,5.,t);}
   else if(rd.y<0.){vec3 W=ro+rd*tw;vec3 r0=pos(0);
     // hypnotic water: contour bands running away from the rings
     vec2 x=W.xz;vec2 g=x+vec2(.16*sin(x.y*1.3+uT*.5),.16*sin(x.x*1.6-uT*.4));float D=length(g-r0.xz);
     for(int i=1;i<3;i++){float e=length(g-pos(i).xz);D=smin(D,e*1.25,1.6);}
     float v=D*2.6-uT*.45-uBeat*.6+.35*sin(atan(g.y-r0.z,g.x-r0.x)*3.+uT*.3)*(1.+uBass*uPlay);float e=min(fwidth(v),.5);
-    float k=fract(v),id=mod(floor(v),4.);vec3 A=id<1.?PINK:id<2.?MILK:id<3.?HOT:MILK,B=id<1.?MILK:id<2.?HOT:id<3.?MILK:PINK;
-    vec3 w=mix(A,B,smoothstep(1.-2.*e-.01,1.,k));w=mix(w,mix(ACC,w,.12),smoothstep(.10+e,.10,k)*step(.5,id)*step(id,1.5));
-    w=mix(w,ROSE,.30);w=mix(w,vec3(1.,.72,.87),smoothstep(.2,.9,e));
-    float sh=smoothstep(.34,.10,abs(length((x-r0.xz)-vec2(.10,-.02))-.60))*.55;w=mix(w,WINE*1.3,sh);
+    float k=fract(v),id=mod(floor(v),4.);vec3 A=mod(id,2.)<1.?DEEP:SEA,B=mod(id,2.)<1.?SEA:DEEP;
+    vec3 w=mix(A,B,smoothstep(1.-2.*e-.01,1.,k));
+    w=mix(w,(DEEP+SEA)*.5,smoothstep(.2,.5,e));
+    float sh=smoothstep(.34,.10,abs(length((x-r0.xz)-vec2(.10,-.02))-.60))*.55;w=mix(w,NIGHT,sh);
     // mirror of the ring
-    vec3 nn=normalize(vec3(.05*sin(v*6.283),1.,.05*cos(v*6.283))),rr=reflect(rd,nn);float f=.10+.75*pow(1.-sat(-rd.y),5.);float tr=march(W+vec3(0.,.01,0.),rr,.02);
+    vec3 nn=normalize(vec3(.05*sin(v*6.283),1.,.05*cos(v*6.283))),rr=reflect(rd,nn);float f=.04+.55*pow(1.-sat(-rd.y),5.);float tr=march(W+vec3(0.,.01,0.),rr,.02);
     vec3 re=tr>0.?skin(W+rr*tr,rr):sky(rr);w=mix(w,re,tr>0.?max(f,.42):f);
-    c=mix(w,haze(0.),1.-exp(-pow(tw*.055,2.2)));}
+    // sunlight dances on the water
+    vec2 gp=vec2(rd.x/rd.z*70.,log(tw)*46.),gi=floor(gp);float gh=h21(gi),lane=exp(-pow((rd.x/rd.z-.46)*(3.2-1.6*smoothstep(20.,3.,tw)),2.)*4.);vec2 gf=(fract(gp)-.5)*vec2(1.,2.2);
+    w+=vec3(1.,.93,.62)*smoothstep(.5,.15,length(gf))*step(.62,gh)*pow(.5+.5*sin(uT*(1.5+2.*gh)+gh*70.),4.)*lane*(.55+.9*uHi*uPlay)*(tr>0.?0.:1.);
+    c=mix(w,haze(0.),(1.-exp(-pow(tw*.026,2.4)))*.8);}
   return vec4(c,m);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
-  vec4 s=S(uv);vec3 c=s.rgb;float dr=.35+uPlay*.65+uHit*1.2+abs(uV)*2.;
+  const vec3 Y=vec3(.93,1.,.05);vec4 s=S(uv);vec3 c=s.rgb;float dr=.35+uPlay*.65+uHit*1.2+abs(uV)*2.;
   // 'away' really does: every letter leaves a wake and bobs on its own
   for(int i=8;i>=0;i--){float f=float(i);vec2 v=uv;float L=floor((uv.x*1600.-40.)/160.);
     v.x-=f*.0075*dr;v.y+=.010*dr*sin(uT*1.1+uv.x*9.-f*.35)+f*.0045*dr;v.x+=.004*dr*sin(uT*.8+uv.y*8.+f*.3);
-    float t=T(v).b;vec3 k=i==0?CYAN:i<3?INK:mix(WINE,PINK,f/8.);c=mix(c,k,t*(i==0?1.:.85-.08*f)*(1.-s.a));}
-  vec2 u=uv+vec2(0.,.004*dr*sin(uv.x*7.+uT*.9));float sh=0.;for(int i=1;i<5;i++)sh=max(sh,R(u+vec2(-.0013,.0023)*float(i)));c=mix(c,INK,sh*(1.-s.a));c=mix(c,CYAN,R(u)*(1.-s.a));
-  c=mix(c,mix(INK,MILK,smoothstep(.75,.85,uv.y)),T(uv).g);return c;}`,
+    float t=T(v).b;vec3 k=i==0?Y:i<3?vec3(.0,.03,.15):mix(vec3(.02,.16,.50),vec3(.20,.62,1.),f/8.);c=mix(c,k,t*(i==0?1.:.85-.08*f)*(1.-s.a));}
+  vec2 u=uv+vec2(0.,.004*dr*sin(uv.x*7.+uT*.9));float sh=0.;for(int i=1;i<5;i++)sh=max(sh,R(u+vec2(-.0013,.0023)*float(i)));c=mix(c,vec3(.0,.03,.15),sh*(1.-s.a));c=mix(c,Y,R(u)*(1.-s.a));
+  c=mix(c,mix(MILK,vec3(.0,.03,.17),step(.5,uv.y)),T(uv).g);return c;}`,
   },
 
   // 04 ------------------------------------------------------------------------------------------
@@ -759,7 +765,7 @@ vec3 print(vec2 uv,vec2 p){
   float sw=.5+uPlay*1.2+uHit*3.+abs(uV)*3.;vec2 w=vec2(sin(uv.y*7.+uT*.9)*.004,sin(uv.x*5.+uT*.8)*.007)*sw;vec4 s=S(uv);vec3 c=s.rgb;
   vec2 o1=vec2(.010*sin(uT*.7)+.004,.010*cos(uT*.55))*sw;
   float t=R(uv+w),a=R(uv+w+o1*1.3),b=R(uv+w-o1*1.1);float g=0.;for(int i=0;i<8;i++){float f=float(i)*.785;g+=R(uv+w+vec2(cos(f)*.5625,sin(f))*.018);}g/=8.;
-  float k=1.-s.a;c+=PINK*g*.5*k;c=mix(c,PINK,a*.85*k);c=mix(c,ACC,b*.8*k*(1.-a));c=mix(c,MILK,t*k);
+  float k=1.-s.a;c+=PINK*g*.5*k;c=mix(c,PINK,a*.85*k);float up=step(.5,uv.y);c=mix(c,mix(ACC,vec3(.10,.0,.10),up),b*.8*k*(1.-a));c=mix(c,mix(MILK,mix(ACC,MILK,.35),up),t*k);
   float n=T(uv+w*.6).b,ng=0.;for(int i=0;i<8;i++){float f=float(i)*.785;ng+=T(uv+w*.6+vec2(cos(f)*.5625,sin(f))*.010).b;}ng/=8.;
   float fl=.8+.2*step(.12,fract(uT*1.3));c*=1.-.45*ng*k;c+=PINK*ng*.9*fl;c=mix(c,mix(ACC,MILK,.35),n*fl);
   // overexposed breathing
