@@ -371,9 +371,9 @@ vec3 print(vec2 uv,vec2 p){
   // 05 ------------------------------------------------------------------------------------------
   'pleasure-prophet': {
     accent: [.42, .14, 1], photo: 'prophet', grain: 0.35,
-    type(d) { H(d, 'r', 'pleasure', 1560, 520, 226, { align: 'right' }); H(d, 'r', 'prophet', 1560, 712, 226, { align: 'right' }); frame(d, '05', { mid: 'close your eyes', foot: 'amen' }); },
+    type(d) { H(d, 'r', 'pleasure', 1560, 520, 226, { align: 'right' }); H(d, 'r', 'prophet', 1560, 712, 226, { align: 'right' }); frame(d, '05', { mid: 'read my lips', foot: 'amen' }); },
     scene: `
-const vec2 M=vec2(.366,.728),AS=vec2(1.7778,1.); // her lips
+const vec2 M=vec2(.269,.511),AS=vec2(1.7778,1.); // her lips
 // one laser fan: thin sheets of light that sweep out of a lamp
 float fan(vec2 z,vec2 o,float dir,float open,float t){vec2 d=z-o;float r=length(d),a=atan(d.y,d.x)-dir;a=mod(a+3.1416,6.2832)-3.1416;float s=0.;
   for(int i=0;i<6;i++){float f=float(i);float w=open*sin(t*(.50+.09*f)+f*1.05);float k=abs(a-w)*r;s+=(exp(-k*150.)*.55+exp(-k*26.)*.16)*(.55+.45*sin(t*1.3+f*2.));}
@@ -389,29 +389,32 @@ vec4 scene(vec2 p,vec2 uv){
   c+=V*fan(z,vec2(1.80,.675),3.14,.42+.18*b,T)*hz*(.75+.9*b+.8*uHit);c+=PINK*fan(z,vec2(1.25,1.12),-1.75,.62+.2*b,T*.8+3.)*hz*(.42+.7*b+.7*uHit);
   c=mix(c,mix(V,PINK,n2)*.55,(.10+.16*b+.12*uHit)*hz*smoothstep(.0,.7,uv.x));
   // her: slow sway of the head, a breath, the lips part a little
-  vec2 q=(uv-vec2(.25,-.05))*AS;float a=(.020*sin(uT*.75)+.012*sin(uT*.41+1.)+.012*b*sin(uBeat*1.5708))*smoothstep(.10,.95,q.y);q*=rot(a);q/=1.045+.012*sin(uT*.45)+.018*b+.03*uHit+(uS-.5)*.05;
-  vec2 u=q/AS+vec2(.25,-.05)+vec2(.008*uM.x,.004*uM.y);vec2 l=(u-M)*AS;float br=.010*sin(uT*.9)+.018*b+.028*uHit;float lz=smoothstep(.010,.05,abs(l.y))*smoothstep(.17,.06,length(l*vec2(.75,1.)));u.y-=sign(l.y)*br*lz*.42;
+  vec2 q=(uv-vec2(.25,-.05))*AS;float a=(.012*sin(uT*.75)+.008*sin(uT*.41+1.)+.010*b*sin(uBeat*1.5708))*smoothstep(.10,.95,q.y);q*=rot(a);q/=1.045+.012*sin(uT*.45)+.018*b+.03*uHit+(uS-.5)*.05;
+  vec2 u=q/AS+vec2(.25,-.05)+vec2(.008*uM.x,.004*uM.y);vec2 l=(u-M)*AS;float br=.016*sin(uT*.9)+.026*b+.036*uHit;float lz=smoothstep(.0,.13,abs(l.y))*smoothstep(.52,.20,length(l*vec2(.8,1.)));u.y-=sign(l.y)*br*lz*.5;
   float in_=step(0.,u.x)*step(u.y,1.);vec4 K=textureLod(uPh,clamp(u,.001,.999),0.);vec3 k=K.rgb;l=(u-M)*AS;float L=dot(k,vec3(.3,.55,.15));
   // stage light: magenta edge pumps with the kick, violet washes over the cheek
-  float rim=smoothstep(.30,.75,k.r-k.g)*smoothstep(-.10,.06,u.x-.30-.16*u.y);k*=1.+rim*(.12*sin(uT*1.1)+.55*b+.45*uHit);
+  float rim=smoothstep(.30,.75,k.r-k.g)*smoothstep(-.050,.015,u.x-.445+.085*u.y);k*=1.+rim*(.12*sin(uT*1.1)+.55*b+.45*uHit);
   float wash=smoothstep(.30,.0,abs(fract(u.x*.55-u.y*.35-uT*.055-uBeat*.045)-.5));k+=k*mix(vec3(.55,.30,1.9),vec3(1.7,.25,.9),.5+.5*sin(uT*.31))*wash*(.42+.6*b);
   // wet gloss travels over the lips, sweat glints on the skin
-  float lip=smoothstep(.10,.26,K.r-K.g)*smoothstep(.50,.66,(K.r-K.g)/(K.r+.02))*smoothstep(1.,.80,length(l/vec2(.185,.105)));float sw=smoothstep(.20,.0,abs(fract(u.x*1.7+u.y*.9-uT*.13-uBeat*.10)-.5));k=mix(k,k*vec3(1.42,1.05,1.22),lip);k+=lip*vec3(1.,.62,.80)*sw*L*L*(1.5+1.6*b);
+  float lip=smoothstep(.10,.26,K.r-K.g)*smoothstep(.50,.66,(K.r-K.g)/(K.r+.02))*smoothstep(1.,.80,length(l/vec2(.34,.31)));vec3 kb=textureLod(uPh,clamp(u,.001,.999),3.5).rgb;k*=mix(.62,1.,max(max(lip,rim),max(smoothstep(.30,.52,L),smoothstep(.45,.62,(kb.r-kb.g)/(kb.r+.02)))));float sw=smoothstep(.20,.0,abs(fract(u.x*1.1+u.y*.6-uT*.12-uBeat*.10)-.5));k=mix(k,k*vec3(1.42,1.05,1.22),lip);k+=lip*vec3(1.,.62,.80)*sw*L*L*(1.5+1.6*b);
+  // a violet and a pink laser line glide over the lacquer and bend with its shape
+  float hgt=dot(textureLod(uPh,clamp(u,.001,.999),5.5).rgb,vec3(.4,.2,.4));for(int i=0;i<3;i++){float f=float(i);float x=l.x*.92+l.y*(.35-.3*f)+hgt*.22-.42*sin(uT*(.42+.09*f)+f*2.1+uBeat*.12);float ln=exp(-x*x*2600.)*.8+.30*exp(-abs(x)*22.);
+    k+=(i==1?vec3(1.,.25,.75):mix(V,vec3(1.),.35))*ln*(.06+.94*lip)*(.10+1.5*L)*(.65+.9*b+.6*uHit);}
   float h2=dot(textureLod(uPh,clamp(u,.001,.999),3.).rgb,vec3(.3,.55,.15));float gl=smoothstep(.035,.14,L-h2)*(1.-lip);float h=h21(floor(u*vec2(420.,236.)));k+=vec3(1.,.72,1.)*gl*pow(.5+.5*sin(uT*(1.3+2.*h)+h*50.),5.)*(.55+.9*uHi*uPlay+.5*b);
   c=mix(c,k,K.a*in_);
   // light bleeds around her into the haze
   c+=textureLod(uPh,clamp(u,.001,.999),5.).rgb*(1.-K.a)*(.25+.6*b)*smoothstep(.62,.40,uv.x);
   // two tiny flares on the gloss
-  for(int i=0;i<2;i++){float f=float(i);vec2 o=i==0?vec2(.004,-.050):vec2(-.050,.045);float zz=.052*pow(.5+.5*sin(uT*.95+f*2.6),6.)*(1.+.5*b+.4*uHit);vec2 s=(l-o)/max(zz,.003);if(dot(s,s)<1.1)c=mix(c,vec3(1.,.93,1.),smoothstep(.06,-.12,spark(s)));}
+  for(int i=0;i<2;i++){float f=float(i);vec2 o=i==0?vec2(.075,-.095):vec2(-.045,.150);float zz=.062*pow(.5+.5*sin(uT*.95+f*2.6),6.)*(1.+.5*b+.4*uHit);vec2 s=(l-o)/max(zz,.003);if(dot(s,s)<1.1)c=mix(c,vec3(1.,.93,1.),smoothstep(.06,-.12,spark(s)));}
   // dust in the beams
   for(int i=0;i<22;i++){float f=float(i),e=h11(f*5.3+.7),r=h11(f*2.9+3.);vec2 o=vec2(.75+1.05*fract(e+uT*.008*(1.+r)),fract(r*7.+uT*.012*(.5+e)));float s=(.0016+.0026*e)*(1.+.6*b);c+=mix(V,vec3(1.,.8,1.),.5)*smoothstep(s,s*.3,length(z-o))*(.25+.6*pow(.5+.5*sin(uT*1.2+f*3.),3.));}
   return vec4(c,0.);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
-  vec4 s=S(uv);vec3 c=s.rgb;vec2 q=p-vec2(-.477,.456);float r=length(q),b=uBass*uPlay;
+  vec4 s=S(uv);vec3 c=s.rgb;vec2 q=p-vec2(-.82,.02);float r=length(q),b=uBass*uPlay;
   vec2 u=uv+normalize(q)*vec2(.5625,1.)*.5*sin(r*7.-uT*1.4-uBeat*2.)*(.0015+.007*b+.03*uHit+.03*abs(uV));
-  float q2=log2(float(textureSize(uTy,0).x)/1280.);c=mix(c,PINK,(textureLod(uTy,u,max(0.,5.+q2)).r*.35+textureLod(uTy,u,max(0.,6.5+q2)).r*.35)*(.6+.4*b));
-  float t=R(u),sh=R(u+vec2(-.0035,.006)*(1.+b+uHit));c=mix(c,PINK,sh*(1.-t));c=mix(c,MILK,t);c=mix(c,MILK,T(uv).g);return c;}`,
+  float q2=log2(float(textureSize(uTy,0).x)/1280.);vec3 Y=vec3(.90,1.,.04);c+=Y*(textureLod(uTy,u,max(0.,4.+q2)).r*.30+textureLod(uTy,u,max(0.,5.6+q2)).r*.40+textureLod(uTy,u,max(0.,6.8+q2)).r*.35)*(.16+.30*b+.2*uHit);
+  float t=R(u),sh=R(u+vec2(-.0045,.006)*(1.+b+uHit));c=mix(c,PINK,sh*(1.-t));c=mix(c,mix(Y,vec3(1.,.95,.10),(.5+.5*sin(uv.x*6.-uv.y*3.5-uT*.7-uBeat*1.2))*.6),t);c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
   // 06 ------------------------------------------------------------------------------------------
