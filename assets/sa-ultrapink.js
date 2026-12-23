@@ -105,6 +105,8 @@ export class Stage {
     const set = (l, s, f, o) => { g.fillStyle = g.strokeStyle = ink[l]; g.font = `${s}px "${f}", "Arial Black", Arial, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; if ('letterSpacing' in g) g.letterSpacing = `${(o.track || 0) * s}px`; };
     const d = {
       sm: small,
+      // free drawing in real colours, for posters that read all three channels at once
+      raw: (fn) => { g.save(); fn(g); g.restore(); },
       rect: (l, X, Y, a, b) => { g.fillStyle = ink[l]; g.fillRect(X, Y, a, b); },
       frame: (l, X, Y, a, b, t) => { g.strokeStyle = ink[l]; g.lineWidth = t; g.strokeRect(X + t / 2, Y + t / 2, a - t, b - t); },
       t: (l, str, X, Y, s, f, o = {}) => {

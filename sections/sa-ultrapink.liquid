@@ -63,13 +63,13 @@
       posters: {{ 'sa-ultrapink-posters.js' | asset_url | json }},
       assets: {
         fonts: {
-          {%- assign fonts = 'grotesk,unbounded,syne,cinzel,caprasimo,bagel,michroma,fraktur,monoton,dela,hansans' | split: ',' -%}
+          {%- assign fonts = 'grotesk,jp,kr' | split: ',' -%}
           {%- for f in fonts %}
           {{ f | json }}: {{ 'sa-up-font-' | append: f | append: '.woff2' | asset_url | json }}{% unless forloop.last %},{% endunless %}
           {%- endfor %}
         },
         photos: {
-          {%- assign photos = 'want,drift,gladiator,prophet,dune,hongdae' | split: ',' -%}
+          {%- assign photos = 'gladiator,dune,hongdae' | split: ',' -%}
           {%- for p in photos %}
           {{ p | json }}: {{ 'sa-up-photo-' | append: p | append: '.webp' | asset_url | json }}{% unless forloop.last %},{% endunless %}
           {%- endfor %}
