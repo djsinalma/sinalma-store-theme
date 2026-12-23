@@ -84,12 +84,12 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes,p=(gl_FragCoord.xy*2.-uRes)/uRes.y;
   vec3 c=print(uv,p);
   float l=dot(c,vec3(.3,.6,.1)), g=h21(gl_FragCoord.xy*uGrain+fract(floor(uT*14.)*.137)*913.)-.5;
   float g2=ns(gl_FragCoord.xy*uGrain*.55+floor(uT*14.)*7.3)-.5;
-  c+=(g*.12+g2*.07)*(.55+.45*smoothstep(1.,.35,l));
+  c+=(g*.12+g2*.07)*GRAIN*(.55+.45*smoothstep(1.,.35,l));
   o=vec4(sat(c),1.);}`;
 
 const head = (p) => COMMON.replace('//ACCENT', `const vec3 ACC=vec3(${p.accent.map((v) => v.toFixed(3)).join()});`);
 export const scene = (p) => head(p) + p.scene + SCENE_MAIN;
-export const print = (p) => head(p) + PRINT_HEAD + p.print + PRINT_MAIN;
+export const print = (p) => head(p) + `#define GRAIN ${(p.grain ?? 1).toFixed(2)}\n` + PRINT_HEAD + p.print + PRINT_MAIN;
 
 // ---- type helpers -------------------------------------------------------------------------
 // Layouts are written for a 1600 x 900 sheet. sm = small screen: less and larger small print.
@@ -289,10 +289,10 @@ vec3 print(vec2 uv,vec2 p){
 
   // 04 ------------------------------------------------------------------------------------------
   'glitter-gladiator': {
-    accent: [1, .68, .05],
+    accent: [1, .68, .05], grain: 0.3, // photo background: keep it clean
     photo: 'gladiator',
     type(d) {
-      H(d, 'r', 'glitter', 40, 318); H(d, 'b', 'gladiator', 40, 770, 262);
+      H(d, 'r', 'glitter', 40, 318); H(d, 'b', 'gladiator', 40, d.sm ? 735 : 770);
       frame(d, '04', { noMid: true, foot: 'Tempelhofer Feld' });
     },
     scene: `
@@ -327,25 +327,28 @@ float map(vec3 w){vec3 p=toH(w);
   return d*.62;}
 ${MARCH(84, '6.')}
 vec4 scene(vec2 p,vec2 uv){
-  float set=(uS-.5)*.5;vec2 sun=vec2(-.10,-.16-set);
-  float y=p.y;vec3 c=mix(MILK,ROSE,smoothstep(-.42,-.12,y));c=mix(c,PINK,smoothstep(-.2,.35,y+.1*fbm(p*1.5+uT*.03)));c=mix(c,WINE,smoothstep(.2,.95,y));c=mix(c,INK,smoothstep(.75,1.3,y));
-  float cl=fbm(vec2(p.x*1.1+uT*.03,p.y*5.));c=mix(c,mix(ROSE,ACC,.55),smoothstep(.52,.8,cl)*.55*smoothstep(.75,-.2,y));
-  float sd=length(p-sun);c=mix(c,mix(ACC,MILK,.45)*1.05,smoothstep(.27,.26,sd)*step(.0,sin(p.y*60.+uT)+1.4-smoothstep(.0,-.3,p.y-sun.y)*1.6));c+=PINK*.55*exp(-sd*2.6);
-  float ang=atan(p.y-sun.y,p.x-sun.x);c+=ROSE*.16*smoothstep(.2,.9,sin(ang*14.+uT*.3))*smoothstep(2.,.2,sd)*(.5+uMid);
-  // Tempelhofer Feld
-  float hz=-.44;vec2 f=vec2(uv.x+.01*uM.x,.0);float yy=(p.y-hz);f.y=.735+yy*.62;
-  float L=texture(uPh,vec2(f.x,f.y)).r;
-  float gr=smoothstep(.015,-.03,yy);
-  vec3 grass=mix(INK*.55,mix(WINE,PINK,.65),smoothstep(.12,.75,L));grass=mix(grass,ROSE,smoothstep(.6,1.,L)*.8);
-  grass+=mix(PINK,ROSE,.5)*exp(-abs(p.x-sun.x)*3.)*L*.9*smoothstep(-.6,.0,yy);
-  float sil=smoothstep(.42,.22,L)*smoothstep(.34,.26,yy);c=mix(c,INK*.7,sil*(1.-gr));c=mix(c,grass,gr);
+  // Tempelhofer Feld at sunset. The clouds drift (two crossfading flows), the wet runway shimmers
+  const float HZ=.352;const vec2 SUN=vec2(.347,.372);
+  vec2 u=(uv-vec2(.5,HZ))/(1.05+.02*uBass*uPlay+.03*uHit)+vec2(.5,HZ)+vec2(.012*uM.x+(uS-.5)*.03,.0);
+  float up=smoothstep(.02,.45,u.y-HZ);vec2 fl=vec2(.030,.006)*up*(1.+1.2*uPlay)+.010*up*(vec2(ns(u*vec2(5.,9.)),ns(u*vec2(5.,9.)+7.))-.5);
+  float k=uT*.045,f0=fract(k),f1=fract(k+.5);vec3 c=mix(texture(uPh,u-fl*(f0-.5)*1.6).rgb,texture(uPh,u-fl*(f1-.5)*1.6).rgb,abs(f0*2.-1.));
+  float gd=smoothstep(.0,-.10,u.y-HZ);vec2 rp=vec2(.0005*sin(u.y*210.+uT*2.2)+.0004*sin(u.y*95.-uT*1.4),0.)*gd;c=mix(c,texture(uPh,u+rp).rgb,gd);
+  // graded towards ultrapink, but still a photograph
+  float L=dot(c,vec3(.35,.5,.15));c=mix(c,c*vec3(1.10,.72,1.30)+vec3(.02,.0,.045),.80);c=mix(c,mix(INK*.6,mix(PINK,vec3(1.,.72,.45),smoothstep(.45,.95,L)),smoothstep(.02,.62,L)),.22);
+  float sd=length((u-SUN)*vec2(1.7778,1.));c+=vec3(1.,.50,.32)*(.55*exp(-sd*11.)+.20*exp(-sd*3.2))*(1.+1.1*uBass*uPlay+.8*uHit);
+  // sunbeams on the beat
+  float an=atan(u.y-SUN.y,(u.x-SUN.x)*1.7778);c+=vec3(1.,.42,.40)*.16*smoothstep(.35,1.,sin(an*13.+uT*.18)*.6+.4*sin(an*7.-uT*.11))*smoothstep(1.3,.1,sd)*step(HZ,u.y)*(.35+uMid*uPlay+uHit);
   vec3 ro=vec3(0.,-.05,-4.),rd=normalize(vec3(p.x-.62,p.y-.06,3.35));float m=0.,t=march(ro,rd,2.6);
-  float sh=smoothstep(.75,.0,length((p-vec2(.62,-.86))*vec2(1.,3.6)));c*=1.-.7*sh*gr;
+  float sh=smoothstep(.62,.0,length((p-vec2(.66,-.90))*vec2(1.,4.6)));c*=1.-.72*sh;
   if(t>0.){vec3 P=ro+rd*t;map(P);float mt=gM;vec3 n=nrm(P),q=toH(P);
-    vec2 cell=floor(vec2(atan(q.x,q.z)*110.,q.y*150.));float tw=h21(cell);float spk=pow(sat(sin(tw*90.+uT*(2.+4.*tw)+dot(P,vec3(9.)))),24.)*step(.55,tw);
-    vec3 r=reflect(rd,normalize(n+(tw-.5)*.16)),e=studio(r);float f=pow(1.-max(dot(n,-rd),0.),4.);
+    // sequins: a few clean glints instead of noise
+    vec2 gu=vec2(atan(q.x,q.z)*26.,q.y*34.),cell=floor(gu),gf=fract(gu)-.5;float tw=h21(cell);vec2 go=gf-(h22(cell)-.5)*.5;
+    float spk=smoothstep(.30,.0,length(go))*pow(sat(sin(tw*90.+uT*(1.2+2.*tw)+dot(P,vec3(9.)))),10.)*step(.62,tw);
+    vec3 r=reflect(rd,n),e=mix(soft(r),textureLod(uPh,vec2(.5+.42*atan(r.x,abs(r.z)+.25)/1.5708,clamp(HZ+.04+.55*r.y,.05,.95)),2.5).rgb*1.5,.62);float f=pow(1.-max(dot(n,-rd),0.),4.);
     if(mt>.5){float br=.5+.5*sin(atan(q.y,q.z)*70.);c=mix(WINE,PINK*1.15,.35+.65*br*sat(.6+.6*n.y));c+=ROSE*spk*2.5;c+=ROSE*f*.6;}
-    else{e=soft(r);e=mix(e,smoothstep(vec3(0.),vec3(1.1),e),.8);c=mix(e*mix(vec3(1.),ACC*1.25,.38+.3*n.y),e*ROSE,.3);c=mix(c,MILK,f*.5);c+=MILK*spk*(1.2+2.*uHi*uPlay);
+    else{e=mix(e,smoothstep(vec3(.08),vec3(1.05),e),.9);
+      // metal, not glass: dark ground in the lower reflections, dark band at the horizon, contact shadow
+      float ao=occ(P,n);e*=mix(.16,1.,smoothstep(-.55,.12,r.y));e*=1.-.62*smoothstep(.16,.0,abs(r.y-.02));e*=mix(.30,1.,ao);c=mix(e*mix(vec3(1.),vec3(1.15,.86,.42),.55),e*ROSE,.2);c+=vec3(1.,.45,.25)*pow(sat(dot(n,normalize(vec3(-.9,.05,.25)))),3.)*.9*(1.+uBass*uPlay);c=mix(c,MILK,f*.5);c+=MILK*spk*(1.2+2.*uHi*uPlay);
       float in_=smoothstep(.50,.44,length((q-vec3(0.,.1,0.))/vec3(1.,1.12,1.15)));c=mix(c,INK*.3+PINK*(.25+.9*uBass*uPlay)*smoothstep(.3,.0,abs(q.y-.02)),in_);}
     m=1.;}
   return vec4(c,m);}`,
@@ -357,7 +360,7 @@ vec3 print(vec2 uv,vec2 p){
   float e=sat(max(R(u+vec2(-.0022,.004)),R(u+vec2(-.0044,.008)))-t);c=mix(c,WINE,e*(1.-s.a));c=mix(c,g,t*(1.-s.a));
   // second line stands in front, on the grass
   vec2 w=uv-vec2(0.,(uS-.5)*.05);float b=T(w).b,be=sat(max(T(w+vec2(-.0022,.004)).b,T(w+vec2(-.0044,.008)).b)-b);
-  float sf=0.;for(int i=1;i<6;i++)sf+=T(w+vec2(-.0025,.006)*float(i)*1.6).b;c*=1.-.09*sf*(1.-b);c=mix(c,PINK,be);
+  float sf=0.;for(int i=0;i<4;i++){float l=3.+float(i)*.8;sf+=textureLod(uTy,w+vec2(-.004,.010)*(.6+float(i)*.5),l).b;}c*=1.-.11*sf*(1.-b);c=mix(c,PINK,be);
   c=mix(c,mix(g,MILK,.5),b);t=max(t,b);
   vec2 k=uv*vec2(96.,54.);vec2 id=floor(k);float h=h21(id);vec2 q=fract(k)-.5-(h22(id)-.5)*.6;
   float st=(.010/(abs(q.x)+.02)*.02/(abs(q.y)+.02))*step(.965-.05*uHi*uPlay-.1*uHit,h)*pow(.5+.5*sin(uT*3.+h*80.),8.);
