@@ -105,88 +105,77 @@
           "type": "track",
           "settings": {
             "title": "want u so badly",
-            "track_id": "want-u-so-badly",
-            "start": "2:01"
+            "track_id": "want-u-so-badly"
           }
         },
         "dildo-of-consequences": {
           "type": "track",
           "settings": {
             "title": "dildo of consequences",
-            "track_id": "dildo-of-consequences",
-            "start": "0:52"
+            "track_id": "dildo-of-consequences"
           }
         },
         "drifting-away": {
           "type": "track",
           "settings": {
             "title": "drifting away",
-            "track_id": "drifting-away",
-            "start": "3:22"
+            "track_id": "drifting-away"
           }
         },
         "glitter-gladiator": {
           "type": "track",
           "settings": {
             "title": "glitter gladiator",
-            "track_id": "glitter-gladiator",
-            "start": "2:29"
+            "track_id": "glitter-gladiator"
           }
         },
         "pleasure-prophet": {
           "type": "track",
           "settings": {
             "title": "pleasure prophet",
-            "track_id": "pleasure-prophet",
-            "start": "1:15"
+            "track_id": "pleasure-prophet"
           }
         },
         "booty-therapy": {
           "type": "track",
           "settings": {
             "title": "booty therapy",
-            "track_id": "booty-therapy",
-            "start": "0:49"
+            "track_id": "booty-therapy"
           }
         },
         "dune-drifter": {
           "type": "track",
           "settings": {
             "title": "dune drifter",
-            "track_id": "dune-drifter",
-            "start": "2:02"
+            "track_id": "dune-drifter"
           }
         },
         "sensitive-sensei": {
           "type": "track",
           "settings": {
             "title": "sensitive sensei",
-            "track_id": "sensitive-sensei",
-            "start": "0:22"
+            "track_id": "sensitive-sensei"
           }
         },
         "worship-protocol": {
           "type": "track",
           "settings": {
             "title": "worship protocol",
-            "track_id": "worship-protocol",
-            "start": "2:13"
+            "track_id": "worship-protocol"
           }
         },
         "neon-lovers": {
           "type": "track",
           "settings": {
             "title": "neon lovers",
-            "track_id": "neon-lovers",
-            "start": "0:00"
+            "track_id": "neon-lovers"
           }
         },
         "hungover-in-hongdae": {
           "type": "track",
           "settings": {
             "title": "hungover in hongdae",
-            "track_id": "hungover-in-hongdae",
-            "start": "0:00"
+            "track_id": "hungover-in-hongdae"
           }
         }
       },
@@ -205,10 +194,8 @@
       ],
       "settings": {
         "eyebrow": "the album · tap a poster to play",
-        "heading": "ultrapink",
-        "color_scheme": "scheme-1",
-        "padding_top": 56,
-        "padding_bottom": 56
+        "heading": "ultrapink (preview)",
+        "color_scheme": "scheme-1"
       }
     },
     "vault": {
