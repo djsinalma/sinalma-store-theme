@@ -1,0 +1,134 @@
+{%- comment -%}
+  Sin Alma · ultrapink: the album as a 16:9 slider, one live poster per track (WebGL motion graphics).
+  Tap a poster = its song plays from the highlight and the artwork reacts to it. Swipe, arrows or the
+  poster strip change the track; scrolling the page moves the artwork.
+  Engine: assets/sa-ultrapink.js · artwork: assets/sa-ultrapink-posters.js · songs: Sin Radio playlist on sinlash
+  (matched by track id, so new masters appear here automatically). Without WebGL or with reduced motion the
+  still posters (assets/sa-up-<track>.jpg) are shown; the songs play all the same.
+{%- endcomment -%}
+{{ 'section-sa-ultrapink.css' | asset_url | stylesheet_tag }}
+
+{%- assign first = section.blocks.first -%}
+<div class="sa-up color-{{ section.settings.color_scheme }} section-{{ section.id }}-padding" id="sa-up-{{ section.id }}">
+  <div class="sa-up__stage" role="group" aria-roledescription="carousel" aria-label="{{ section.settings.heading | default: 'ultrapink' | escape }}">
+    <div class="sa-up__head">
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+    </div>
+
+    <div class="sa-up__sheet" data-up-sheet role="group" aria-roledescription="slide">
+      {%- if first -%}
+        <img class="sa-up__still" data-up-still src="{{ 'sa-up-' | append: first.settings.track_id | append: '.jpg' | asset_url }}" alt="" width="1280" height="720" loading="lazy" draggable="false">
+      {%- endif -%}
+      <canvas class="sa-up__canvas" aria-hidden="true"></canvas>
+      <button type="button" class="sa-up__play" data-up-play aria-label="Play"><span class="sa-up__icon" aria-hidden="true"></span></button>
+    </div>
+
+    <div class="sa-up__deck">
+      <button type="button" class="sa-up__arrow" data-up-prev aria-label="Previous track">‹</button>
+      <div class="sa-up__now">
+        <p class="sa-up__line" aria-live="polite"><span class="sa-up__num sa-pixel" data-up-num>01</span> <strong class="sa-up__title" data-up-title>{{ first.settings.title | escape }}</strong></p>
+        <div class="sa-up__bar" data-up-bar aria-hidden="true"><i></i><b></b></div>
+        <p class="sa-up__meta sa-pixel"><span data-up-note></span><span data-up-time></span></p>
+      </div>
+      <button type="button" class="sa-up__arrow" data-up-next aria-label="Next track">›</button>
+    </div>
+
+    <ol class="sa-up__thumbs" role="list" data-up-thumbs>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign parts = block.settings.start | strip | split: ':'
+          assign secs = parts | last | plus: 0
+          if parts.size > 1
+            assign secs = parts | first | times: 60 | plus: secs
+          endif
+          assign still = 'sa-up-' | append: block.settings.track_id
+        -%}
+        <li>
+          <button type="button" class="sa-up__thumb" data-up-thumb data-id="{{ block.settings.track_id }}" data-title="{{ block.settings.title | escape }}" data-start="{{ secs }}" data-still="{{ still | append: '.jpg' | asset_url }}" aria-label="Play {{ block.settings.title | escape }}" {{ block.shopify_attributes }}>
+            <img src="{{ still | append: '-thumb.jpg' | asset_url }}" alt="" width="320" height="180" loading="lazy" draggable="false">
+          </button>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById({{ 'sa-up-' | append: section.id | json }});
+    if (!root) return;
+    var cfg = {
+      radio: 'https://sinlash.sinalma-official.workers.dev/audio/radio.json',
+      posters: {{ 'sa-ultrapink-posters.js' | asset_url | json }},
+      assets: {
+        fonts: {
+          {%- assign fonts = 'grotesk,unbounded,syne,cinzel,caprasimo,bagel,michroma,fraktur,monoton,dela,hansans' | split: ',' -%}
+          {%- for f in fonts %}
+          {{ f | json }}: {{ 'sa-up-font-' | append: f | append: '.woff2' | asset_url | json }}{% unless forloop.last %},{% endunless %}
+          {%- endfor %}
+        },
+        photos: {
+          {%- assign photos = 'want,drift,gladiator,prophet,dune,hongdae' | split: ',' -%}
+          {%- for p in photos %}
+          {{ p | json }}: {{ 'sa-up-photo-' | append: p | append: '.webp' | asset_url | json }}{% unless forloop.last %},{% endunless %}
+          {%- endfor %}
+        }
+      }
+    };
+    // Everything heavy loads only when the section comes close.
+    var begin = function () { import({{ 'sa-ultrapink.js' | asset_url | json }}).then(function (m) { m.start(root, cfg); }); };
+    if (!('IntersectionObserver' in window)) { begin(); return; }
+    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); begin(); } }, { rootMargin: '900px 0px' });
+    io.observe(root);
+  })();
+</script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding { padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px; padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px; }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding { padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px; }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SA · ultrapink",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 11,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "the album · tap a poster to play" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "ultrapink" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Padding top", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Padding bottom", "default": 56 }
+  ],
+  "blocks": [
+    {
+      "type": "track",
+      "name": "Track",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "want u so badly" },
+        { "type": "select", "id": "track_id", "label": "Poster and song", "default": "want-u-so-badly", "options": [
+        { "value": "want-u-so-badly", "label": "want u so badly" },
+        { "value": "dildo-of-consequences", "label": "dildo of consequences" },
+        { "value": "drifting-away", "label": "drifting away" },
+        { "value": "glitter-gladiator", "label": "glitter gladiator" },
+        { "value": "pleasure-prophet", "label": "pleasure prophet" },
+        { "value": "booty-therapy", "label": "booty therapy" },
+        { "value": "dune-drifter", "label": "dune drifter" },
+        { "value": "sensitive-sensei", "label": "sensitive sensei" },
+        { "value": "worship-protocol", "label": "worship protocol" },
+        { "value": "neon-lovers", "label": "neon lovers" },
+        { "value": "hungover-in-hongdae", "label": "hungover in hongdae" }
+        ] },
+        { "type": "text", "id": "start", "label": "Song starts at", "default": "0:00", "info": "Minutes:seconds of the highlight, e.g. 2:01" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "SA · ultrapink", "blocks": [{"type": "track", "settings": {"title": "want u so badly", "track_id": "want-u-so-badly", "start": "2:01"}}, {"type": "track", "settings": {"title": "dildo of consequences", "track_id": "dildo-of-consequences", "start": "0:52"}}, {"type": "track", "settings": {"title": "drifting away", "track_id": "drifting-away", "start": "3:22"}}, {"type": "track", "settings": {"title": "glitter gladiator", "track_id": "glitter-gladiator", "start": "2:29"}}, {"type": "track", "settings": {"title": "pleasure prophet", "track_id": "pleasure-prophet", "start": "1:15"}}, {"type": "track", "settings": {"title": "booty therapy", "track_id": "booty-therapy", "start": "0:49"}}, {"type": "track", "settings": {"title": "dune drifter", "track_id": "dune-drifter", "start": "2:02"}}, {"type": "track", "settings": {"title": "sensitive sensei", "track_id": "sensitive-sensei", "start": "0:22"}}, {"type": "track", "settings": {"title": "worship protocol", "track_id": "worship-protocol", "start": "2:13"}}, {"type": "track", "settings": {"title": "neon lovers", "track_id": "neon-lovers", "start": "0:00"}}, {"type": "track", "settings": {"title": "hungover in hongdae", "track_id": "hungover-in-hongdae", "start": "0:00"}}] }
+  ]
+}
+{% endschema %}
