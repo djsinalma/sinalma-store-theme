@@ -370,47 +370,44 @@ vec3 print(vec2 uv,vec2 p){
 
   // 05 ------------------------------------------------------------------------------------------
   'pleasure-prophet': {
-    accent: [.36, .08, 1],
-    type(d) { H(d, 'r', 'pleasure', 1560, 510, 252, { align: 'right' }); H(d, 'r', 'prophet', 1560, 726, 252, { align: 'right' }); frame(d, '05', { mid: 'the dancefloor is the temple', foot: 'come as you are' }); },
+    accent: [.42, .14, 1], photo: 'prophet', grain: 0.45,
+    type(d) { H(d, 'r', 'pleasure', 1560, 520, 226, { align: 'right' }); H(d, 'r', 'prophet', 1560, 712, 226, { align: 'right' }); frame(d, '05', { mid: 'taste the light', foot: 'amen' }); },
     scene: `
-const vec2 C=vec2(-1.02,-.10);
-vec4 tile(vec3 n){ // mirror tiles on a ball: centre direction + distance to the joint
-  float la=asin(clamp(n.y,-1.,1.)),N=20.,i=floor(la/PI*N+.5),lc=i*PI/N,cnt=max(3.,floor(cos(lc)*N*2.)),lo=atan(n.x,n.z)/6.2832*cnt,j=floor(lo+.5),oc=j*6.2832/cnt;
-  float e=min(.5-abs(la/PI*N-i),.5-abs(lo-j));vec3 d=vec3(sin(oc)*cos(lc),sin(lc),cos(oc)*cos(lc));return vec4(d,e);}
-float map(vec3 p){p.y-=.80+.03*sin(uT*1.1)+.04*uBass*uPlay+.08*uHit;p.yz*=rot(1.5708-.36+.06*sin(uT*.7));p.xy*=rot(.12);return torus(p,.44,.042);}
-${MARCH(60, '7.')}
+const vec2 M=vec2(.270,.553),AS=vec2(1.7778,1.); // the mirror ball between the lips
 vec4 scene(vec2 p,vec2 uv){
-  float yaw=uT*.28+uBeat*.35+uS*3.+uM.x*.3;vec2 q=p-C-vec2(0.,.015*sin(uT*.9));float r=length(q),a=atan(q.y,q.x);
-  vec3 c=mix(HOT,PINK,smoothstep(.2,1.3,r));c=mix(c,mix(ACC,ROSE,.18),smoothstep(1.3,3.4,r+.35*p.y)*.95);
-  // revelation: rays and sacred geometry, drawn with a fine pen
-  float ray=smoothstep(.0,.9,sin(a*14.+uT*.15)*.5+.5);c=mix(c,ROSE,ray*.45*smoothstep(2.4,.5,r)*(.8+.6*uMid*uPlay));
-  float ln=0.;float R0=.52;for(int i=0;i<12;i++){float w=float(i)*.5236+uT*.05+uBeat*.05;ln=max(ln,line(length(q-R0*vec2(cos(w),sin(w)))-R0*1.0,.0012));ln=max(ln,line(length(q-1.02*vec2(cos(w+.2618),sin(w+.2618)))-R0*.52,.0010)*.8);}
-  ln=max(ln,line(r-1.04,.002));ln=max(ln,line(r-1.30-.03*uBass*uPlay,.0014));ln=max(ln,line(r-1.55-.05*uBass*uPlay,.001));c=mix(c,MILK,ln*.75);
-  // light dots thrown by the mirrors
-  vec3 v=normalize(vec3(q*.75,.55));v.xz*=rot(-yaw*.6);vec4 tl=tile(v);float dt=smoothstep(.985,.9985,1.-(1.-dot(v,tl.xyz))*9.);float h=h21(floor(tl.xy*57.)+floor(tl.z*41.));
-  c=mix(c,h>.8?mix(ACC,MILK,.35):MILK,dt*step(.38,h)*smoothstep(.62,1.,r)*(.55+.45*sin(uT*2.+h*40.)*.5+.5*uHi*uPlay));
-  float m=0.,B=.60*(1.+.025*uBass*uPlay);
-  c=mix(c,WINE,smoothstep(.30,.0,abs(r-B))*.35*step(B,r));
-  vec3 ro=vec3(0.,0.,-4.),rd=normalize(vec3(q/4.*3.,3.));
-  // halo behind and in front of the ball
-  float t=march(ro,rd,2.);vec3 hc=c;float hz=9.;if(t>0.){vec3 P=ro+rd*t,n=nrm(P);hz=P.z;hc=chrome(n,rd,vec3(1.,.93,.98),1.);hc=mix(hc,MILK*1.15,.72+.25*uBass*uPlay);}
-  if(r<B){vec3 n=vec3(q/B,0.);n.z=-sqrt(max(0.,1.-dot(n.xy,n.xy)));vec3 w=n;w.xz*=rot(yaw);w.xy*=rot(.12);vec4 T=tile(w);float id=h21(floor(T.xy*61.)+floor(T.z*37.));
-    vec3 fn=T.xyz+(vec3(id,fract(id*7.3),fract(id*13.7))-.5)*.10;fn.xy*=rot(-.12);fn.xz*=rot(-yaw);fn=normalize(fn);
-    vec3 rf=reflect(vec3(0.,0.,1.),fn);vec3 e=soft(rf);e=mix(e,smoothstep(vec3(0.),vec3(1.),e),.9);e*=.55+.9*fract(id*3.7);
-    float gl=pow(sat(dot(rf,normalize(vec3(-.5,.6,-.62)))),14.)+pow(sat(dot(rf,normalize(vec3(.75,-.1,-.6)))),30.)*.8;vec3 b=e+vec3(1.)*gl*1.2;b=mix(b,ACC*1.1,smoothstep(.72,.95,id)*.55);
-    float tw=step(.93,fract(id*5.1+uT*.35+uBeat*.3));b+=MILK*tw*.9;
-    float jw=.055/max(.25,-n.z);b=mix(WINE*.45,b,smoothstep(jw*.5,jw*1.3,T.w));b*=mix(.45,1.,smoothstep(1.02,.55,r/B));b+=ACC*.5*pow(r/B,6.)*smoothstep(-.2,.9,n.x);
-    float eA=smoothstep(B,B-.006,r);c=mix(c,b,eA);m=eA;}
-  if(t>0.&&(r>B||hz<0.)){c=hc;m=1.;}
-  c+=mix(MILK,ACC,.25)*.30*exp(-abs(length((q-vec2(0.,.82))*vec2(1.,2.7))-.44)*9.)*(1.+uBass*uPlay);
-  // flares
-  for(int i=0;i<5;i++){float f=float(i);vec2 o=vec2(cos(f*2.4+uT*.12),sin(f*1.9+1.))*B*.72;float z0=(.10+.05*h11(f))*pow(.5+.5*sin(uT*1.7+f*2.6),3.)*(1.+uHi*uPlay);vec2 g=(q-o)/max(z0,.003);if(dot(g,g)<1.1)c=mix(c,MILK*1.15,smoothstep(.06,-.10,spark(g)));}
-  return vec4(c,m);}`,
+  float b=uBass*uPlay,T=uT+uBeat*.6;
+  // slow push-in and a breath: the lips part and close around the ball
+  vec2 u=(uv-M)/(1.03+.018*sin(uT*.45)+.02*b+.035*uHit+(uS-.5)*.05)+M+vec2(.006*uM.x,.006*uM.y);
+  vec2 q=(u-M)*AS;float r=length(q*vec2(.82,1.));float br=.020*sin(uT*.9)+.030*b+.045*uHit;
+  float lipz=smoothstep(.075,.15,r)*smoothstep(.42,.17,r);u.y-=sign(q.y)*smoothstep(.0,.10,abs(q.y))*br*lipz*.55;u.x+=q.x*br*lipz*.12;
+  q=(u-M)*AS;vec3 c=texture(uPh,u).rgb;float L=dot(c,vec3(.3,.55,.15));
+  float bg=smoothstep(.44,.56,uv.x);
+  // wet gloss: highlights swell and travel over the lacquer
+  float red=smoothstep(.12,.32,c.r-max(c.g,c.b*.8))*smoothstep(.30,.24,abs(q.y))*smoothstep(.34,.28,abs(q.x));
+  float sw=smoothstep(.16,.0,abs(fract(u.x*1.1+u.y*.7-uT*.11-uBeat*.10)-.5));c+=red*vec3(1.,.50,.72)*sw*(.10+.75*L)*(.55+.8*b);c*=1.+red*.16*b;
+  // the ball turns: every tile catches the light for a moment
+  vec2 k=q/vec2(.168,.142);float in_=smoothstep(1.,.90,length(k));if(in_>0.){vec3 n=vec3(k,sqrt(max(.02,1.-dot(k,k))));float lo=atan(n.x,n.z)+T*.45,la=asin(clamp(n.y,-1.,1.));vec2 g=vec2(lo*5.2,la*6.2),id=floor(g);float h=h21(id);
+    float fl=pow(.5+.5*sin(h*60.+T*(1.6+2.*h)),7.);vec2 gf=abs(fract(g)-.5);float tl=smoothstep(.5,.40,max(gf.x,gf.y));
+    vec3 kc=h>.7?mix(ACC,vec3(1.),.35):h>.4?MILK:mix(PINK,vec3(1.),.35);float mir=smoothstep(.20,.05,c.r-c.b*1.15)*in_;c=mix(c,kc*1.15,fl*tl*mir*(.62+.35*uHi*uPlay));c*=1.+.30*b*mir;}
+  // sacred geometry breathes out of the mouth into the dark
+  vec2 z=(uv-M)*AS;float R=length(z),a=atan(z.y,z.x),ln=0.;for(int i=0;i<12;i++){float w=float(i)*.5236+uT*.04+uBeat*.03;ln=max(ln,line(length(z-.62*vec2(cos(w),sin(w)))-.62,.0009));}
+  for(int i=0;i<4;i++){float t=fract(uT*.07+uBeat*.10+float(i)*.25);ln=max(ln,line(R-.35-1.35*t,.0014)*(1.-t)*1.6);}
+  c+=mix(ROSE,ACC,.35)*ln*.42*bg*(1.+1.3*b);
+  c=mix(c,PINK,exp(-abs(R-.55)*2.2)*bg*(.22+.30*b));
+  // light thrown by the mirrors wanders over skin and wall
+  for(int i=0;i<34;i++){float f=float(i),h=h11(f*3.7+.3),e=h11(f*9.1+4.);float w=6.2832*h+T*(.10+.05*e),d=.34+1.25*e*(1.+.08*sin(uT*.5+f));vec2 o=vec2(cos(w)*d,sin(w)*d*.85);
+    vec2 g=(z-o);g*=rot(-w);g/=vec2(.010+.016*e,.007+.007*e)*(1.+1.4*smoothstep(.8,1.6,d));float dt=smoothstep(1.25,.75,max(abs(g.x),abs(g.y)));float s1=.35+.65*pow(.5+.5*sin(uT*1.3+f*2.1),2.);
+    c=mix(c,h>.75?mix(ACC,vec3(1.),.5):vec3(1.,.86,.95),dt*s1*(.42+.35*uHi*uPlay+.2*uHit));}
+  // star flares on the ball and the gloss
+  for(int i=0;i<4;i++){float f=float(i);vec2 o=i==0?vec2(.075,.075):i==1?vec2(-.02,.215):i==2?vec2(-.10,.02):vec2(.055,-.155);float zz=(.070+.03*h11(f))*pow(.5+.5*sin(uT*1.15+f*1.9),4.)*(1.+.35*uHi*uPlay+.35*uHit);vec2 g=(z-o)/max(zz,.003);if(dot(g,g)<1.1)c=mix(c,vec3(1.,.97,1.)*1.15,smoothstep(.06,-.12,spark(g)));}
+  c=mix(c,c*vec3(1.08,.90,1.10),.6);
+  return vec4(c,0.);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
-  vec4 s=S(uv);vec3 c=s.rgb;vec2 q=p-vec2(-1.02,-.1);float r=length(q);
-  vec2 u=uv+normalize(q)*vec2(.5625,1.)*.5*sin(r*9.-uT*1.6-uBeat*2.)*(.0015+.007*uBass*uPlay+.03*uHit+.03*abs(uV));
-  float t=R(u);c=mix(c,INK,t*(1.-s.a));c=mix(c,INK,T(uv).g);return c;}`,
+  vec4 s=S(uv);vec3 c=s.rgb;vec2 q=p-vec2(-.82,.11);float r=length(q),b=uBass*uPlay;
+  vec2 u=uv+normalize(q)*vec2(.5625,1.)*.5*sin(r*7.-uT*1.4-uBeat*2.)*(.0015+.007*b+.03*uHit+.03*abs(uV));
+  float q2=log2(float(textureSize(uTy,0).x)/1280.);c=mix(c,PINK,(textureLod(uTy,u,max(0.,5.+q2)).r*.35+textureLod(uTy,u,max(0.,6.5+q2)).r*.35)*(.6+.4*b));
+  float t=R(u),sh=R(u+vec2(-.0035,.006)*(1.+b+uHit));c=mix(c,PINK,sh*(1.-t));c=mix(c,MILK,t);c=mix(c,MILK,T(uv).g);return c;}`,
   },
 
   // 06 ------------------------------------------------------------------------------------------
