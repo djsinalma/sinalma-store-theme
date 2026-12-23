@@ -525,7 +525,7 @@ export function mount() {
       box.classList.toggle("is-playing", !!np);
       track.hidden = !np;
       if (np) { title.textContent = np.title; artist.textContent = np.artist; }
-      hint.textContent = np ? "" : s.muted ? "Muted." : !wantRadio ? "The radio is paused while a game plays." : s.music <= 0.001
+      hint.textContent = np ? "" : s.muted ? "Muted." : !wantRadio ? "The radio is paused while something else plays." : s.music <= 0.001
         ? "Radio off. Turn it up or tap the boombox to tune in."
         : "Tuning in…";
     },

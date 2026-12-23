@@ -11,17 +11,21 @@
     import * as Fx from "{{ 'sa-radio.js' | asset_url }}";
     Fx.setRadio("https://sinlash.sinalma-official.workers.dev/audio/radio.json");
     Fx.mount();
+    let hold = false;
     // Tapping the silent boombox tunes in (instead of opening the settings panel).
     document.addEventListener('click', (e) => {
       if (!e.target.closest || !e.target.closest('.fx-bb__open') || Fx.nowPlaying()) return;
       e.stopImmediatePropagation();
+      if (hold) document.dispatchEvent(new CustomEvent('sa-radio:take')); // the poster stops, the radio comes back
       const s = Fx.settings();
       Fx.set({ muted: false, music: s.music > 0.001 ? s.music : 0.7 });
     }, true);
     // Off while a game is open on the games page (the game brings its own radio).
     const stage = document.querySelector('[data-sa-games-stage]');
     const box = document.querySelector('.fx');
-    const sync = () => { const game = !!stage && !stage.hidden; Fx.radio(!game); if (box) box.hidden = game; };
+    // Also off while something on the page plays its own sound (ultrapink posters: event "sa-radio:hold").
+    const sync = () => { const game = !!stage && !stage.hidden; Fx.radio(!game && !hold); if (box) box.hidden = game; };
+    document.addEventListener('sa-radio:hold', (e) => { hold = !!e.detail; sync(); });
     sync();
     if (stage) new MutationObserver(sync).observe(stage, { attributes: true, attributeFilter: ['hidden'] });
   </script>

@@ -98,6 +98,119 @@
         "sort_newest": true
       }
     },
+    "ultrapink": {
+      "type": "sa-ultrapink",
+      "blocks": {
+        "want-u-so-badly": {
+          "type": "track",
+          "settings": {
+            "title": "want u so badly",
+            "track_id": "want-u-so-badly",
+            "start": "2:01"
+          }
+        },
+        "dildo-of-consequences": {
+          "type": "track",
+          "settings": {
+            "title": "dildo of consequences",
+            "track_id": "dildo-of-consequences",
+            "start": "0:52"
+          }
+        },
+        "drifting-away": {
+          "type": "track",
+          "settings": {
+            "title": "drifting away",
+            "track_id": "drifting-away",
+            "start": "3:22"
+          }
+        },
+        "glitter-gladiator": {
+          "type": "track",
+          "settings": {
+            "title": "glitter gladiator",
+            "track_id": "glitter-gladiator",
+            "start": "2:29"
+          }
+        },
+        "pleasure-prophet": {
+          "type": "track",
+          "settings": {
+            "title": "pleasure prophet",
+            "track_id": "pleasure-prophet",
+            "start": "1:15"
+          }
+        },
+        "booty-therapy": {
+          "type": "track",
+          "settings": {
+            "title": "booty therapy",
+            "track_id": "booty-therapy",
+            "start": "0:49"
+          }
+        },
+        "dune-drifter": {
+          "type": "track",
+          "settings": {
+            "title": "dune drifter",
+            "track_id": "dune-drifter",
+            "start": "2:02"
+          }
+        },
+        "sensitive-sensei": {
+          "type": "track",
+          "settings": {
+            "title": "sensitive sensei",
+            "track_id": "sensitive-sensei",
+            "start": "0:22"
+          }
+        },
+        "worship-protocol": {
+          "type": "track",
+          "settings": {
+            "title": "worship protocol",
+            "track_id": "worship-protocol",
+            "start": "2:13"
+          }
+        },
+        "neon-lovers": {
+          "type": "track",
+          "settings": {
+            "title": "neon lovers",
+            "track_id": "neon-lovers",
+            "start": "0:00"
+          }
+        },
+        "hungover-in-hongdae": {
+          "type": "track",
+          "settings": {
+            "title": "hungover in hongdae",
+            "track_id": "hungover-in-hongdae",
+            "start": "0:00"
+          }
+        }
+      },
+      "block_order": [
+        "want-u-so-badly",
+        "dildo-of-consequences",
+        "drifting-away",
+        "glitter-gladiator",
+        "pleasure-prophet",
+        "booty-therapy",
+        "dune-drifter",
+        "sensitive-sensei",
+        "worship-protocol",
+        "neon-lovers",
+        "hungover-in-hongdae"
+      ],
+      "settings": {
+        "eyebrow": "the album · tap a poster to play",
+        "heading": "ultrapink",
+        "color_scheme": "scheme-1",
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
+    },
     "vault": {
       "type": "sa-free-downloads",
       "blocks": {},
@@ -325,6 +438,7 @@
     "ticker",
     "product_hero",
     "featured_collection",
+    "ultrapink",
     "vault",
     "games_slider",
     "ticker_2",
