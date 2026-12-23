@@ -627,41 +627,52 @@ vec3 print(vec2 uv,vec2 p){
 
   // 10 ------------------------------------------------------------------------------------------
   'neon-lovers': {
-    accent: [0, .85, 1], photo: 'neon',
+    accent: [0, .85, 1], photo: 'neon', grain: .6,
     type(d) { H(d, 'r', 'neon', 40, 540); H(d, 'r', 'lovers', 40, 758); frame(d, '10', { mid: 'lights off', foot: 'paint me' }); },
     scene: `
-// the dancers fill the right 55 % of the sheet; they sway from the hips, breathe and turn a little
-vec2 sway(vec2 u,float t){vec2 q=(u-vec2(.76,.0))*vec2(1.7778,1.);float a=(.030*sin(t*.9)+.012*sin(t*1.8+1.))*(.75+.6*uPlay);
-  q*=rot(a*smoothstep(-.1,.9,q.y));q.x+=.018*sin(t*.9-.6)*sin(q.y*3.1);q.y+=.008*sin(t*1.8);q/=1.055+.012*sin(t*.9+1.)+.025*uBass*uPlay+.03*uHit;
-  q+=vec2(.004*sin(q.y*9.+t*1.3),.003*sin(q.x*8.+t));return q*vec2(.5625,1.)+vec2(.76,.0);}
-vec4 pic(vec2 u,float l){vec2 v=vec2((u.x-.45)/.55,u.y);float e=smoothstep(.0,.05,v.x)*smoothstep(1.,.985,v.x)*step(v.y,1.);return textureLod(uPh,clamp(v,.002,.998),l)*e;}
-float paint(vec3 c){float a=max(c.r,max(c.g,c.b)),b=min(c.r,min(c.g,c.b));return smoothstep(.34,.62,a)*smoothstep(.30,.55,(a-b)/(a+.001));}
+// the dancers fill the right 60 % of the sheet; they sway from the hips, breathe and turn a little
+vec2 sway(vec2 u,float t){vec2 q=(u-vec2(.72,.0))*vec2(1.7778,1.);float a=(.024*sin(t*.9)+.010*sin(t*1.8+1.))*(.75+.6*uPlay);
+  q*=rot(a*smoothstep(-.1,.9,q.y));q.x+=.014*sin(t*.9-.6)*sin(q.y*3.1);q.y+=.006*sin(t*1.8);q/=1.055+.012*sin(t*.9+1.)+.022*uBass*uPlay+.03*uHit;
+  return q*vec2(.5625,1.)+vec2(.72,.0);}
+vec2 loc(vec2 u){return vec2((u.x-.369)/.631,u.y);}
+vec4 pic(vec2 v,float l){float e=smoothstep(.0,.04,v.x)*smoothstep(1.,.99,v.x)*step(v.y,1.);return textureLod(uPh,clamp(v,.002,.998),l)*e;}
+float spot(vec2 v,vec2 o,vec2 s){vec2 d=(v-o)/s;return exp(-dot(d,d));}
 vec4 scene(vec2 p,vec2 uv){
-  float T=uT+uBeat*.9+(uS-.5)*3.;vec2 par=vec2(.012*uM.x+.02*uV,0.),u=uv+par;float b=uBass*uPlay;
-  // black light haze
-  vec2 h=p-vec2(.95,.05);float n=fbm(p*1.3+vec2(uT*.05,-uT*.03));vec3 c=mix(INK*.35,WINE*.85,smoothstep(2.9,.0,length(h*vec2(.8,1.)))*(.35+.75*n));
-  c+=PINK*.22*exp(-length(h*vec2(1.,.8))*1.9)*(1.+1.2*b);
-  // light painting: where the paint has just been
-  float L=.07+.09*uPlay+.08*uHit;for(int i=9;i>0;i--){float f=float(i);vec2 v=sway(u+vec2(.0042,-.0012)*f*(1.+uPlay*.9+uHit),T-f*L);vec3 k=pic(v,2.2+f*.28).rgb;float m=paint(k)*(1.-f/10.);
-    vec3 g=mix(k,mix(PINK,ACC,fract(f*.34+.2))*1.1,.45);c+=g*m*m*(.20+.26*uPlay+.25*uHit);}
+  float T=uT+uBeat*.9+(uS-.5)*3.;vec2 u=uv+vec2(.012*uM.x+.02*uV,0.);float b=uBass*uPlay;
+  // darkness, with a breath of pink on her side and cyan on his
+  float n=fbm(p*1.3+vec2(uT*.05,-uT*.03));vec3 c=INK*.30;
+  c=mix(c,PINK*.42,exp(-length((p-vec2(.10,.10))*vec2(.9,1.))*1.7)*(.45+.8*n)*(1.+.5*b));c=mix(c,ACC*.34,exp(-length((p-vec2(1.55,.35))*vec2(1.,.9))*1.8)*(.5+.8*n)*(1.+.5*b));
+  vec2 v=loc(sway(u,T));
+  // a beam runs through the point where their foreheads meet
+  vec2 k0=vec2(.452,.722);vec2 r=(v-k0)*vec2(1.122,1.);float sl=r.y-r.x*.135;vec3 side=mix(PINK,ACC,smoothstep(-.10,.10,r.x));
+  float pw=.60+.25*sin(uT*.9)+.40*b+.6*uHit;float beam=(exp(-abs(sl)*170.)*.9+exp(-abs(sl)*28.)*.28)*exp(-abs(r.x)*(1.5-.5*min(b,1.)));c+=side*beam*pw*.9;
   // the couple
-  vec2 v=sway(u,T);vec4 K=pic(v,0.);vec3 k=K.rgb;float m=paint(k);float lum=dot(k,vec3(.3,.5,.2));
-  vec3 skin=k*1.45+k*k*.6+vec3(.040,.008,.045)+PINK*.05*b;c=mix(c,skin,K.a);
-  // paint switches itself on in waves and drinks the music
-  float w=.5+.5*sin(v.y*11.-v.x*7.-uT*1.8-uBeat*2.6);vec3 hot=k/max(max(k.r,max(k.g,k.b)),.001);
-  c=mix(c,mix(hot,vec3(1.),.12+.18*w)*(.86+.30*w+.28*b),m);
-  vec3 g=pic(v,3.).rgb*.5+pic(v,4.3).rgb*.7+pic(v,5.6).rgb*.9;c+=g*(.30+.55*b+.3*uHit+.15*w);
-  // droplets of paint come off the skin and float
-  for(int i=0;i<26;i++){float f=float(i),q=h11(f*3.1+.6),r=h11(f*7.7+2.);float t=fract(uT*(.035+.05*q)+uBeat*.03+r);
-    vec2 o=vec2(mix(1.45,.10,h11(f*1.9))-t*(.5+.9*q)+.10*sin(uT*.7+f),mix(-.8,.75,r)+.35*t+.06*sin(uT+f*2.));float z=(.006+.013*q*q)*sin(3.1416*t)*(1.+.6*b);
-    float d=length(p-o);vec3 a=q>.72?vec3(1.,.86,.05):q>.42?ACC:q>.2?PINK:vec3(1.,.35,.05);c=mix(c,mix(a,vec3(1.),.25),smoothstep(z,z*.7,d));c+=a*.22*exp(-d/(z*2.6+.001))*step(.001,z);}
+  vec4 K=pic(v,0.);vec3 k=K.rgb;float hi=max(k.r,max(k.g,k.b)),lo=min(k.r,min(k.g,k.b));float skin=smoothstep(.10,.34,hi)*smoothstep(.12,.40,(hi-lo)/(hi+.02))*K.a;
+  c=mix(c,k*1.12+k*k*.35,K.a);
+  // every grain of glitter catches the light at its own moment
+  vec3 k2=pic(v,2.4).rgb;float h2=max(k2.r,max(k2.g,k2.b));float gl=smoothstep(.05,.26,hi-h2)*skin;
+  vec2 id=floor(v*vec2(1010.,900.)/3.2);float q=h21(id);float tw=pow(.5+.5*sin(uT*(1.4+3.2*q)+q*61.+(v.x*9.+v.y*14.)-uBeat*2.6),6.);
+  vec3 pure=k2/max(h2,.02);c+=mix(pure,vec3(1.),.45)*gl*(tw*(1.1+1.5*uHi*uPlay+1.4*b)+.10);
+  c+=mix(pure,vec3(1.),.6)*step(.9905,h21(id+7.))*tw*skin*smoothstep(.16,.45,h2)*(.7+1.2*b);
+  // blown-out patches of projected light wander over the skin and smear sideways
+  float a=uT*.33+uBeat*.10;float s=spot(v,vec2(.57+.03*sin(a*1.3),.60+.025*cos(a)),vec2(.070,.030))+spot(v,vec2(.35+.03*cos(a*1.1),.57+.025*sin(a*.9)),vec2(.060,.028))
+    +spot(v,vec2(.31+.10*sin(a*.7),.19+.04*cos(a*1.2)),vec2(.110,.045))+spot(v,vec2(.90+.03*sin(a*.8),.29+.08*sin(a)),vec2(.075,.050))+.8*spot(v,vec2(.73+.03*cos(a*.8),.36+.09*cos(a*.9)),vec2(.060,.040));
+  if(s>.02){vec3 m=vec3(0.);float ro=floor(v.y*300.);float jl=.45+.9*h11(ro)*h11(floor(ro*.31)+3.);for(int i=-5;i<=5;i++){float f=float(i);vec4 g=pic(v+vec2(f*.011*jl,0.),1.6);m+=g.rgb*g.rgb*(1.-abs(f)*.13);}
+    m*=.30;float l=max(m.r,max(m.g,m.b));float w=smoothstep(.04,1.5,s*l*(1.5+.7*b+.8*uHit))*K.a;w*=.72+.9*smoothstep(-.10,.16,hi-h2);c=mix(c,mix(m/max(l,.05),vec3(1.,.96,.98),.30+.45*smoothstep(.3,1.,l)),min(w,.86));}
+  // glow and the kiss of light between them
+  c+=(pic(v,4.).rgb*.55+pic(v,5.5).rgb*.7)*(.16+.38*b+.25*uHit);
+  float d=length(r);c+=vec3(1.,.86,1.)*(exp(-d*58.)*1.5+exp(-d*13.)*.22)*pw;c+=mix(side,vec3(1.),.6)*exp(-abs(sl)*320.)*exp(-abs(r.x)*7.)*pw;
+  // glitter dust comes off the skin and drifts through the dark
+  for(int i=0;i<34;i++){float f=float(i),q1=h11(f*3.1+.6),q2=h11(f*7.7+2.);float t=fract(uT*(.025+.045*q1)+uBeat*.025+q2);
+    vec2 o=vec2(mix(1.35,-.25,h11(f*1.9))-t*(.35+.7*q1)+.08*sin(uT*.7+f),mix(-.7,.85,q2)-.25*t+.05*sin(uT*.8+f*2.));float z=(.0028+.006*q1*q1*q1)*sin(3.1416*t);
+    vec3 h=q1>.45?PINK:ACC;float fl=pow(.5+.5*sin(uT*(3.+4.*q2)+f*5.),3.);float g=length(p-o);c+=mix(h,vec3(1.),.35*fl)*(smoothstep(z,z*.5,g)*(.35+1.3*fl)+.16*exp(-g/(z*2.4+.001)))*step(.0006,z);}
   return vec4(c,0.);}`,
     print: `
 vec3 print(vec2 uv,vec2 p){
   vec4 s=S(uv);vec3 c=s.rgb;float b=uBass*uPlay;
   // headline: wet fluorescent paint with a slow wave of colour
   vec2 u=uv+vec2(.0016*sin(uv.y*13.+uT*1.3),.003*sin(uv.x*9.+uT*1.1+uBeat))*(1.+2.5*b+6.*uHit+6.*abs(uV));
-  float w=.5+.5*sin(uv.x*6.-uv.y*3.5-uT*.7-uBeat*1.2);vec3 k=mix(PINK,HOT,w*.5);k=mix(k,vec3(1.,.42,.10),smoothstep(.80,1.,w)*.75);
+  float w=.5+.5*sin(uv.x*6.-uv.y*3.5-uT*.7-uBeat*1.2);vec3 k=mix(PINK,HOT,w*.5);
   float q=log2(float(textureSize(uTy,0).x)/1280.);vec3 g=vec3(0.);g+=textureLod(uTy,u,max(0.,4.+q)).r*.30;g+=textureLod(uTy,u,max(0.,5.6+q)).r*.40;g+=textureLod(uTy,u,max(0.,6.8+q)).r*.35;c+=PINK*g*(.55+.6*b+.4*uHit);
   float e=.10*(1.+uPlay);float t2=R(u+vec2(-.006,.004)*(1.+1.5*b+2.*uHit)),t=R(u);c=mix(c,ACC,t2*(1.-t)*.95);
   c=mix(c,k*1.05,t);c+=t*.22*vec3(1.,.7,.85)*smoothstep(.55,.95,fbm(uv*vec2(30.,5.)+3.));
