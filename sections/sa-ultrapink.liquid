@@ -64,13 +64,13 @@
           {{ f | json }}: {{ 'sa-up-font-' | append: f | append: '.woff2' | asset_url | json }}{% unless forloop.last %},{% endunless %}
           {%- endfor %}
         },
-        meshes: { heart: {{ 'sa-up-mesh-heart.js' | asset_url | json }} },
+        meshes: { heart: {{ 'sa-up-mesh-heart.js' | asset_url | json }}, toy: {{ 'sa-up-mesh-toy.js' | asset_url | json }} },
         photos: {
-          {%- assign plates = 'env-openair,map-neon,dune-orb,dune-sky,dune-sun,dune-map,dune-clean,dune-phil' | split: ',' -%}
+          {%- assign plates = 'env-openair,map-neon,dune-orb,dune-sky,dune-sun,dune-map,dune-clean,dune-phil,env-studio,env-park,map-platz,map-lips,satin-a,satin-b,pa-key,pa-grn,pa-red' | split: ',' -%}
           {%- for p in plates %}
           {{ p | json }}: {{ 'sa-up-' | append: p | append: '.webp' | asset_url | json }},
           {%- endfor %}
-          {%- assign photos = 'hongdae,neon2,openair2,platz,prophet,vendor' | split: ',' -%}
+          {%- assign photos = 'openair2,platz2,vendor,lips,tokyo,neon2,street,hongdae2' | split: ',' -%}
           {%- for p in photos %}
           {{ p | json }}: {{ 'sa-up-photo-' | append: p | append: '.webp' | asset_url | json }}{% unless forloop.last %},{% endunless %}
           {%- endfor %}

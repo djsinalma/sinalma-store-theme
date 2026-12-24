@@ -104,7 +104,7 @@ export class Stage {
   /** Starts loading a poster (shaders, photo, fonts, lettering). Safe to call often. */
   load(key) {
     let x = this.posters.get(key);
-    if (x) return x;
+    if (x) { if (x.freed) { x.freed = false; this.loadPlates(x); } return x; }
     const def = this.lib.POSTERS[key];
     if (!def) return null;
     x = { key, def, scene: this.program(this.lib.scene(def)), print: this.program(this.lib.print(def)), photo: null, type: null, typeW: 0, fontsOk: false, photoOk: !def.photo };
@@ -128,7 +128,22 @@ export class Stage {
   loadReal(x) {
     const gl = this.gl, def = x.def;
     this.kit = this.kit || { down: this.program(DOWN), blur: this.program(BLUR), trail: this.program(TRAIL) };
-    x.plates = []; x.wait = def.plates.length;
+    x.wait = 0; this.loadPlates(x);
+    if (def.bits) x.bits = this.program(this.lib.frag(def, def.bits.frag), this.lib.vert(def, def.bits.vert));
+    if (def.mesh) {
+      x.mesh = this.program(this.lib.frag(def, def.mesh.frag), this.lib.vert(def, def.mesh.vert)); x.wait++;
+      import(this.assets.meshes[def.mesh.src]).then((m) => Uint8Array.from(atob(m.default), (x) => x.charCodeAt(0)).buffer).then((b) => {
+        const [nv, ni] = new Uint32Array(b, 0, 2), p1 = 12 + nv * 6 + ((4 - ((nv * 6) % 4)) % 4), p2 = p1 + nv * 4, buf = (t, d) => { const o = gl.createBuffer(); gl.bindBuffer(t, o); gl.bufferData(t, d, gl.STATIC_DRAW); };
+        x.vao = gl.createVertexArray(); gl.bindVertexArray(x.vao);
+        buf(gl.ARRAY_BUFFER, new Int16Array(b, 12, nv * 3)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, true, 0, 0);
+        buf(gl.ARRAY_BUFFER, new Uint8Array(b, p1, nv * 4)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 4, 3);
+        buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(b, p2, ni)); gl.bindVertexArray(null); x.count = ni; x.wait--;
+      }).catch(() => { x.dead = true; });
+    }
+  }
+  loadPlates(x) {
+    const gl = this.gl, def = x.def;
+    x.plates = []; x.wait += def.plates.length;
     def.plates.forEach((p, i) => {
       const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
       im.onload = async () => {
@@ -141,17 +156,15 @@ export class Stage {
       im.onerror = () => { x.dead = true; };
       im.src = this.assets.photos[p.src];
     });
-    if (def.bits) x.bits = this.program(this.lib.frag(def, def.bits.frag), this.lib.vert(def, def.bits.vert));
-    if (def.mesh) {
-      x.mesh = this.program(this.lib.frag(def, def.mesh.frag), this.lib.vert(def, def.mesh.vert)); x.wait++;
-      import(this.assets.meshes[def.mesh.src]).then((m) => Uint8Array.from(atob(m.default), (x) => x.charCodeAt(0)).buffer).then((b) => {
-        const [nv, ni] = new Uint32Array(b, 0, 2), p1 = 12 + nv * 6 + ((4 - ((nv * 6) % 4)) % 4), p2 = p1 + nv * 4, buf = (t, d) => { const o = gl.createBuffer(); gl.bindBuffer(t, o); gl.bufferData(t, d, gl.STATIC_DRAW); };
-        x.vao = gl.createVertexArray(); gl.bindVertexArray(x.vao);
-        buf(gl.ARRAY_BUFFER, new Int16Array(b, 12, nv * 3)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, true, 0, 0);
-        buf(gl.ARRAY_BUFFER, new Uint8Array(b, p1, nv * 4)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 4, 3);
-        buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(b, p2, ni)); gl.bindVertexArray(null); x.count = ni; x.wait--;
-      }).catch(() => { x.dead = true; });
-    }
+  }
+  /** Phones have little picture memory: only the posters named here keep their plates, the others fetch them again (from the browser cache). */
+  keep(keys) {
+    const gl = this.gl;
+    this.posters.forEach((x, key) => {
+      if (keys.includes(key) || !x.def.real || x.freed || x.wait || x.busy) return;
+      x.plates.forEach((t) => gl.deleteTexture(t)); x.plates = []; x.freed = true;
+      if (x.type) { gl.deleteTexture(x.type); x.type = null; x.typeW = 0; }
+    });
   }
   isReady(key) {
     const x = this.load(key); if (!x || x.dead || !x.fontsOk || !x.photoOk) return false;
@@ -407,7 +420,7 @@ export async function start(root, cfg) {
   }
   function step(d, song = player.playing) { jump(cur + d, d, song); }
   const canDraw = (i) => !!stage && stage.isReady(items[i].id);
-  function preload() { if (stage) { clearTimeout(preload.t); stage.load(items[cur].id); preload.t = setTimeout(() => { if (stage && visible) [1, -1].forEach((d) => stage.load(items[wrap(cur + d)].id)); }, 900); } }
+  function preload() { if (stage) { clearTimeout(preload.t); stage.load(items[cur].id); preload.t = setTimeout(() => { if (stage && visible) { const near = [1, -1].map((d) => items[wrap(cur + d)].id); if (go.to < 0) stage.keep([items[cur].id, ...near]); near.forEach((k) => stage.load(k)); } }, 900); } }
 
   // ---- input: tap plays, swipe or arrows change, page scroll and pointer move the artwork
   let down = null;
