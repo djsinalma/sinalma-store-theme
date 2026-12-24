@@ -2,7 +2,7 @@
   Sin Alma · ultrapink: the album as a full-screen slider, one live poster per track (WebGL motion graphics).
   Tap a poster = its teaser plays and the artwork reacts to it. Swipe, arrows or the
   poster strip change the track; scrolling the page moves the artwork.
-  Engine: assets/sa-ultrapink.js · artwork: assets/sa-ultrapink-posters.js · teasers: assets/sa-up-teaser-<track>.mp3.
+  Engine: assets/sa-ultrapink.js · artwork: assets/sa-ultrapink-posters.js, photoreal posters: assets/sa-ultrapink-real.js · teasers: assets/sa-up-teaser-<track>.mp3.
   Desktop fills the screen like the product hero; phones and tablets show the 16:9 poster at full width. Without WebGL or with reduced motion the
   still posters (assets/sa-up-<track>.jpg) are shown; the songs play all the same.
 {%- endcomment -%}
@@ -56,6 +56,7 @@
     if (!root) return;
     var cfg = {
       posters: {{ 'sa-ultrapink-posters.js' | asset_url | json }},
+      real: {{ 'sa-ultrapink-real.js' | asset_url | json }},
       assets: {
         fonts: {
           {%- assign fonts = 'grotesk,jp,kr' | split: ',' -%}
@@ -63,8 +64,13 @@
           {{ f | json }}: {{ 'sa-up-font-' | append: f | append: '.woff2' | asset_url | json }}{% unless forloop.last %},{% endunless %}
           {%- endfor %}
         },
+        meshes: { heart: {{ 'sa-up-mesh-heart.js' | asset_url | json }} },
         photos: {
-          {%- assign photos = 'dune,hongdae,neon,openair,platz,prophet,vendor' | split: ',' -%}
+          {%- assign plates = 'env-openair,map-neon,dune-orb,dune-sky,dune-sun,dune-map,dune-clean,dune-phil' | split: ',' -%}
+          {%- for p in plates %}
+          {{ p | json }}: {{ 'sa-up-' | append: p | append: '.webp' | asset_url | json }},
+          {%- endfor %}
+          {%- assign photos = 'hongdae,neon2,openair2,platz,prophet,vendor' | split: ',' -%}
           {%- for p in photos %}
           {{ p | json }}: {{ 'sa-up-photo-' | append: p | append: '.webp' | asset_url | json }}{% unless forloop.last %},{% endunless %}
           {%- endfor %}

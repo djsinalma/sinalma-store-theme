@@ -1,24 +1,64 @@
 // ultrapink · engine of the homepage poster slider: renders the live posters (WebGL2), plays the songs, handles swipe/scroll.
-// The artwork itself lives in sa-ultrapink-posters.js. Loaded by sections/sa-ultrapink.liquid when the section comes close.
+// The artwork itself lives in sa-ultrapink-posters.js (posters with `real: true` in sa-ultrapink-real.js). Loaded by sections/sa-ultrapink.liquid when the section comes close.
+//
+// `real` posters are lit live: photos or path-traced plates (one picture per lamp) + 3D meshes + lettering with a computed relief.
+// Their passes: scene (full resolution, linear light) -> mesh and particles (anti-aliased) -> glow -> print.
 //
 // Songs are the teaser snippets assets/sa-up-teaser-<track>.mp3 (already levelled to the same loudness).
 // While a poster plays, Sin Radio pauses ("sa-radio:hold" event, see snippets/sa-radio.liquid) and comes back afterwards.
 
 const VERT = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
-// Swiping melts one poster into the next: the edge runs like ink and drags the picture with it.
+// Swiping: a wave of liquid chrome rolls through, one poster in front of it, the next one behind it.
 const MELT = `#version 300 es
 precision highp float;uniform sampler2D uA,uB;uniform vec2 uRes;uniform float uK,uDir,uT;out vec4 o;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 u=gl_FragCoord.xy/uRes;float x=uDir>0.?1.-u.x:u.x;
-  float w=n(vec2(u.y*5.,uT*.5))*.6+n(vec2(u.y*16.,uT*.8+4.))*.25+n(vec2(u.y*60.,3.))*.15;
-  float e=uK*1.5-.25-(w-.5)*.5*sin(uK*3.14159);float d=e-x;
-  float near=exp(-abs(d)*7.)*sin(uK*3.14159);vec2 s=vec2(uDir,0.)*near*.22+vec2(0.,(w-.5)*near*.12);
-  vec3 a=texture(uA,clamp(u+s,.001,.999)).rgb,b=texture(uB,clamp(u-s*.7,.001,.999)).rgb;
-  vec3 c=mix(a,b,smoothstep(-.006,.006,d));c+=vec3(.988,.016,.549)*exp(-abs(d)*38.)*sin(uK*3.14159)*1.1;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float edge(vec2 u){float x=uDir>0.?1.-u.x:u.x;return uK*1.75-.37-x+(n(vec2(u.y*2.4,uT*.55))-.5)*.34+(n(vec2(u.y*6.+3.,uT*.8))-.5)*.07;}
+// height of the liquid, squared: a rolling bead along the front plus drops that merge with it
+float body(vec2 u){float a=uRes.x/uRes.y,d=edge(u)*a,w=.045+.12*n(vec2(u.y*3.1-uT*.3,uT*.5+9.));float q=w*w-d*d*.8;
+  for(int i=0;i<9;i++){float f=float(i),y=(f+.5+.6*(h(vec2(f,3.))-.5))/9.,z=h(vec2(f,7.)),r=.014+.055*z*z,c=(h(vec2(f,5.))-.5)*.44*(.6+.4*sin(uT*1.3+f*2.));
+    vec2 p=vec2(d-c,u.y-y-.03*sin(uT*.9+f));float b=r*r-dot(p,p),k=.0022,m=max(k-abs(q-b),0.)/k;q=max(q,b)+m*m*k*.25;}
+  return q;}
+vec3 room(vec3 r){float y=r.y+r.x*.25*uDir;vec3 c=mix(vec3(.05,0.,.03),vec3(.60,.01,.30),smoothstep(-.9,-.15,y));c=mix(c,vec3(.02,0.,.015),smoothstep(-.10,-.02,y));c=mix(c,vec3(1.,.35,.68),smoothstep(.10,.55,y));
+  float s=smoothstep(.56,.60,y)*smoothstep(.86,.80,y);return c+vec3(1.25,1.18,1.22)*s;}
+void main(){vec2 u=gl_FragCoord.xy/uRes,a=vec2(uRes.x/uRes.y,1.);float e=1.5/uRes.y,q=body(u);
+  vec2 g=vec2(body(u+vec2(e/a.x,0.))-q,body(u+vec2(0.,e))-q)/e;
+  float d=edge(u),m=smoothstep(-.7,.7,q/(length(g)*1.5/uRes.y+1e-6));
+  vec2 lens=g/a*.10*exp(min(q,0.)*900.);
+  vec3 A_=texture(uA,clamp(u-lens*(1.-m),.001,.999)).rgb,B_=texture(uB,clamp(u-lens*(1.-m),.001,.999)).rgb;
+  vec3 c=mix(A_,B_,step(0.,d))*(1.-.55*exp(min(q,0.)*420.));
+  if(m>0.){vec2 w=vec2(n(u*a*9.+uT*.7),n(u*a*9.+31.-uT*.6))-.5;vec3 N=normalize(vec3(-g*.5-w*.012,sqrt(max(q,0.))+.003));vec3 r=reflect(vec3((u-.5)*.35,-1.),N);r=normalize(r);
+    vec2 v=abs(fract((u+r.xy*vec2(.34,.42))*.5+.0)*2.);v=1.-abs(1.-v);vec3 P=r.x*uDir>0.?texture(uB,v).rgb:texture(uA,v).rgb;P*=P;
+    float f=.10+.90*pow(1.-max(N.z,0.),4.);vec3 k=P*vec3(1.05,.72,.88)*1.25+room(r)*(.55+.45*f);
+    k+=vec3(1.)*pow(max(dot(r,normalize(vec3(-.4,.62,.66))),0.),220.)*2.5;k=1.-exp(-k*k*(1.6+k));c=mix(c,pow(k,vec3(.4545)),m);}
   o=vec4(c,1.);}`;
-const UNI = ['uRes', 'uBox', 'uT', 'uS', 'uV', 'uPlay', 'uBass', 'uMid', 'uHi', 'uBeat', 'uHit', 'uM', 'uHov', 'uL', 'uTap', 'uPh', 'uSc', 'uTy', 'uGrain', 'uA', 'uB', 'uK', 'uDir'];
+// ---- helpers for `real` posters
+const DOWN = `#version 300 es
+precision highp float;uniform sampler2D uA,uB;uniform vec2 uRes;uniform float uK;out vec4 o;
+void main(){vec2 u=gl_FragCoord.xy/uRes,e=.5/uRes;vec3 c=vec3(0.);
+  for(int i=0;i<4;i++){vec2 v=u+e*vec2(i<2?-1.:1.,(i&1)==0?-1.:1.);vec3 a=texture(uA,v).rgb;vec4 m=texture(uB,v);m.rgb*=m.rgb*4.;a=mix(a,m.rgb/max(m.a,.02),m.a);
+    float l=max(a.r,max(a.g,a.b));c+=min(a,vec3(6.))*smoothstep(uK,uK+.9,l);}
+  o=vec4(c*.25,1.);}`;
+const BLUR = `#version 300 es
+precision highp float;uniform sampler2D uA;uniform vec2 uRes,uPx;out vec4 o;
+void main(){vec2 u=gl_FragCoord.xy/uRes;vec3 c=texture(uA,u).rgb*.196;float w[4]=float[4](.175,.121,.066,.040);
+  for(int i=0;i<4;i++){vec2 d=uPx*(float(i)*2.+1.4);c+=(texture(uA,u+d).rgb+texture(uA,u-d).rgb)*w[i];}o=vec4(c,1.);}`;
+// what the pointer has touched, slowly healing: r = pressed, g/b = direction
+const TRAIL = `#version 300 es
+precision highp float;uniform sampler2D uA;uniform vec2 uRes;uniform vec4 uL,uPx;uniform float uK,uHov;out vec4 o;
+void main(){vec2 u=gl_FragCoord.xy/uRes,a=vec2(uRes.x/uRes.y,1.);vec4 p=texture(uA,u);p.r=max(0.,p.r-uK*.10)*exp(-uK*.12);
+  vec2 q=(u-uPx.xy)*a,d=(uL.xy-uPx.xy)*a;float l=dot(d,d),t=l>1e-9?clamp(dot(q,d)/l,0.,1.):0.;float r=length(q-d*t);float s=exp(-r*r*2600.)*uHov*smoothstep(1e-8,4e-6,l);
+  p.r=max(p.r,s);o=vec4(p.r,0.,0.,1.);}`;
+const UNI = ['uRes', 'uBox', 'uT', 'uS', 'uV', 'uPlay', 'uBass', 'uMid', 'uHi', 'uBeat', 'uHit', 'uM', 'uHov', 'uL', 'uTap', 'uPh', 'uSc', 'uTy', 'uGrain', 'uA', 'uB', 'uK', 'uDir',
+  'uP0', 'uP1', 'uP2', 'uP3', 'uP4', 'uP5', 'uNm', 'uMe', 'uB1', 'uB2', 'uTr', 'uKick', 'uHat', 'uDt', 'uBuild', 'uSp', 'uPx', 'uFlip'];
+
+/** One library out of the poster files; `real` posters replace the older ones of the same name. */
+export function combine(a, b) {
+  if (!b) return a;
+  const pick = (f) => (p) => (p.real ? b : a)[f](p);
+  return { ...a, POSTERS: { ...a.POSTERS, ...b.POSTERS }, scene: pick('scene'), print: pick('print'), frag: b.frag, vert: b.vert };
+}
 
 /** Draws posters into a canvas. Knows nothing about the page: call draw() with the state you want to see. */
 export class Stage {
@@ -32,6 +72,7 @@ export class Stage {
     this.vao = gl.createVertexArray();
     this.blank = this.texture(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     this.melt = this.program(MELT);
+    this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); // both bring RGBA16F targets
   }
   texture(mip) {
     const gl = this.gl, t = gl.createTexture();
@@ -40,8 +81,8 @@ export class Stage {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     return t;
   }
-  program(frag) { // compiled in the background where the browser can; ready() tells when
-    const gl = this.gl, p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]].map(([k, s]) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); return x; });
+  program(frag, vert = VERT) { // compiled in the background where the browser can; ready() tells when
+    const gl = this.gl, p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]].map(([k, s]) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); return x; });
     gl.linkProgram(p);
     return { p, sh, u: null };
   }
@@ -68,6 +109,7 @@ export class Stage {
     if (!def) return null;
     x = { key, def, scene: this.program(this.lib.scene(def)), print: this.program(this.lib.print(def)), photo: null, type: null, typeW: 0, fontsOk: false, photoOk: !def.photo };
     this.posters.set(key, x);
+    if (def.real) this.loadReal(x);
     Promise.all(['grotesk', ...(def.fonts || [])].map((f) => this.font(f))).then(() => { x.fontsOk = true; x.typeW = 0; });
     if (def.photo) {
       const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
@@ -82,25 +124,89 @@ export class Stage {
     }
     return x;
   }
-  isReady(key) { const x = this.load(key); return !!x && x.fontsOk && x.photoOk && this.ready(x.scene) && this.ready(x.print) && this.ready(this.melt); }
+  /** Plates (sRGB pictures), 3D mesh and the extra programs of a `real` poster. */
+  loadReal(x) {
+    const gl = this.gl, def = x.def;
+    this.kit = this.kit || { down: this.program(DOWN), blur: this.program(BLUR), trail: this.program(TRAIL) };
+    x.plates = []; x.wait = def.plates.length;
+    def.plates.forEach((p, i) => {
+      const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
+      im.onload = async () => {
+        try { await im.decode(); } catch { /* draw it anyway */ }
+        const t = (x.plates[i] = this.texture(true)); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, p.data ? gl.RGBA8 : gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        if (p.wrap) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.generateMipmap(gl.TEXTURE_2D); x.wait--;
+      };
+      im.onerror = () => { x.dead = true; };
+      im.src = this.assets.photos[p.src];
+    });
+    if (def.bits) x.bits = this.program(this.lib.frag(def, def.bits.frag), this.lib.vert(def, def.bits.vert));
+    if (def.mesh) {
+      x.mesh = this.program(this.lib.frag(def, def.mesh.frag), this.lib.vert(def, def.mesh.vert)); x.wait++;
+      import(this.assets.meshes[def.mesh.src]).then((m) => Uint8Array.from(atob(m.default), (x) => x.charCodeAt(0)).buffer).then((b) => {
+        const [nv, ni] = new Uint32Array(b, 0, 2), p1 = 12 + nv * 6 + ((4 - ((nv * 6) % 4)) % 4), p2 = p1 + nv * 4, buf = (t, d) => { const o = gl.createBuffer(); gl.bindBuffer(t, o); gl.bufferData(t, d, gl.STATIC_DRAW); };
+        x.vao = gl.createVertexArray(); gl.bindVertexArray(x.vao);
+        buf(gl.ARRAY_BUFFER, new Int16Array(b, 12, nv * 3)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, true, 0, 0);
+        buf(gl.ARRAY_BUFFER, new Uint8Array(b, p1, nv * 4)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 4, 3);
+        buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(b, p2, ni)); gl.bindVertexArray(null); x.count = ni; x.wait--;
+      }).catch(() => { x.dead = true; });
+    }
+  }
+  isReady(key) {
+    const x = this.load(key); if (!x || x.dead || !x.fontsOk || !x.photoOk) return false;
+    const real = x.def.real, all = [x.scene, x.print, this.melt, ...(real ? [this.kit.down, this.kit.blur, this.kit.trail, x.mesh, x.bits].filter(Boolean) : [])].map((g) => this.ready(g)).every(Boolean);
+    if (!all) return false;
+    if (real && !x.wait && !x.relief && !x.busy) this.relief(x);
+    return !real || (!x.wait && !!x.relief);
+  }
+  /** Blows the headline up like a cushion: solves the shape of an inflated membrane over the letters and keeps its surface direction as a texture. */
+  async relief(x) {
+    x.busy = true;
+    const gl = this.gl, W = 1200, H = 675, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); this.sheet(x, g, W, H, false);
+    const px = g.getImageData(0, 0, W, H).data, m = new Float32Array(W * H), ch = x.def.reliefOf || [0]; for (let i = 0; i < m.length; i++) m[i] = Math.max(...ch.map((k) => px[i * 4 + k])) / 255;
+    let u = null, pw = 0, ph = 0;
+    for (const [q, n] of [[8, 60], [4, 40], [2, 24], [1, 14]]) {
+      await new Promise((r) => setTimeout(r)); // stay out of the way of scrolling
+      const w = W / q | 0, h = H / q | 0, a = new Float32Array(w * h), v = new Float32Array(w * h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0; for (let b = 0; b < q; b++) for (let d = 0; d < q; d++) s += m[(j * q + b) * W + i * q + d]; a[j * w + i] = s / (q * q); if (u) v[j * w + i] = u[Math.min(ph - 1, j >> 1) * pw + Math.min(pw - 1, i >> 1)]; }
+      for (let k = 0; k < n; k++) for (let j = 1; j < h - 1; j++) for (let i = 1 + ((j + k) & 1); i < w - 1; i++) { const p = j * w + i; if (a[p] < 0.5) { v[p] = 0; continue; } const z = (v[p - 1] + v[p + 1] + v[p - w] + v[p + w] + q * q) / 4; v[p] += (z - v[p]) * 1.7; if (v[p] < 0) v[p] = 0; }
+      u = v; pw = w; ph = h;
+    }
+    const out = new Float32Array(W * H * 2);
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const p = j * W + i, o = ((H - 1 - j) * W + i) * 2; if (u[p] <= 0) continue; const f = 1 / Math.sqrt(2 * u[p]), X = (u[p - 1] - u[p + 1]) * 0.5 * f, Y = (u[p + W] - u[p - W]) * 0.5 * f, l = 1 / Math.sqrt(1 + X * X + Y * Y); out[o] = X * l; out[o + 1] = Y * l; }
+    for (let k = 0; k < 3; k++) { // carry the direction a little over the edge, so nothing flickers along the outline
+      const q = out.slice(); for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const o = (j * W + i) * 2; if (q[o] || q[o + 1]) continue; let a = 0, b = 0, n = 0; for (const d of [-2, 2, -2 * W, 2 * W]) if (q[o + d] || q[o + d + 1]) { a += q[o + d]; b += q[o + d + 1]; n++; } if (n) { out[o] = a / n; out[o + 1] = b / n; } }
+    }
+    if (gl.isContextLost()) return;
+    const t = this.texture(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, W, H, 0, gl.RG, gl.FLOAT, out); x.relief = t; x.busy = false;
+  }
   resize(w, h) {
     w = Math.round(w); h = Math.round(h);
     if (this.canvas.width === w && this.canvas.height === h) return;
     this.canvas.width = w; this.canvas.height = h;
   }
-  target(name, w, h) {
+  target(name, w, h, hdr) {
     const gl = this.gl; let t = this.targets[name];
     if (t && t.w === w && t.h === h) return t;
     if (!t) t = this.targets[name] = { tex: this.texture(), fb: gl.createFramebuffer() };
     t.w = w; t.h = h;
-    gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindTexture(gl.TEXTURE_2D, t.tex); if (hdr && this.hdr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
     return t;
   }
   // The lettering: a 1600 x 900 sheet where red, green and blue are three separate printing plates.
   letter(x, w, small) {
     if (x.typeW === w && x.typeSm === small) return;
-    const gl = this.gl, c = document.createElement('canvas'), W = (c.width = w), H = (c.height = Math.round(w * 9 / 16)), g = c.getContext('2d');
+    const gl = this.gl, c = document.createElement('canvas'), W = (c.width = w), H = (c.height = Math.round(w * 9 / 16));
+    this.sheet(x, c.getContext('2d'), W, H, small);
+    if (!x.type) x.type = this.texture(true);
+    gl.bindTexture(gl.TEXTURE_2D, x.type);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D); x.typeW = w; x.typeSm = small;
+  }
+  sheet(x, g, W, H, small) {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.scale(W / 1600, H / 900); g.globalCompositeOperation = 'lighter';
     const ink = { r: '#f00', g: '#0f0', b: '#00f' };
     const set = (l, s, f, o) => { g.fillStyle = g.strokeStyle = ink[l]; g.font = `${s}px "${f}", "Arial Black", Arial, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; if ('letterSpacing' in g) g.letterSpacing = `${(o.track || 0) * s}px`; };
@@ -133,10 +239,6 @@ export class Stage {
       },
     };
     x.def.type(d);
-    if (!x.type) x.type = this.texture(true);
-    gl.bindTexture(gl.TEXTURE_2D, x.type);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.generateMipmap(gl.TEXTURE_2D); x.typeW = w; x.typeSm = small;
   }
   use(g, fb, w, h, s) {
     const gl = this.gl, u = g.u;
@@ -146,12 +248,53 @@ export class Stage {
     if (u.uBass) gl.uniform1f(u.uBass, s.bass); if (u.uMid) gl.uniform1f(u.uMid, s.mid); if (u.uHi) gl.uniform1f(u.uHi, s.hi);
     if (u.uBeat) gl.uniform1f(u.uBeat, s.beat); if (u.uHit) gl.uniform1f(u.uHit, s.hit); if (u.uM) gl.uniform2f(u.uM, s.mx, s.my);
     if (u.uHov) gl.uniform1f(u.uHov, s.hov); if (u.uL) gl.uniform4f(u.uL, s.lx, s.ly, s.vx, s.vy);
+    if (u.uKick) gl.uniform1f(u.uKick, s.kick || 0); if (u.uHat) gl.uniform1f(u.uHat, s.hat || 0); if (u.uDt) gl.uniform1f(u.uDt, s.dt ?? 1e3); if (u.uBuild) gl.uniform1f(u.uBuild, s.build || 0);
+    if (u.uSp) gl.uniform4f(u.uSp, s.spx || 0, s.spy || 0, s.svx || 0, s.svy || 0);
+  }
+  real(x, fb, s) {
+    const gl = this.gl, W = this.canvas.width, H = this.canvas.height, q = Math.max(0.5, Math.min(1, this.scale / Math.min(1, 1280 / W))), w = Math.round(W * q), h = Math.round(H * q), tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const plates = (g) => x.plates.forEach((t, i) => g.u[`uP${i}`] && this.bind(i, t, g.u[`uP${i}`]));
+    if (x.def.trail && x.trailT !== s.t) { // pointer marks
+      const a = this.target('trail0', 640, 360, true), b = this.target('trail1', 640, 360, true), src = this.odd ? b : a, dst = this.odd ? a : b; this.odd = !this.odd;
+      const g = this.kit.trail; this.use(g, dst.fb, 640, 360, s); this.bind(0, x.trailed ? src.tex : this.blank, g.u.uA); gl.uniform1f(g.u.uK, Math.min(0.1, Math.max(0, s.t - (x.trailT || 0)))); gl.uniform4f(g.u.uPx, x.px ?? s.lx, x.py ?? s.ly, 0, 0); tri();
+      x.px = s.lx; x.py = s.ly; x.trailT = s.t; x.trailed = true; x.trail = dst.tex;
+    }
+    const sc = this.target('real', w, h, true); this.use(x.scene, sc.fb, w, h, s); plates(x.scene); this.bind(9, x.trail || this.blank, x.scene.u.uTr); tri();
+    let me = this.blank;
+    if (x.mesh || x.bits) {
+      const ms = this.msaa(w, h), out = this.target('mesh', w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ms.fb); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (x.mesh) { this.use(x.mesh, ms.fb, w, h, s); plates(x.mesh); gl.bindVertexArray(x.vao); gl.drawElements(gl.TRIANGLES, x.count, gl.UNSIGNED_SHORT, 0); }
+      if (x.bits) { this.use(x.bits, ms.fb, w, h, s); plates(x.bits); gl.bindVertexArray(this.vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, x.def.bits.count); gl.disable(gl.BLEND); gl.depthMask(true); }
+      gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.vao);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, out.fb); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); me = out.tex;
+    }
+    // glow: a tight one and a wide one
+    const bw = Math.max(8, W >> 2), bh = Math.max(8, H >> 2), cw = Math.max(4, W >> 4), chh = Math.max(4, H >> 4), { down, blur } = this.kit;
+    const soft = (n, tex, tw, th, k) => {
+      const a = this.target(`${n}a`, tw, th, true), b = this.target(`${n}b`, tw, th, true);
+      this.use(down, a.fb, tw, th, s); this.bind(0, tex, down.u.uA); this.bind(1, k ? me : this.blank, down.u.uB); gl.uniform1f(down.u.uK, k ? x.def.glow ?? 0.8 : -1); tri();
+      [[1.4, 0], [0, 1.4]].forEach((d, i) => { this.use(blur, i ? a.fb : b.fb, tw, th, s); this.bind(0, i ? b.tex : a.tex, blur.u.uA); gl.uniform2f(blur.u.uPx, d[0] / tw, d[1] / th); tri(); });
+      return a.tex;
+    };
+    const b1 = soft('g1', sc.tex, bw, bh, true), b2 = soft('g2', b1, cw, chh, false), g = x.print;
+    this.use(g, fb, W, H, s); plates(g); this.bind(6, sc.tex, g.u.uSc); this.bind(7, x.type, g.u.uTy); this.bind(8, x.relief, g.u.uNm); this.bind(9, x.trail || this.blank, g.u.uTr); this.bind(10, me, g.u.uMe); this.bind(11, b1, g.u.uB1); this.bind(12, b2, g.u.uB2);
+    gl.uniform1f(g.u.uGrain, Math.min(1, 1280 / W * Math.max(1, s.dpr * .75))); tri();
+  }
+  msaa(w, h) {
+    const gl = this.gl; let t = this.targets.msaa; if (t && t.w === w && t.h === h) return t;
+    if (!t) t = this.targets.msaa = { fb: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
+    t.w = w; t.h = h; const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, t.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, t.c);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, t.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.d);
+    return t;
   }
   bind(unit, tex, loc) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); if (loc) gl.uniform1i(loc, unit); }
   poster(key, fb, s) {
     const gl = this.gl, x = this.load(key), W = this.canvas.width, H = this.canvas.height;
     gl.activeTexture(gl.TEXTURE0);
-    this.letter(x, Math.round(Math.min(W * this.box[2], 1920, this.max)), s.small);
+    this.letter(x, Math.round(Math.min(W * this.box[2], x.def.real ? 2560 : 1920, this.max)), s.small);
+    if (x.def.real) { this.real(x, fb, s); return; }
     const w = Math.max(16, Math.round(W * this.scale)), h = Math.max(9, Math.round(H * this.scale)), sc = this.target('scene', w, h);
     this.use(x.scene, sc.fb, w, h, s); this.bind(0, x.photo || this.blank, x.scene.u.uPh); gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.use(x.print, fb, W, H, s); this.bind(1, sc.tex, x.print.u.uSc); this.bind(2, x.type, x.print.u.uTy);
@@ -224,7 +367,9 @@ export async function start(root, cfg) {
   const N = items.length; if (!N) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let cur = 0, stage = null, lib = null, visible = false, raf = 0, last = 0, lastDraw = 0, active = 0;
-  const s = { t: 0, scroll: 0.5, speed: 0, play: 0, bass: 0, mid: 0, hi: 0, beat: 0, hit: 0, mx: 0, my: 0, hov: 0, lx: 0.5, ly: 0.5, vx: 0, vy: 0, small: false, dpr: 1 };
+  const s = { t: 0, scroll: 0.5, speed: 0, play: 0, bass: 0, mid: 0, hi: 0, beat: 0, hit: 0, mx: 0, my: 0, hov: 0, lx: 0.5, ly: 0.5, vx: 0, vy: 0, small: false, dpr: 1,
+    kick: 0, hat: 0, dt: 1e3, build: 0, spx: 0, spy: 0, svx: 0, svy: 0 }; // kick / hat: attacks only · dt: seconds since the drop · build: 0..1 on the way there · sp: pointer on a spring, sv: its speed
+  const slow3 = [0, 0, 0];
   let mx = 0, my = 0, over = false, scrollY0 = scrollY, vel = 0;
   const go = { to: -1, k: 0, dir: 1, goal: 0, drag: false }; // running change of poster
   let queued = 0, shown = 0; // shown: the track named under the poster (changes as soon as a change starts)
@@ -314,7 +459,7 @@ export async function start(root, cfg) {
   function size() {
     const a = sheet.getBoundingClientRect(), b = print.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     s.small = b.width < 620; s.dpr = dpr; if (!stage || !a.width || !a.height) return;
-    const W = Math.min(2240, a.width * dpr); stage.box = [(b.left - a.left) / a.width, (a.bottom - b.bottom) / a.height, b.width / a.width, b.height / a.height];
+    const W = Math.min(2560, a.width * dpr); stage.box = [(b.left - a.left) / a.width, (a.bottom - b.bottom) / a.height, b.width / a.width, b.height / a.height];
     stage.resize(W, W * a.height / a.width);
   }
   let slow = 0, quick = 0;
@@ -335,11 +480,15 @@ export async function start(root, cfg) {
     s.play += ((player.playing && !player.busy ? 1 : 0) - s.play) * Math.min(1, dt * 3.5);
     [s.bass, s.mid, s.hi] = still1 ? [0, 0, 0] : lv; s.beat += still1 ? 0 : dt * (s.bass * 2.4 + 0.25) * s.play;
     s.hit = still1 ? 0 : s.hit * Math.exp(-dt * 3.2);
+    lv.forEach((v, i) => { slow3[i] += (v - slow3[i]) * Math.min(1, dt * 5); });
+    s.kick = still1 ? 0 : Math.max(s.kick * Math.exp(-dt * 9), Math.min(1, Math.max(0, lv[0] - slow3[0]) * 2.6) * s.play); s.hat = still1 ? 0 : Math.max(s.hat * Math.exp(-dt * 16), Math.min(1, Math.max(0, lv[2] - slow3[2]) * 3) * s.play);
+    { const def = lib.POSTERS[items[shown].id], d = def && def.drop, on = d && player.playing && player.cur === items[shown], pt = on ? player.el.currentTime - d : 1e3; s.dt = on && pt >= 0 && !still1 ? pt : 1e3; const b = on && pt < 0 && !still1 ? Math.max(0, 1 + pt / Math.min(3, d)) : 0; s.build += (b * b - s.build) * Math.min(1, dt * (b ? 6 : 14)); }
     const r = sheet.getBoundingClientRect(), H = innerHeight; const target = Math.min(1, Math.max(0, (H - r.top) / (H + r.height)));
     s.scroll = still1 ? 0.5 : s.scroll + (target - s.scroll) * Math.min(1, dt * 9);
     const dy = scrollY - scrollY0; scrollY0 = scrollY; vel += (Math.max(-1, Math.min(1, dy / Math.max(gap, 8) / 3)) - vel) * Math.min(1, dt * 7); s.speed = still1 ? 0 : vel;
     const ease = Math.min(1, dt * 6), near = still1 ? 0 : 1;
     s.mx += (mx * near - s.mx) * ease; s.my += (my * near - s.my) * ease; s.hov += ((over ? near : 0) - s.hov) * Math.min(1, dt * 5);
+    for (let n = 0; n < 2; n++) { const q = dt / 2, hx = mx * near, hy = my * near; s.svx += ((hx - s.spx) * 60 - s.svx * 3.2) * q; s.svy += ((hy - s.spy) * 60 - s.svy * 3.2) * q; s.spx += s.svx * q; s.spy += s.svy * q; }
     // the lens trails the mouse a little; how far it trails is how hard it drags the picture
     const px = over ? (mx + 1) / 2 - s.lx : 0, py = over ? (my + 1) / 2 - s.ly : 0, pull = (v) => Math.max(-0.05, Math.min(0.05, v * 0.4)) * near;
     s.lx += px * Math.min(1, dt * 9); s.ly += py * Math.min(1, dt * 9); s.vx += (pull(px) - s.vx) * Math.min(1, dt * 10); s.vy += (pull(py) - s.vy) * Math.min(1, dt * 10);
@@ -363,7 +512,7 @@ export async function start(root, cfg) {
   player.el.addEventListener('timeupdate', progress);
 
   label(); progress();
-  try { lib = await import(cfg.posters); stage = new Stage(canvas, lib, cfg.assets); } catch (e) { console.info('[ultrapink] still posters only:', e.message); stage = null; }
+  try { lib = combine(await import(cfg.posters), cfg.real && await import(cfg.real)); stage = new Stage(canvas, lib, cfg.assets); } catch (e) { console.info('[ultrapink] still posters only:', e.message); stage = null; }
   if (stage) {
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage = null; root.classList.remove('is-live'); showStill(cur); });
     size(); stage.scale = base(); new ResizeObserver(() => { size(); if (stage) { stage.scale = Math.min(stage.cap || 1, base()); active = performance.now(); wake(); } }).observe(sheet);
