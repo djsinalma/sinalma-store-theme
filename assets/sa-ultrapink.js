@@ -457,15 +457,23 @@ export async function start(root, cfg) {
   // ---- drawing
   // The canvas fills the whole section, the 16:9 poster sits in the frame above the controls.
   function size() {
-    const a = sheet.getBoundingClientRect(), b = print.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const a = sheet.getBoundingClientRect(), b = print.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, a.width < 700 ? 3 : 2);
     s.small = b.width < 620; s.dpr = dpr; if (!stage || !a.width || !a.height) return;
     const W = Math.min(2560, a.width * dpr); stage.box = [(b.left - a.left) / a.width, (a.bottom - b.bottom) / a.height, b.width / a.width, b.height / a.height];
     stage.resize(W, W * a.height / a.width);
   }
-  let slow = 0, quick = 0;
-  function budget(dt) { // keep it fluid on weak graphics chips: draw the artwork smaller, the lettering stays sharp
-    if (dt > 26) { slow++; quick = 0; } else { quick++; slow = Math.max(0, slow - 0.5); }
-    if (slow > 14 && stage.scale > 0.35) { stage.scale = Math.max(0.35, stage.scale * 0.8); slow = 0; stage.cap = stage.scale; }
+  let slow = 0, quick = 0, avg = 16, limit = 26, trial = null;
+  // Keep it fluid on weak graphics chips: draw the artwork smaller, the lettering stays sharp. A display that is
+  // locked to 30 frames (battery saver) looks slow as well, so every cut is a trial: no gain, full size again.
+  function budget(dt) {
+    avg += (dt - avg) * 0.12;
+    if (trial) {
+      if (++trial.n < 24) return;
+      const helped = avg < trial.avg * 0.85; stage.scale = trial.scale * (helped ? 0.78 : 1); if (helped) stage.cap = stage.scale; else limit = Math.max(limit, trial.avg * 1.4);
+      trial = null; slow = quick = 0; return;
+    }
+    if (dt > limit) { slow++; quick = 0; } else { quick++; slow = Math.max(0, slow - 0.5); }
+    if (slow > 14 && stage.scale > 0.4 * base()) { trial = { n: 0, avg, scale: stage.scale }; stage.scale *= 0.6; }
     if (quick > 600 && stage.scale < Math.min(base(), (stage.cap || 1) * 1.1)) { stage.scale = Math.min(base(), stage.scale * 1.1); quick = 0; }
   }
   const base = () => Math.min(1, 1280 / Math.max(1, canvas.width));

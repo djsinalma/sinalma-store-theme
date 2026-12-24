@@ -68,20 +68,21 @@ const SMALLPRINT = 'c=mix(c,MILK,T(uv).g);';
 
 export const POSTERS = {
   // 01 ------------------------------------------------------------------------------------------
-  // A foil balloon (cloth simulation, real creases at the seam) hangs on the crane over the crowd and mirrors the whole evening.
+  // A foil balloon (cloth simulation, real creases at the seam) floats over the crowd and mirrors the whole evening; foil stars circle it.
   'want-u-so-badly': {
     real: true, drop: 6.44, aspect: 1.7917, grain: 0.022, sharp: 0.9, glow: 0.95,
     plates: [{ src: 'openair2' }, { src: 'env-openair', wrap: true }],
     type(d) { H(d, 'r', 'want u', 40, 318); H(d, 'r', 'so', 40, 538); H(d, 'r', 'badly', 40, 758); frame(d, '01', 'the album', 'next stop: your place'); },
     common: `
-const vec2 HOOK=vec2(.7128,.6615);const float SIZE=.265;
+const float SIZE=.292;
 float pulse(){float t=fract(uT*.95);return (exp(-t*8.)+.55*exp(-abs(t-.24)*13.))*(1.-uPlay)*.55+uPlay*(uKick*.9+uBass*.25)+uHit*.8+drop(1.8)*1.1;}
-float swing(){return .035*sin(uT*.8)*(1.+.7*uPlay)-uSp.z*.018-.03*uSp.x+.05*uHit*sin(uT*8.)+.08*drop(.8)*sin(uDt*7.);}
+float swing(){return .055*sin(uT*.7)*(1.+.7*uPlay)-uSp.z*.018-.03*uSp.x+.05*uHit*sin(uT*8.)+.08*drop(.8)*sin(uDt*7.);}
+vec2 heartAt(){return vec2(.742*PA,.475)+vec2(.010*sin(uT*.43),.012*sin(uT*.9)+.016*uKick*uPlay+.035*drop(1.1))+vec2(.010,.008)*uSp.xy;} // centre, in picture heights
 const vec3 SD=normalize(vec3(.72,.02,-.62)); // where the sun stands
 vec3 envi(vec3 r,float l){vec2 q=vec2(atan(r.x,-r.z)/6.28318+.5,asin(clamp(r.y,-1.,1.))/PI+.5);vec3 e=textureLod(uP1,q,l).rgb;return e*(1.+2.6*smoothstep(.45,1.,lum(e)));}`,
     scene: `
 vec4 scene(vec2 a,vec2 uv,vec2 p){
-  float b=pulse(),k=uKick*uPlay;vec2 u=(a-HOOK)/(1.012+.006*b*uPlay)+HOOK+vec2(.006,.004)*uSp.xy*vec2(1.,.6)+vec2(0.,(uS-.5)*.012);
+  float b=pulse(),k=uKick*uPlay;vec2 u=(a-vec2(.71,.66))/(1.012+.006*b*uPlay)+vec2(.71,.66)+vec2(.006,.004)*uSp.xy*vec2(1.,.6)+vec2(0.,(uS-.5)*.012);
   // the crowd jumps, the front rows higher than the back
   float row=smoothstep(.27,.02,u.y);float ph=u.x*21.+floor(u.x*9.)*1.7;
   u.y-=row*row*(.006*sin(uT*2.1+ph)+(.020*k+.010*uHit+.016*drop(1.))*(.55+.45*sin(ph*1.3)));u.x+=row*.0022*sin(uT*1.4+u.y*30.+u.x*14.);
@@ -103,9 +104,6 @@ vec4 scene(vec2 a,vec2 uv,vec2 p){
   // low sun behind the tower, wide warm air
   vec2 q=(a-vec2(.948,.534))*vec2(PA,1.);float sd=length(q),an=atan(q.y,q.x);
   c+=SUN*(exp(-sd*3.2)*.16+exp(-sd*9.)*.35)*(1.+.8*k+2.5*drop(1.2))*(1.-.6*uBuild)*(.8+.2*sin(an*9.+uT*.2)*sin(an*5.-uT*.13));
-  // steel cables from the hook to the notch of the heart
-  float sw=swing();for(int i=0;i<2;i++){float f_=float(i)*2.-1.;vec2 A=HOOK*vec2(PA,1.),Q=a*vec2(PA,1.)-A,E=rot(sw)*vec2(f_*.012,-.135);float h=sat(dot(Q,E)/dot(E,E));float d=length(Q-E*h);
-    c=mix(c,vec3(.010,.007,.006),smoothstep(.0021,.0009,d));c+=SUN*.25*smoothstep(.0012,.0,abs(d-.0012))*step(0.,Q.x-E.x*h)*step(.001,h)*step(h,.999);}
   return vec4(c,0.);}`,
     mesh: {
       src: 'heart',
@@ -118,7 +116,7 @@ void main(){float b=pulse();vec3 p=aP,n=normalize(aN);
   float br=1.+.050*b-.04*uBuild+.010*uBuild*sin(uT*46.);p*=vec3(br*(1.+.012*b),br*(1.-.010*b),1.+.16*b-.10*uBuild);n=normalize(n/vec3(1.,1.,1.+.16*b));
   p+=n*.010*sin(p.y*14.-uT*3.)*uBass*uPlay;
   p=Y*(X*p);n=Y*(X*n);
-  float sw=swing();vec2 c=HOOK*vec2(PA,1.)+rot(sw)*vec2(0.,-.115-SIZE*.70);
+  float sw=swing();vec2 c=heartAt();
   vec2 cur=(art(uL.xy*uRes))*vec2(PA,1.)-c;vec2 e=p.xy*SIZE-cur;float dent=exp(-dot(e,e)*260.)*uHov*smoothstep(0.,.5,n.z);p.z-=dent*.16;n=normalize(n+vec3(e*18.*dent,0.));
   p.xy=rot(sw)*p.xy;n.xy=rot(sw)*n.xy;
   float z=3.4/(3.4-p.z*.9);vec2 s=(c+p.xy*SIZE*z)/vec2(PA,1.);vec2 nd=unart(s)/uRes*2.-1.;
@@ -151,8 +149,22 @@ void main(){float i=float(gl_InstanceID),a=h11(i*1.7+.3),b=h11(i*2.9+7.),c=h11(i
 void main(){vec2 d=1.-abs(vQ);float e=min(d.x,d.y);float a=mix(1.,smoothstep(0.,.75,e),smoothstep(0.,.2,vB))*mix(1.,.62,vB);o=vec4(sqrt(min(vC,4.)*.25)*a,a);}`,
     },
     print: `
+// 26 four-pointed foil stars on tilted orbits: the kick throws them outwards, the hi-hat makes them flash, the drop is a burst
+void stars(inout vec3 c,vec2 q,bool front,float b){
+  for(int i=0;i<26;i++){float f=float(i),h=h11(f*7.7+1.),k=h11(f*3.1+4.),w=uT*(.26+.20*h)+f*2.399+uBeat*.30;float dep=sin(w);if((dep>0.)!=front)continue;
+    float R=(.255+.115*k)*(1.+.13*uKick*uPlay+.10*b+.16*uHit)+.42*drop(1.7)*(.4+h);vec2 o=vec2(cos(w)*R*1.06,(k-.5)*.60+dep*.05*(h-.5)+.018*sin(w*1.7+f))*(1.+vec2(.0,.5)*drop(1.7));
+    float tw=.5+.5*sin(uT*(1.6+1.9*h)+f*4.),fl=pow(tw,6.)*(.35+.65*(1.-uPlay))+uHat*uPlay*step(.45,h11(f+floor(uBeat*2.)));
+    float z=(.017+.036*h*h)*(1.+.28*dep)*(.72+.28*tw)*(1.+.55*uKick*uPlay*k+.35*uHit+.5*drop(1.5)-.25*uBuild);
+    vec2 g=q-o;float d2=dot(g,g);if(d2>z*z*9.)continue;g/=z;
+    vec3 tint=h>.66?vec3(1.,.13,.04):k>.55?vec3(.98,.03,.24):vec3(1.,.66,.80);
+    c+=tint*(exp(-d2/(z*z)*2.2)*.10+exp(-d2/(z*z)*.7)*.03)*(.5+2.2*fl);
+    float yaw=.75*sin(uT*(.8+h)+f*1.7)+3.*drop(1.),cy=cos(yaw);g*=rot(.22*sin(uT*.7+f)+.3*uSp.x);g.x/=max(abs(cy),.30);
+    vec2 e=abs(g)+1e-4;float v=pow(e.x,.56)+pow(e.y,.56)-1.;float px=1.6/(PH()*z);vec2 gr=vec2(pow(max(e.x,.02),-.44),pow(max(e.y,.02),-.44))*.56;float al=smoothstep(px*.75,-px*.75,v/length(gr));if(al<=0.)continue;
+    vec3 n=normalize(vec3(sign(g)*normalize(gr)*.62,.78));n=vec3(n.x*cy+n.z*sin(yaw),n.y,-n.x*sin(yaw)+n.z*cy);if(n.z<0.)n=-n;vec3 r=reflect(vec3(0.,0.,-1.),n);
+    vec3 e_=envi(r,3.);float sp=pow(sat(dot(r,SD)),24.),s2=pow(sat(dot(r,normalize(vec3(-.45,.60,.66)))),18.);
+    vec3 k_=e_*tint*1.7+tint*.05+vec3(1.,.66,.45)*sp*5.+vec3(1.,.90,.94)*s2*1.5;k_*=(1.-.45*uBuild);k_+=mix(tint,vec3(1.),.6)*fl*(.35+1.1*exp(-length(g)*3.));c=mix(c,k_,al);}}
 vec3 print(vec2 g,vec2 uv,vec2 p){
-  vec4 s=SC(g),m=ME(g);vec3 c=s.rgb;float b=pulse();
+  vec4 s=SC(g),m=ME(g);vec3 c=s.rgb;float b=pulse();vec2 hq=art(gl_FragCoord.xy)*vec2(PA,1.)-heartAt();
   // headline: white lacquer on hot pink sides, lit by the low sun on the right
   vec2 u=uv;u.x+=.0016*sin(uv.y*9.+uT*1.7)*uBass*uPlay;vec2 d=vec2(-.0085,-.0105)+vec2(-.0065,-.005)*uSp.xy;d*=1.+.55*b*uPlay+.7*uHit+1.1*drop(2.);
   float sh=TL(u-d*1.5+vec2(.004,.010),4.2);c*=1.-.42*sh;
@@ -163,7 +175,7 @@ vec3 print(vec2 g,vec2 uv,vec2 p){
   float fr=.05+.75*pow(1.-sat(N.z),3.);f=mix(f,envi(normalize(r),3.2)*1.1,fr*.55);f+=vec3(1.,.93,.88)*pow(sat(dot(normalize(r),L)),70.)*1.1+vec3(.75,.86,1.)*pow(sat(dot(normalize(r),normalize(vec3(-.5,.75,.45)))),40.)*.45;
   f*=1.-.45*uBuild;c=mix(c,f,t);
   // balloon and confetti hang in front
-  c=mix(c,m.rgb/max(m.a,.01),m.a);
+  if(dot(hq,hq)<.9)stars(c,hq,false,b);c=mix(c,m.rgb/max(m.a,.01),m.a);if(dot(hq,hq)<.9)stars(c,hq,true,b);
   c+=GL(g,.10,.16)*vec3(1.,.86,.88)*(1.+.7*b*uPlay)+SUN*drop(3.5)*.28;
   float v=length((g-.5)*vec2(.9,.8));c*=1.-.42*smoothstep(.30,.78,v);c*=1.-.35*smoothstep(.87,1.,uv.y)*smoothstep(1.6,.2,abs(p.x-1.6))*.0;
   c=mix(c,c*vec3(1.05,.985,1.03),.8);${SMALLPRINT}return c;}`,
@@ -179,6 +191,7 @@ vec3 print(vec2 g,vec2 uv,vec2 p){
     common: `
 const vec2 ORB=vec2(.5041,.6452);const float OR=.2763; // centre in picture coordinates, radius in picture heights
 const vec4 PATCH=vec4(.34,.20,.16,.33);const vec2 FOOT=vec2(.4187,.2268);
+float LD(){return max(0.,log2(2816./(PH()*PA))-.3);} // picture level, set by hand: automatic levels break at the borders of the cut-out
 float orbD(vec2 a){return length((a-ORB)*vec2(PA,1.))/OR;}
 float glow(){return 1.+.16*sin(uT*.7)*(1.-uPlay)+(.75*uKick+.35*uBass)*uPlay+.5*uHit+1.0*drop(.9)-.72*uBuild;}`,
     scene: `
@@ -201,7 +214,7 @@ vec4 scene(vec2 a,vec2 uv,vec2 p){
   vec3 c=beach(u+du);
   // where he stands in the picture the beach behind him was rendered separately
   {vec2 cu=(u+du-PATCH.xy)/PATCH.zw,k=cu;if(min(k.x,k.y)>0.&&max(k.x,k.y)<1.){float edge=smoothstep(0.,.06,k.x)*smoothstep(1.,.94,k.x)*smoothstep(0.,.05,k.y)*smoothstep(1.,.95,k.y);
-    vec3 cl=mixl(dec(texture(uP4,vec2(cu.x,(cu.y+2.)/3.)).rgb),dec(texture(uP4,vec2(cu.x,(cu.y+1.)/3.)).rgb),dec(texture(uP4,vec2(cu.x,cu.y/3.)).rgb));c=mix(c,cl,smoothstep(.01,.12,max(textureLod(uP5,k,2.5).r,textureLod(uP5,k,4.).r))*edge);}}
+    vec3 cl=mixl(dec(textureLod(uP4,vec2(cu.x,(cu.y+2.)/3.),LD()).rgb),dec(textureLod(uP4,vec2(cu.x,(cu.y+1.)/3.),LD()).rgb),dec(textureLod(uP4,vec2(cu.x,cu.y/3.),LD()).rgb));c=mix(c,cl,smoothstep(.01,.12,max(textureLod(uP5,k,2.5).r,textureLod(uP5,k,4.).r))*edge);}}
   // sun and ball glitter on the wave tops
   if(sea>.02){float ln=exp(-pow((u.x-ORB.x)/(.055+(hor-u.y)*.55),2.));float gl=0.;vec3 gc=vec3(0.);for(int i=0;i<2;i++){float f=float(i),z=1./max(hor-u.y,.002);vec2 q=vec2((u.x-.5)*(330.+190.*f)+f*7.3,z*(1.5+.9*f)+uT*.10);vec2 id=floor(q),r=fract(q)-.5-(vec2(h21(id+1.7),h21(id+6.1))-.5)*.5;
       float t_=pow(.5+.5*sin(uT*(1.6+3.6*h21(id))+h21(id+3.)*40.),10.),s_=exp(-r.x*r.x*(26.+50.*h21(id+2.))-r.y*r.y*70.);gc+=mix(vec3(1.,.32,.06),vec3(1.,.74,.38),h21(id+9.))*t_*s_*step(.62,h21(id+5.));}
@@ -219,9 +232,9 @@ vec4 scene(vec2 a,vec2 uv,vec2 p){
     w.x-=(.018*sin(bt)*sin(h*2.6)+.012*sin(bt+.9)*h*h)*amp;float arm=smoothstep(.030,.085,abs(w.x+.005))*smoothstep(.15,.20,w.y);w.y-=arm*(.013*sin(bt*2.+sign(w.x)*.8)+.004)*amp*smoothstep(.03,.12,abs(w.x));
     vec2 v=FOOT+w/vec2(PA,1.);vec2 k=(u-PATCH.xy)/PATCH.zw;float in_=step(0.,k.x)*step(k.x,1.)*step(0.,k.y)*step(k.y,1.);
     if(in_>.5){
-      vec2 kv=(v-PATCH.xy)/PATCH.zw;float m1=texture(uP5,kv).r;pm=smoothstep(.35,.75,m1);
+      vec2 kv=(v-PATCH.xy)/PATCH.zw;float m1=textureLod(uP5,kv,LD()).r;pm=smoothstep(.35,.75,m1);
       
-      c=mix(c,beach(v)*(1.+.15*uKick*uPlay),pm);}}
+      c=mix(c,mixl(dec(textureLod(uP0,v,LD()).rgb),dec(textureLod(uP1,v,LD()).rgb),dec(textureLod(uP2,v,LD()).rgb))*(1.+.15*uKick*uPlay),pm);}}
   // wind carries sand off the crests, harder with the bass and when the pointer whips across
   {float wd=uT*.55+uBeat*.35+uSp.x*.25;float sp=.25+.75*uPlay*(.4+uBass)+min(1.,abs(uSp.z)*.12)+2.2*drop(.55);
     float n=fbm(vec2(a.x*7.-wd*2.2,a.y*34.+2.*fbm(vec2(a.x*4.-wd,a.y*8.))));float veil=smoothstep(.50,.86,n)*smoothstep(.45,.30,a.y)*smoothstep(-.02,.10,a.y);
