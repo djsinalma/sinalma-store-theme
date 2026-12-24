@@ -5,12 +5,13 @@
 // Live inputs in every shader:
 //   uBox the 16:9 sheet inside the canvas (x, y, width, height, 0..1): lettering stays inside it, the artwork runs on to the canvas edges
 //   uT time · uS page scroll 0..1 (0.5 = poster centred) · uV scroll speed -1..1 · uM pointer -1..1
+//   uHov 0..1 a mouse is over the poster (artwork leans towards it, lettering leans the other way) · uL where it is (canvas 0..1) and how fast it moves
 //   uPlay 0..1 song is playing · uBass/uMid/uHi music levels · uBeat music-driven clock · uHit tap impulse 1 -> 0
 // Type layers: texture channels r (headline), g and b (secondary), each 0..1.
 
 const COMMON = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform vec4 uBox; uniform float uT,uS,uV,uPlay,uBass,uMid,uHi,uBeat,uHit; uniform vec2 uM,uTap;
+uniform vec2 uRes; uniform vec4 uBox; uniform float uT,uS,uV,uPlay,uBass,uMid,uHi,uBeat,uHit; uniform vec2 uM,uTap; uniform float uHov; uniform vec4 uL;
 uniform sampler2D uPh; out vec4 o;
 const vec3 INK=vec3(.071), PINK=vec3(.988,.016,.549), HOT=vec3(1.,.22,.66), ROSE=vec3(1.,.62,.84), MILK=vec3(.985,.945,.965),
   WINE=vec3(.36,.0,.20), GREY=vec3(.537), CYAN=vec3(0.,.878,1.);
@@ -68,8 +69,9 @@ vec3 nrm(vec3 p){vec2 e=vec2(1,-1)*.0015;return normalize(e.xyy*map(p+e.xyy)+e.y
 float occ(vec3 p,vec3 n){float a=0.;for(int i=1;i<5;i++){float h=.05*float(i);a+=(h-map(p+n*h))/float(i);}return sat(1.-a*3.2);}
 float march(vec3 ro,vec3 rd,float t){for(int i=0;i<${steps};i++){float d=map(ro+rd*t);if(d<.0012*t)return t;t+=d*${k};if(t>${far})break;}return -1.;}
 `;
+// Under the mouse the artwork comes a little closer and slides along; the zoom keeps its edges outside the canvas. Without a mouse nothing changes.
 const SCENE_MAIN = `
-void main(){vec2 uv=(gl_FragCoord.xy/uRes-uBox.xy)/uBox.zw,p=(uv*2.-1.)*vec2(1.77778,1.);o=scene(p,uv);}`;
+void main(){vec2 g=(gl_FragCoord.xy/uRes-.5)/(1.+.05*uHov)+.5-.022*uM*uHov;vec2 uv=(g-uBox.xy)/uBox.zw,p=(uv*2.-1.)*vec2(1.77778,1.);o=scene(p,uv);}`;
 const PRINT_HEAD = `
 uniform sampler2D uSc,uTy; uniform float uGrain;
 vec4 S0(vec2 u){return texture(uSc,clamp(uBox.xy+u*uBox.zw,.001,.999));}
@@ -78,11 +80,13 @@ vec4 S(vec2 u){vec2 t=1./vec2(textureSize(uSc,0))/uBox.zw;vec3 w=vec3(.3,.55,.15
   float lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d)));if(hi-lo<.06)return M;
   vec2 v=vec2(-((a+b)-(c+d)),(a+c)-(b+d));v=clamp(v/(min(abs(v.x),abs(v.y))+max((a+b+c+d)*.03,.008)),-6.,6.)*t;
   vec4 A=.5*(S0(u-v*.1667)+S0(u+v*.1667)),B=A*.5+.25*(S0(u-v*.5)+S0(u+v*.5));float l=dot(B.rgb,w);return l<lo||l>hi?A:B;}
-vec3 T(vec2 u){vec2 a=step(0.,u)*step(u,vec2(1.));return texture(uTy,u).rgb*a.x*a.y;}
+vec3 T(vec2 u){u+=vec2(.008,.010)*uM*uHov;vec2 a=step(0.,u)*step(u,vec2(1.));return texture(uTy,u).rgb*a.x*a.y;}
 float R(vec2 u){return T(u).r;}
 `;
 const PRINT_MAIN = `
-void main(){vec2 uv=(gl_FragCoord.xy/uRes-uBox.xy)/uBox.zw,p=(uv*2.-1.)*vec2(1.77778,1.);
+void main(){vec2 g0=gl_FragCoord.xy/uRes,d=(g0-uL.xy)*vec2(uRes.x/uRes.y,1.);float lens=exp(-dot(d,d)*16.);
+  g0-=lens*(uL.zw+(g0-uL.xy)*.14*uHov); // liquid lens: swells under the mouse and is dragged along with it
+  vec2 uv=(g0-uBox.xy)/uBox.zw,p=(uv*2.-1.)*vec2(1.77778,1.);
   vec3 c=print(uv,p);
   float l=dot(c,vec3(.3,.6,.1)), g=h21(gl_FragCoord.xy*uGrain+fract(floor(uT*14.)*.137)*913.)-.5;
   float g2=ns(gl_FragCoord.xy*uGrain*.55+floor(uT*14.)*7.3)-.5;

@@ -18,7 +18,7 @@ void main(){vec2 u=gl_FragCoord.xy/uRes;float x=uDir>0.?1.-u.x:u.x;
   vec3 a=texture(uA,clamp(u+s,.001,.999)).rgb,b=texture(uB,clamp(u-s*.7,.001,.999)).rgb;
   vec3 c=mix(a,b,smoothstep(-.006,.006,d));c+=vec3(.988,.016,.549)*exp(-abs(d)*38.)*sin(uK*3.14159)*1.1;
   o=vec4(c,1.);}`;
-const UNI = ['uRes', 'uBox', 'uT', 'uS', 'uV', 'uPlay', 'uBass', 'uMid', 'uHi', 'uBeat', 'uHit', 'uM', 'uTap', 'uPh', 'uSc', 'uTy', 'uGrain', 'uA', 'uB', 'uK', 'uDir'];
+const UNI = ['uRes', 'uBox', 'uT', 'uS', 'uV', 'uPlay', 'uBass', 'uMid', 'uHi', 'uBeat', 'uHit', 'uM', 'uHov', 'uL', 'uTap', 'uPh', 'uSc', 'uTy', 'uGrain', 'uA', 'uB', 'uK', 'uDir'];
 
 /** Draws posters into a canvas. Knows nothing about the page: call draw() with the state you want to see. */
 export class Stage {
@@ -145,6 +145,7 @@ export class Stage {
     if (u.uS) gl.uniform1f(u.uS, s.scroll); if (u.uV) gl.uniform1f(u.uV, s.speed); if (u.uPlay) gl.uniform1f(u.uPlay, s.play);
     if (u.uBass) gl.uniform1f(u.uBass, s.bass); if (u.uMid) gl.uniform1f(u.uMid, s.mid); if (u.uHi) gl.uniform1f(u.uHi, s.hi);
     if (u.uBeat) gl.uniform1f(u.uBeat, s.beat); if (u.uHit) gl.uniform1f(u.uHit, s.hit); if (u.uM) gl.uniform2f(u.uM, s.mx, s.my);
+    if (u.uHov) gl.uniform1f(u.uHov, s.hov); if (u.uL) gl.uniform4f(u.uL, s.lx, s.ly, s.vx, s.vy);
   }
   bind(unit, tex, loc) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); if (loc) gl.uniform1i(loc, unit); }
   poster(key, fb, s) {
@@ -156,7 +157,7 @@ export class Stage {
     this.use(x.print, fb, W, H, s); this.bind(1, sc.tex, x.print.u.uSc); this.bind(2, x.type, x.print.u.uTy);
     gl.uniform1f(x.print.u.uGrain, Math.min(1, 1280 / W * Math.max(1, s.dpr * .75))); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  /** s: { t, scroll, speed, play, bass, mid, hi, beat, hit, mx, my, small, dpr }; to + k (0..1) + dir: melting into another poster. */
+  /** s: { t, scroll, speed, play, bass, mid, hi, beat, hit, mx, my, hov, lx, ly, vx, vy, small, dpr }; to + k (0..1) + dir: melting into another poster. */
   draw(key, s, to, k = 0, dir = 1) {
     const gl = this.gl, W = this.canvas.width, H = this.canvas.height;
     gl.bindVertexArray(this.vao); gl.disable(gl.BLEND);
@@ -223,8 +224,8 @@ export async function start(root, cfg) {
   const N = items.length; if (!N) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let cur = 0, stage = null, lib = null, visible = false, raf = 0, last = 0, lastDraw = 0, active = 0;
-  const s = { t: 0, scroll: 0.5, speed: 0, play: 0, bass: 0, mid: 0, hi: 0, beat: 0, hit: 0, mx: 0, my: 0, small: false, dpr: 1 };
-  let mx = 0, my = 0, scrollY0 = scrollY, vel = 0;
+  const s = { t: 0, scroll: 0.5, speed: 0, play: 0, bass: 0, mid: 0, hi: 0, beat: 0, hit: 0, mx: 0, my: 0, hov: 0, lx: 0.5, ly: 0.5, vx: 0, vy: 0, small: false, dpr: 1 };
+  let mx = 0, my = 0, over = false, scrollY0 = scrollY, vel = 0;
   const go = { to: -1, k: 0, dir: 1, goal: 0, drag: false }; // running change of poster
   let queued = 0, shown = 0; // shown: the track named under the poster (changes as soon as a change starts)
 
@@ -268,6 +269,7 @@ export async function start(root, cfg) {
   sheet.addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('button')) return; down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, moved: false }; });
   sheet.addEventListener('pointermove', (e) => {
     const r = sheet.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 2 - 1; my = 1 - ((e.clientY - r.top) / r.height) * 2; active = performance.now(); wake();
+    if (e.pointerType !== 'touch') { if (!over && s.hov < 0.05) { s.lx = (mx + 1) / 2; s.ly = (my + 1) / 2; } over = true; }
     if (!down || e.pointerId !== down.id) return;
     const dx = e.clientX - down.x;
     if (!down.moved && Math.abs(dx) > 10) { down.moved = true; try { sheet.setPointerCapture(e.pointerId); } catch { /* gone */ } }
@@ -281,7 +283,7 @@ export async function start(root, cfg) {
     if (go.drag) { if (yes) jump(go.to, go.dir, player.playing); else { go.drag = false; go.goal = 0; } wake(); } else if (yes) step(dx < 0 ? 1 : -1);
   };
   sheet.addEventListener('pointerup', (e) => up(e, false)); sheet.addEventListener('pointercancel', (e) => up(e, true));
-  sheet.addEventListener('pointerleave', () => { mx = my = 0; });
+  sheet.addEventListener('pointerleave', () => { mx = my = 0; over = false; active = performance.now(); wake(); });
   root.querySelectorAll('[data-up-play]').forEach((b) => b.addEventListener('click', toggle));
   // tapping while a change runs acts on the poster that is coming in
   const arrow = (d) => () => { if (go.to >= 0) queued = d; else step(d); };
@@ -336,7 +338,11 @@ export async function start(root, cfg) {
     const r = sheet.getBoundingClientRect(), H = innerHeight; const target = Math.min(1, Math.max(0, (H - r.top) / (H + r.height)));
     s.scroll = still1 ? 0.5 : s.scroll + (target - s.scroll) * Math.min(1, dt * 9);
     const dy = scrollY - scrollY0; scrollY0 = scrollY; vel += (Math.max(-1, Math.min(1, dy / Math.max(gap, 8) / 3)) - vel) * Math.min(1, dt * 7); s.speed = still1 ? 0 : vel;
-    s.mx += (mx - s.mx) * Math.min(1, dt * 4); s.my += (my - s.my) * Math.min(1, dt * 4);
+    const ease = Math.min(1, dt * 6), near = still1 ? 0 : 1;
+    s.mx += (mx * near - s.mx) * ease; s.my += (my * near - s.my) * ease; s.hov += ((over ? near : 0) - s.hov) * Math.min(1, dt * 5);
+    // the lens trails the mouse a little; how far it trails is how hard it drags the picture
+    const px = over ? (mx + 1) / 2 - s.lx : 0, py = over ? (my + 1) / 2 - s.ly : 0, pull = (v) => Math.max(-0.05, Math.min(0.05, v * 0.4)) * near;
+    s.lx += px * Math.min(1, dt * 9); s.ly += py * Math.min(1, dt * 9); s.vx += (pull(px) - s.vx) * Math.min(1, dt * 10); s.vy += (pull(py) - s.vy) * Math.min(1, dt * 10);
     if (go.to >= 0 && !go.drag) {
       if (go.goal === 1 && !canDraw(go.to)) { if (!go.wait) go.wait = now; if (now - go.wait > 2500) { go.wait = 0; showStill(go.to); root.classList.remove('is-live'); settle(go.to); } }
       else { go.wait = 0; go.k += (go.goal ? 1 : -1.6) * dt / 0.85; if (go.k >= 1) settle(go.to); else if (go.k <= 0) { go.to = -1; go.k = 0; } }
