@@ -35,6 +35,8 @@
               <img class="sa-game__mark" src="{{ 'sa-paradice-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="751" height="291" loading="lazy">
             {%- elsif block.settings.slug == 'pick-your-sin' -%}
               <img class="sa-game__mark sa-game__mark--tall" src="{{ 'sa-pickyoursin-logo.png' | asset_url }}" alt="{{ block.settings.title | escape }}" width="718" height="543" loading="lazy">
+            {%- elsif block.settings.slug == 'glitter-gladiator' -%}
+              <img class="sa-game__mark sa-game__mark--tall" src="{{ 'sa-glittergladiator-logo.png' | asset_url }}" alt="{{ block.settings.title | escape }}" width="900" height="601" loading="lazy">
             {%- elsif block.settings.slug == 'sinners-cup' -%}
               <img class="sa-game__mark" src="{{ 'sa-sinnerscup-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="430" loading="lazy">
             {%- else -%}
@@ -71,7 +73,7 @@
         <a class="sa-games__full sa-pixel" data-sa-games-full href="#" target="_blank" rel="noopener">fullscreen</a>
       </div>
       <div class="sa-games__frame-wrap">
-        <iframe class="sa-games__frame" data-sa-games-frame title="Game" allow="clipboard-write; web-share; fullscreen" loading="lazy"></iframe>
+        <iframe class="sa-games__frame" data-sa-games-frame title="Game" allow="clipboard-write; web-share; fullscreen; gamepad" loading="lazy"></iframe>
       </div>
     </div>
   </div>
