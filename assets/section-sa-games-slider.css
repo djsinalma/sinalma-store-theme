@@ -150,3 +150,17 @@
 @media (prefers-reduced-motion: reduce) {
   .sa-gslide__slide--shots .sa-gslide__img, .sa-gslide__slide--shots .sa-gslide__bg::after { animation: none; }
 }
+
+/* A phone held sideways in front of two upright ones (screenshot name ends in -wide, second of three) */
+.sa-gslide__phones:has(.sa-gslide__phone--wide) { --sa-ph: clamp(13rem, 11.5vw, 20rem); display: grid; grid-template-columns: var(--sa-ph) var(--sa-ph); gap: calc(var(--sa-ph) * 0.34); justify-content: center; padding-bottom: calc(var(--sa-ph) * 0.35); }
+.sa-gslide__phones:has(.sa-gslide__phone--wide) .sa-gslide__phone:not(.sa-gslide__phone--wide) { width: var(--sa-ph); translate: none; grid-row: 1; }
+.sa-gslide__phones:has(.sa-gslide__phone--wide) .sa-gslide__phone:nth-child(1) { rotate: -7deg; }
+.sa-gslide__phones:has(.sa-gslide__phone--wide) .sa-gslide__phone:nth-child(3) { rotate: 7deg; }
+.sa-gslide__phones .sa-gslide__phone--wide { position: absolute; left: 50%; bottom: 0; width: calc(var(--sa-ph) * 2.35); aspect-ratio: 1169 / 540; translate: -50% 0; scale: 1; }
+.sa-gslide__phone--wide::after { top: 50%; left: 1.3rem; width: 0.9rem; height: 26%; translate: 0 -50%; }
+@media screen and (max-width: 1199px) {
+  .sa-gslide__phones:has(.sa-gslide__phone--wide) { --sa-ph: clamp(11rem, 27vw, 15rem); }
+  .sa-gslide__slide:has(.sa-gslide__phone--wide) { min-height: 98rem; }
+  .sa-gslide__phone--wide::after { top: 50%; left: 0.9rem; width: 0.6rem; height: 26%; }
+}
+@media screen and (max-width: 749px) { .sa-gslide__slide:has(.sa-gslide__phone--wide) { min-height: 88rem; } }

@@ -434,6 +434,43 @@
         "spotlight_soon_title": "born to sin",
         "spotlight_soon_label": "dropping soon"
       }
+    },
+    "glitter_gladiator_hero": {
+      "type": "sa-games-slider",
+      "blocks": {
+        "glitter-gladiator": {
+          "type": "game",
+          "settings": {
+            "title": "Glitter Gladiator",
+            "slug": "glitter-gladiator",
+            "tagline": "",
+            "description": "Jump and run through Berlin as Sin Alma. Queue for the clubs, ride the U-Bahn, dodge the bouncer and shoot glitter at everything that gets in your way. A black cat runs with you.",
+            "meta": "1 player · 29 stops · phone, computer, gamepad",
+            "logo_asset": "sa-glittergladiator-logo.png",
+            "bg_asset": "glitter-gladiator-church",
+            "focus": "60% 60%",
+            "url": "",
+            "button_label": "insert coin · play",
+            "shots": "sa-glittergladiator-shot-1.webp, sa-glittergladiator-shot-2-wide.webp, sa-glittergladiator-shot-3.webp"
+          }
+        }
+      },
+      "block_order": [
+        "glitter-gladiator"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "all_label": "all games",
+        "all_url": "/pages/games",
+        "only_on_handles": "",
+        "all_in_slide": true,
+        "flush": true,
+        "interval": 7,
+        "color_scheme": "scheme-1",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
     }
   },
   "order": [
@@ -445,6 +482,7 @@
     "vault",
     "games_slider",
     "ticker_2",
-    "mainsite"
+    "mainsite",
+    "glitter_gladiator_hero"
   ]
 }
