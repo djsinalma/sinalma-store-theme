@@ -7,10 +7,10 @@
   <div class="page-width section-{{ section.id }}-padding">
     <div class="sa-tracks__head">
       {%- if section.settings.eyebrow != blank -%}
-        <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>
       {%- endif -%}
       {%- if section.settings.heading != blank -%}
-        <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+        <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>
       {%- endif -%}
     </div>
 
@@ -45,13 +45,13 @@
             </span>
             <span class="sa-track__body">
               {%- if block.settings.badge != blank -%}
-                <span class="badge sa-track__badge">{{ block.settings.badge | escape }}</span>
+                <span class="badge sa-track__badge">{% render 'sa-t', s: block.settings.badge %}</span>
               {%- endif -%}
-              <span class="sa-track__title h2">{{ block.settings.title | escape }}</span>
+              <span class="sa-track__title h2">{% render 'sa-t', s: block.settings.title %}</span>
               {%- if block.settings.text != blank -%}
-                <span class="sa-track__text">{{ block.settings.text | escape }}</span>
+                <span class="sa-track__text">{% render 'sa-t', s: block.settings.text %}</span>
               {%- endif -%}
-              <span class="sa-track__go sa-pixel">{{ block.settings.cta | default: 'go' | escape }} <span aria-hidden="true">&#9654;</span></span>
+              <span class="sa-track__go sa-pixel">{% render 'sa-t', s: block.settings.cta, d: 'go' %} <span aria-hidden="true">&#9654;</span></span>
             </span>
           </a>
         </li>

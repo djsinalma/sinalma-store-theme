@@ -448,15 +448,18 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 
+// Shop only: German / Spanish words come from snippets/sa-body-end.liquid.
+const T = (w) => window.sinAlma?.words?.[w] || w;
+
 /** Mount the sound button once. Call after the page has a body. */
 export function mount() {
   if (ui) return;
   // The boombox: tapping it opens the sound panel, its two transport keys skip back and forth.
   const box = el("div", { class: "fx-bb", html: BOOMBOX });
   const btn = el("button", { class: "fx-bb__open", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false" });
-  const key = (label, title, icon, fn) => el("button", { class: "fx-bb__key", type: "button", "aria-label": label, title, html: icon, "data-fx-tap": "off",
+  const key = (label, title, icon, fn) => el("button", { class: "fx-bb__key", type: "button", "aria-label": label, title, html: icon, "data-fx-tap": T("off"),
     onclick: (e) => { e.stopPropagation(); sfx("tap"); fn(); } });
-  box.querySelector(".fx-bb__keys").append(key("Previous track", "Previous track (B)", ICON_PREV, () => prev()), el("i", { "aria-hidden": "true" }), key("Next track", "Next track (N)", ICON_NEXT, () => next()));
+  box.querySelector(".fx-bb__keys").append(key(T("Previous track"), (T("Previous track") + " (B)"), ICON_PREV, () => prev()), el("i", { "aria-hidden": "true" }), key(T("Next track"), (T("Next track") + " (N)"), ICON_NEXT, () => next()));
   box.prepend(btn);
   const lcd = box.querySelector(".fx-bb__txt > span");
   const slider = (key, label) => {
@@ -465,19 +468,19 @@ export function mount() {
     input.addEventListener("input", () => { set({ [key]: input.value / 100, muted: false }); if (key === "sfx") sfx("tap"); });
     return { row: el("label", { class: "fx-row" }, el("span", { class: "fx-lbl" }, label), input, val), input, val };
   };
-  const music = slider("music", "Radio");
-  const effects = slider("sfx", "Effects");
+  const music = slider("music", T("Radio"));
+  const effects = slider("sfx", T("Effects"));
   const muteBtn = el("button", { class: "fx-mute", type: "button", onclick: () => toggleMute() });
   const hap = el("input", { type: "checkbox", class: "fx-check" });
   hap.addEventListener("change", () => { set({ haptics: hap.checked }); if (hap.checked) haptic("select"); });
-  const hapRow = el("label", { class: "fx-row fx-row--check" }, el("span", { class: "fx-lbl" }, "Vibration"), hap);
+  const hapRow = el("label", { class: "fx-row fx-row--check" }, el("span", { class: "fx-lbl" }, T("Vibration")), hap);
   const title = el("span", { class: "fx-track__t" }), artist = el("span", { class: "fx-track__a" });
-  const prevBtn = el("button", { class: "fx-skip", type: "button", "aria-label": "Previous track", title: "Previous track (B)", html: ICON_PREV, onclick: () => prev() });
-  const nextBtn = el("button", { class: "fx-skip", type: "button", "aria-label": "Next track", title: "Next track (N)", html: ICON_NEXT, onclick: () => next() });
+  const prevBtn = el("button", { class: "fx-skip", type: "button", "aria-label": T("Previous track"), title: (T("Previous track") + " (B)"), html: ICON_PREV, onclick: () => prev() });
+  const nextBtn = el("button", { class: "fx-skip", type: "button", "aria-label": T("Next track"), title: (T("Next track") + " (N)"), html: ICON_NEXT, onclick: () => next() });
   const track = el("div", { class: "fx-track" }, el("span", { class: "fx-eq", "aria-hidden": "true" }, el("i"), el("i"), el("i")), el("div", { class: "fx-track__txt" }, title, artist), prevBtn, nextBtn);
   const hint = el("p", { class: "fx-now" });
-  const panel = el("div", { class: "fx-panel", role: "dialog", "aria-label": "Sound settings", hidden: "" },
-    el("div", { class: "fx-head" }, el("span", { class: "eyebrow" }, "sin radio"), muteBtn),
+  const panel = el("div", { class: "fx-panel", role: "dialog", "aria-label": T("Sound settings"), hidden: "" },
+    el("div", { class: "fx-head" }, el("span", { class: "eyebrow" }, T("sin radio")), muteBtn),
     track, hint, music.row, effects.row, hapRow);
   const unlockBtn = el("button", { class: "fx-unlock", type: "button", hidden: "", onclick: () => unlock() }, el("span", { html: ICON_ON }), " Click for sound");
   const np = el("div", { class: "fx-np", hidden: "", "aria-live": "polite" }, el("span", { class: "fx-np__k pixel" }, "sin radio · now playing"), el("span", { class: "fx-np__t" }), el("span", { class: "fx-np__a" }));
@@ -506,12 +509,12 @@ export function mount() {
     refresh() {
       const off = s.muted || (s.music <= 0.001 && s.sfx <= 0.001);
       box.classList.toggle("is-off", off);
-      btn.setAttribute("aria-label", off ? "Sound off. Open sound settings" : "Sound on. Open sound settings");
-      btn.title = "Sound (M = mute, N = next track)";
-      muteBtn.textContent = s.muted ? "Unmute" : "Mute all";
+      btn.setAttribute("aria-label", off ? T("Sound off. Open sound settings") : T("Sound on. Open sound settings"));
+      btn.title = T("Sound (M = mute, N = next track)");
+      muteBtn.textContent = s.muted ? T("Unmute") : T("Mute all");
       muteBtn.classList.toggle("is-on", s.muted);
-      music.input.value = Math.round(s.music * 100); music.val.textContent = s.music > 0.001 ? Math.round(s.music * 100) : "off";
-      effects.input.value = Math.round(s.sfx * 100); effects.val.textContent = s.sfx > 0.001 ? Math.round(s.sfx * 100) : "off";
+      music.input.value = Math.round(s.music * 100); music.val.textContent = s.music > 0.001 ? Math.round(s.music * 100) : T("off");
+      effects.input.value = Math.round(s.sfx * 100); effects.val.textContent = s.sfx > 0.001 ? Math.round(s.sfx * 100) : T("off");
       panel.classList.toggle("is-muted", s.muted);
       hap.checked = !!s.haptics;
       hapRow.hidden = role === "screen" || (!navigator.vibrate && !isIOS);
@@ -520,14 +523,14 @@ export function mount() {
     },
     now() {
       const np = nowPlaying();
-      const txt = talking ? "on air · live from berlin" : np ? `${np.title} · ${np.artist}` : s.muted ? "muted" : !musicOn() ? "radio off" : "tune in";
+      const txt = talking ? T("on air · live from berlin") : np ? `${np.title} · ${np.artist}` : s.muted ? T("muted") : !musicOn() ? T("radio off") : T("tune in");
       if (lcd.textContent !== txt) { lcd.textContent = txt; lcd.parentElement.classList.toggle("is-scroll", txt.length > 11); lcd.style.setProperty("--n", txt.length); }
       box.classList.toggle("is-playing", !!np);
       track.hidden = !np;
       if (np) { title.textContent = np.title; artist.textContent = np.artist; }
-      hint.textContent = np ? "" : s.muted ? "Muted." : !wantRadio ? "The radio is paused while something else plays." : s.music <= 0.001
-        ? "Radio off. Turn it up or tap the boombox to tune in."
-        : "Tuning in…";
+      hint.textContent = np ? "" : s.muted ? T("Muted.") : !wantRadio ? T("The radio is paused while something else plays.") : s.music <= 0.001
+        ? T("Radio off. Turn it up or tap the boombox to tune in.")
+        : T("Tuning in…");
     },
   };
   ui.refresh();

@@ -29,16 +29,16 @@
   {%- if gs_head -%}
   <div class="page-width sa-gslide__head">
     <div>
-      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      {%- if section.settings.heading != blank -%}<h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>{%- endif -%}
     </div>
     {%- if section.settings.all_in_slide == false and section.settings.all_label != blank and section.settings.all_url != blank -%}
-      <a class="sa-gslide__all sa-pixel" href="{{ section.settings.all_url }}">{{ section.settings.all_label | escape }} →</a>
+      <a class="sa-gslide__all sa-pixel" href="{% render 'sa-url', u: section.settings.all_url %}">{% render 'sa-t', s: section.settings.all_label %} →</a>
     {%- endif -%}
   </div>
   {%- endif -%}
 
-  <div class="sa-gslide__viewport" role="region" aria-roledescription="carousel" aria-label="{{ section.settings.heading | default: 'games' | escape }}">
+  <div class="sa-gslide__viewport" role="region" aria-roledescription="carousel" aria-label="{% render 'sa-t', s: section.settings.heading, d: 'games' %}">
     <ul class="sa-gslide__track" role="list" data-sa-gslide-track>
       {%- for block in section.blocks -%}
         {%- liquid
@@ -50,7 +50,7 @@
           endif
           assign bg_key = b.bg_asset | default: slug
         -%}
-        <li class="sa-gslide__slide{% if b.shots != blank %} sa-gslide__slide--shots{% endif %}" id="sa-gslide-{{ section.id }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ section.blocks.size }}: {{ b.title | escape }}" {{ block.shopify_attributes }}>
+        <li class="sa-gslide__slide{% if b.shots != blank %} sa-gslide__slide--shots{% endif %}" id="sa-gslide-{{ section.id }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ section.blocks.size }}: {% render 'sa-t', s: b.title %}" {{ block.shopify_attributes }}>
           <div class="sa-gslide__bg" aria-hidden="true">
             {%- if b.image != blank -%}
               {{ b.image | image_url: width: 1920 | image_tag: widths: '960, 1440, 1920', sizes: '100vw', loading: 'lazy', class: 'sa-gslide__img', alt: '' }}
@@ -82,22 +82,22 @@
             </div>
           {%- endif -%}
           <div class="page-width sa-gslide__content">
-            {%- if section.blocks.size > 1 -%}<p class="sa-gslide__num sa-pixel">game {{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ section.blocks.size | prepend: '0' | slice: -2, 2 }}</p>{%- endif -%}
+            {%- if section.blocks.size > 1 -%}<p class="sa-gslide__num sa-pixel">{% render 'sa-t', s: 'game' %} {{ forloop.index | prepend: '0' | slice: -2, 2 }} / {{ section.blocks.size | prepend: '0' | slice: -2, 2 }}</p>{%- endif -%}
             {%- if b.logo_asset != blank -%}
-              <img class="sa-gslide__logo" src="{{ b.logo_asset | asset_url }}" alt="{{ b.title | escape }}" width="640" height="240" loading="lazy">
+              <img class="sa-gslide__logo" src="{{ b.logo_asset | asset_url }}" alt="{% render 'sa-t', s: b.title %}" width="640" height="240" loading="lazy">
             {%- else -%}
-              <h3 class="sa-gslide__title">{{ b.title | escape }}</h3>
+              <h3 class="sa-gslide__title">{% render 'sa-t', s: b.title %}</h3>
             {%- endif -%}
-            {%- if b.tagline != blank -%}<p class="sa-gslide__tag sa-pixel">{{ b.tagline | escape }}</p>{%- endif -%}
-            {%- if b.description != blank -%}<p class="sa-gslide__desc">{{ b.description | escape }}</p>{%- endif -%}
-            {%- if b.meta != blank -%}<p class="sa-gslide__meta sa-pixel">{{ b.meta | escape }}</p>{%- endif -%}
+            {%- if b.tagline != blank -%}<p class="sa-gslide__tag sa-pixel">{% render 'sa-t', s: b.tagline %}</p>{%- endif -%}
+            {%- if b.description != blank -%}<p class="sa-gslide__desc">{% render 'sa-t', s: b.description %}</p>{%- endif -%}
+            {%- if b.meta != blank -%}<p class="sa-gslide__meta sa-pixel">{% render 'sa-t', s: b.meta %}</p>{%- endif -%}
             {%- if link != blank -%}
-              <a class="button button--primary sa-gslide__btn" href="{{ link }}" tabindex="-1">{{ b.button_label | default: 'insert coin · play' | escape }}</a>
+              <a class="button button--primary sa-gslide__btn" href="{% render 'sa-url', u: link %}" tabindex="-1">{% render 'sa-t', s: b.button_label, d: 'insert coin · play' %}</a>
               {%- if section.settings.all_in_slide and section.settings.all_label != blank and section.settings.all_url != blank -%}
-                <a class="button button--secondary sa-gslide__btn sa-gslide__btn--all" href="{{ section.settings.all_url }}" tabindex="-1">{{ section.settings.all_label | escape }}</a>
+                <a class="button button--secondary sa-gslide__btn sa-gslide__btn--all" href="{% render 'sa-url', u: section.settings.all_url %}" tabindex="-1">{% render 'sa-t', s: section.settings.all_label %}</a>
               {%- endif -%}
             {%- else -%}
-              <span class="sa-gslide__soon sa-pixel">coming soon</span>
+              <span class="sa-gslide__soon sa-pixel">{% render 'sa-t', s: 'coming soon' %}</span>
             {%- endif -%}
           </div>
         </li>
@@ -105,12 +105,12 @@
     </ul>
 
     {%- if section.blocks.size > 1 -%}
-      <button type="button" class="sa-gslide__arrow sa-gslide__arrow--prev" data-sa-gslide-prev aria-label="Previous game">‹</button>
-      <button type="button" class="sa-gslide__arrow sa-gslide__arrow--next" data-sa-gslide-next aria-label="Next game">›</button>
-      <div class="sa-gslide__dots" role="tablist" aria-label="Choose a game">
+      <button type="button" class="sa-gslide__arrow sa-gslide__arrow--prev" data-sa-gslide-prev aria-label="{% render 'sa-t', s: 'Previous game' %}">‹</button>
+      <button type="button" class="sa-gslide__arrow sa-gslide__arrow--next" data-sa-gslide-next aria-label="{% render 'sa-t', s: 'Next game' %}">›</button>
+      <div class="sa-gslide__dots" role="tablist" aria-label="{% render 'sa-t', s: 'Choose a game' %}">
         {%- for block in section.blocks -%}
           <button type="button" class="sa-gslide__dot sa-pixel" role="tab" data-sa-gslide-dot="{{ forloop.index0 }}" aria-controls="sa-gslide-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
-            <span class="sa-gslide__dot-label">{{ block.settings.title | escape }}</span>
+            <span class="sa-gslide__dot-label">{% render 'sa-t', s: block.settings.title %}</span>
             <span class="sa-gslide__dot-bar"><i></i></span>
           </button>
         {%- endfor -%}

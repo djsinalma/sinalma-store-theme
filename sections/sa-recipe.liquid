@@ -54,13 +54,13 @@
       {%- if scratch -%}
         <div class="sa-recipe__head">
           {%- if section.settings.scratch_eyebrow != blank -%}
-            <p class="sa-eyebrow">{{ section.settings.scratch_eyebrow | escape }}</p>
+            <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.scratch_eyebrow %}</p>
           {%- endif -%}
           {%- if section.settings.scratch_heading != blank -%}
-            <h2 class="sa-heading h1">{{ section.settings.scratch_heading | escape }}</h2>
+            <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.scratch_heading %}</h2>
           {%- endif -%}
           {%- if section.settings.scratch_text != blank -%}
-            <div class="sa-recipe__intro rte">{{ section.settings.scratch_text }}</div>
+            <div class="sa-recipe__intro rte">{% render 'sa-t', s: section.settings.scratch_text, raw: true %}</div>
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -69,36 +69,36 @@
         <div class="sa-recipe__grid">
           <div class="sa-recipe__copy">
             {%- if section.settings.eyebrow != blank -%}
-              <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+              <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>
             {%- endif -%}
             <h2 class="sa-recipe__title{% if section.settings.use_wordmark %} sa-recipe__title--logo{% endif %}">
               <span class="sa-recipe__orbit" aria-hidden="true"><span class="sa-recipe__spark"></span></span>
               {%- if section.settings.use_wordmark -%}
                 <span class="sa-recipe__title-text">{%- render 'sa-sin-libre-wordmark', label: section.settings.title -%}</span>
               {%- else -%}
-                <span class="sa-recipe__title-text">{{ section.settings.title | escape }}</span>
+                <span class="sa-recipe__title-text">{% render 'sa-t', s: section.settings.title %}</span>
               {%- endif -%}
             </h2>
             {%- if section.settings.subtitle != blank -%}
-              <p class="sa-recipe__subtitle">{{ section.settings.subtitle | escape }}</p>
+              <p class="sa-recipe__subtitle">{% render 'sa-t', s: section.settings.subtitle %}</p>
             {%- endif -%}
 
             <ul class="sa-recipe__list" role="list">
               {%- for block in section.blocks -%}
                 <li class="sa-recipe__row" style="--i: {{ forloop.index }};" {{ block.shopify_attributes }}>
-                  <span class="sa-recipe__amount sa-pixel">{{ block.settings.amount | escape }}</span>
-                  <span class="sa-recipe__name">{{ block.settings.name | escape }}</span>
+                  <span class="sa-recipe__amount sa-pixel">{% render 'sa-t', s: block.settings.amount %}</span>
+                  <span class="sa-recipe__name">{% render 'sa-t', s: block.settings.name %}</span>
                 </li>
               {%- endfor -%}
             </ul>
 
             {%- if section.settings.garnish != blank -%}
-              <p class="sa-recipe__garnish" style="--i: {{ section.blocks.size | plus: 1 }};">{{ section.settings.garnish | escape }}</p>
+              <p class="sa-recipe__garnish" style="--i: {{ section.blocks.size | plus: 1 }};">{% render 'sa-t', s: section.settings.garnish %}</p>
             {%- endif -%}
 
             {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
-              <a class="button button--primary sa-recipe__cta" href="{{ section.settings.button_link }}">
-                {{- section.settings.button_label | escape -}}
+              <a class="button button--primary sa-recipe__cta" href="{% render 'sa-url', u: section.settings.button_link %}">
+                {%- render 'sa-t', s: section.settings.button_label -%}
               </a>
             {%- endif -%}
           </div>
@@ -130,16 +130,16 @@
           <div class="sa-scratch__foil sa-recipe__foil" data-sa-scratch-foil>
             <canvas class="sa-scratch__canvas" data-sa-scratch-canvas aria-hidden="true"></canvas>
             <div class="sa-scratch__foil-fallback" aria-hidden="true">
-              <span class="sa-pixel">{{ section.settings.foil_title | escape }}</span>
-              <span>{{ section.settings.foil_text | escape }}</span>
+              <span class="sa-pixel">{% render 'sa-t', s: section.settings.foil_title %}</span>
+              <span>{% render 'sa-t', s: section.settings.foil_text %}</span>
             </div>
             <button type="button" class="sa-scratch__skip sa-pixel" data-sa-scratch-skip>
-              {{- section.settings.skip_label | escape -}}
+              {%- render 'sa-t', s: section.settings.skip_label -%}
             </button>
           </div>
           <template data-sa-scratch-labels>
-            <span data-title>{{ section.settings.foil_title | escape }}</span>
-            <span data-text>{{ section.settings.foil_text | escape }}</span>
+            <span data-title>{% render 'sa-t', s: section.settings.foil_title %}</span>
+            <span data-text>{% render 'sa-t', s: section.settings.foil_text %}</span>
           </template>
         {%- endunless -%}
       </div>
@@ -148,14 +148,14 @@
         <div class="sa-recipe__signup">
           <div class="sa-recipe__form-ui">
             {%- if section.settings.signup_title != blank -%}
-              <p class="sa-recipe__signup-title">{{ section.settings.signup_title | escape }}</p>
+              <p class="sa-recipe__signup-title">{% render 'sa-t', s: section.settings.signup_title %}</p>
             {%- endif -%}
             {%- if section.settings.signup_text != blank -%}
-              <p class="sa-recipe__signup-text">{{ section.settings.signup_text | escape }}</p>
+              <p class="sa-recipe__signup-text">{% render 'sa-t', s: section.settings.signup_text %}</p>
             {%- endif -%}
             <input type="hidden" name="contact[accepts_marketing]" value="true">
             <input type="hidden" name="contact[tags]" value="newsletter,{{ section.settings.tag | escape }}">
-            <label class="visually-hidden" for="SaRecipeEmail-{{ section.id }}">Email</label>
+            <label class="visually-hidden" for="SaRecipeEmail-{{ section.id }}">{% render 'sa-t', s: 'Email' %}</label>
             <div class="sa-recipe__form-row">
               <input
                 id="SaRecipeEmail-{{ section.id }}"
@@ -173,7 +173,7 @@
                 {% endif %}
               >
               <button type="submit" class="button button--primary" name="commit">
-                {{- section.settings.signup_button | escape -}}
+                {%- render 'sa-t', s: section.settings.signup_button -%}
               </button>
             </div>
             {%- if form.errors -%}
@@ -183,19 +183,19 @@
               </p>
             {%- endif -%}
             {%- if section.settings.consent != blank -%}
-              <div class="sa-recipe__consent rte">{{ section.settings.consent }}</div>
+              <div class="sa-recipe__consent rte">{% render 'sa-t', s: section.settings.consent, raw: true %}</div>
             {%- endif -%}
           </div>
 
           <div class="sa-recipe__sent-ui" role="status">
-            <p class="sa-recipe__sent sa-pixel">{{ section.settings.success_text | escape }}</p>
+            <p class="sa-recipe__sent sa-pixel">{% render 'sa-t', s: section.settings.success_text %}</p>
             <div class="sa-recipe__downloads">
               <a class="button button--primary" href="{{ 'sa-sin-libre-recipe-card.jpg' | asset_url }}" download="sin-libre-recipe.jpg" target="_blank" rel="noopener">
-                {{- section.settings.recipe_link_label | escape -}}
+                {%- render 'sa-t', s: section.settings.recipe_link_label -%}
               </a>
               {%- if section.settings.wallpaper_url != blank -%}
-                <a class="button button--secondary" href="{{ section.settings.wallpaper_url }}">
-                  {{- section.settings.wallpaper_link_label | escape -}}
+                <a class="button button--secondary" href="{% render 'sa-url', u: section.settings.wallpaper_url %}">
+                  {%- render 'sa-t', s: section.settings.wallpaper_link_label -%}
                 </a>
               {%- endif -%}
             </div>

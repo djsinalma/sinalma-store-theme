@@ -24,8 +24,8 @@
       {%- if autoplay -%}
         <div class="sa-video__auto" data-sa-yt-auto="{{ yt_id | escape }}" data-title="{{ title | escape }}"></div>
         <button type="button" class="sa-video__sound sa-pixel" data-sa-yt-sound aria-pressed="false" hidden>
-          <span class="sa-video__sound-off">{{ sound_on_label | default: 'sound on' | escape }}</span>
-          <span class="sa-video__sound-on">{{ sound_off_label | default: 'sound off' | escape }}</span>
+          <span class="sa-video__sound-off">{% render 'sa-t', s: sound_on_label, d: 'sound on' %}</span>
+          <span class="sa-video__sound-on">{% render 'sa-t', s: sound_off_label, d: 'sound off' %}</span>
         </button>
       {%- endif -%}
       <button
@@ -33,7 +33,7 @@
         class="sa-video__play"
         data-sa-yt="{{ yt_id | escape }}"
         data-title="{{ title | escape }}"
-        aria-label="Play {{ title | default: 'video' | escape }}"
+        aria-label="{% render 'sa-t', s: 'Play' %} {{ title | default: 'video' | escape }}"
       >
         {%- if image != blank -%}
           {{ image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '480, 800, 1200, 1600', sizes: '(min-width: 990px) 70vw, 100vw', alt: '', class: 'sa-video__poster' }}
@@ -47,24 +47,24 @@
     {%- else -%}
       <div class="sa-video__placeholder" aria-hidden="true">
         <span class="sa-video__noise"></span>
-        <span class="sa-pixel">{{ soon | default: 'coming soon' | escape }}</span>
+        <span class="sa-pixel">{% render 'sa-t', s: soon, d: 'coming soon' %}</span>
       </div>
     {%- endif -%}
   </div>
   {%- unless frame_only -%}
   <div class="sa-video__body">
-    {%- if featured -%}<p class="sa-video__badge sa-pixel">{{ badge | default: 'new' | escape }}</p>{%- endif -%}
+    {%- if featured -%}<p class="sa-video__badge sa-pixel">{% render 'sa-t', s: badge, d: 'new' %}</p>{%- endif -%}
     <h3 class="sa-video__title"{% if title == blank and yt_id != blank %} data-sa-yt-title="{{ yt_id | escape }}"{% endif %}>{{ title | escape }}</h3>
-    {%- if meta != blank -%}<p class="sa-video__meta">{{ meta | escape }}</p>{%- endif -%}
+    {%- if meta != blank -%}<p class="sa-video__meta">{% render 'sa-t', s: meta %}</p>{%- endif -%}
     {%- if buy -%}
       <div class="sa-video__buy">
         {%- if product != blank -%}
           <a class="button button--primary sa-video__buy-btn" href="{{ product.url }}">
-            {{- buy_label | default: 'buy wav' | escape }} <span class="sa-video__price">{{ product.price | money }}</span>
+            {%- render 'sa-t', s: buy_label, d: 'buy wav' %} <span class="sa-video__price">{{ product.price | money }}</span>
           </a>
         {%- else -%}
           <span class="button button--primary sa-video__buy-btn is-disabled" aria-disabled="true">
-            {{- buy_label | default: 'buy wav' | escape }} <span class="sa-video__price sa-pixel">{{ buy_soon | default: 'soon' | escape }}</span>
+            {%- render 'sa-t', s: buy_label, d: 'buy wav' %} <span class="sa-video__price sa-pixel">{% render 'sa-t', s: buy_soon, d: 'soon' %}</span>
           </span>
         {%- endif -%}
       </div>

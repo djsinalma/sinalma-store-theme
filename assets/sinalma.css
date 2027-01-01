@@ -282,6 +282,64 @@ button.shopify-payment-button__button--unbranded:hover::before {
   font-size: 0.8rem;
 }
 
+/* Language flags (snippets/sa-lang.liquid): a row from 1200px, below that one flag with a menu. */
+.sa-lang form { margin: 0; }
+.sa-lang__list { display: flex; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+.sa-lang__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-width: 3.2rem;
+  min-height: 4.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  cursor: pointer;
+}
+.sa-flag {
+  display: block;
+  flex: none;
+  width: 2.1rem;
+  height: 1.4rem;
+  border-radius: 0.2rem;
+  box-shadow: 0 0 0 0.1rem rgba(255, 255, 255, 0.35);
+  opacity: 0.6;
+  transition: opacity 0.2s, box-shadow 0.2s, transform 0.2s var(--sa-ease-pop);
+}
+.sa-flag--code { width: auto; padding: 0 0.3rem; font-size: 0.8rem; line-height: 1.4rem; text-transform: uppercase; }
+.sa-lang__btn:hover .sa-flag { opacity: 1; transform: translateY(-0.1rem); }
+.sa-lang__btn.is-active .sa-flag { opacity: 1; box-shadow: 0 0 0 0.2rem var(--sa-pink); }
+.sa-lang--row { margin-right: 0.8rem; }
+.sa-lang--menu { display: none; }
+.sa-lang--named .sa-lang__list { flex-wrap: wrap; gap: 0 1.6rem; }
+.sa-lang--named .sa-lang__btn { font-size: 1.4rem; }
+.sa-lang__menu { position: relative; }
+.sa-lang__menu > summary { list-style: none; }
+.sa-lang__menu > summary::-webkit-details-marker { display: none; }
+.sa-lang__menu .sa-lang__list {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 4;
+  flex-direction: column;
+  padding: 0.4rem;
+  background: var(--sa-bg);
+  border: 0.15rem solid var(--sa-pink);
+  transform: translateX(-50%);
+}
+.sa-lang__menu .sa-lang__list .sa-lang__btn { min-width: 4.4rem; }
+@media screen and (max-width: 1199px) {
+  .sa-lang--row { display: none; }
+  .sa-lang--menu { display: block; }
+}
+/* Narrow desktops: room for the flags next to longer menu words (the footer also links to sinalma.berlin). */
+@media screen and (min-width: 990px) and (max-width: 1099px) {
+  .sa-mainsite-link { display: none; }
+}
+
 .cart-count-bubble {
   background-color: var(--sa-pink);
   color: var(--sa-bg);

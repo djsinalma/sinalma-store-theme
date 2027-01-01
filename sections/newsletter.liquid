@@ -30,7 +30,7 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            {{ block.settings.heading }}
+            {% render 'sa-t', s: block.settings.heading, raw: true %}
           </h2>
         {%- when 'paragraph' -%}
           <div
@@ -41,7 +41,7 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            {{ block.settings.text }}
+            {% render 'sa-t', s: block.settings.text, raw: true %}
           </div>
         {%- when 'email_form' -%}
           <div {{ block.shopify_attributes }}>

@@ -164,3 +164,8 @@
   .sa-gslide__phone--wide::after { top: 50%; left: 0.9rem; width: 0.6rem; height: 26%; }
 }
 @media screen and (max-width: 749px) { .sa-gslide__slide:has(.sa-gslide__phone--wide) { min-height: 88rem; } }
+
+/* Longer German / Spanish headings: the all-games link moves below instead of squeezing the heading. */
+@media screen and (max-width: 749px) {
+  .sa-gslide__head { flex-wrap: wrap; row-gap: 0; }
+}

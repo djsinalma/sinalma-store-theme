@@ -22,9 +22,9 @@
   <span class="sa-sets__moon" aria-hidden="true"></span>
   <div class="page-width section-{{ section.id }}-padding">
     <div class="sa-media__head">
-      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
-      {%- if section.settings.text != blank -%}<div class="sa-media__text rte">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>{%- endif -%}
+      <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>
+      {%- if section.settings.text != blank -%}<div class="sa-media__text rte">{% render 'sa-t', s: section.settings.text, raw: true %}</div>{%- endif -%}
     </div>
 
     <ol class="sa-sets__list" role="list">
@@ -56,7 +56,7 @@
           <div class="sa-set__body">
             <p class="sa-set__meta sa-pixel">
               <span>{{ section.settings.number_prefix | escape }}{{ forloop.length | minus: forloop.index | plus: 1 | prepend: '0' | slice: -2, 2 }}</span>
-              {%- if block.settings.meta != blank -%}<span>{{ block.settings.meta | escape }}</span>{%- endif -%}
+              {%- if block.settings.meta != blank -%}<span>{% render 'sa-t', s: block.settings.meta %}</span>{%- endif -%}
               {%- if block.settings.duration != blank -%}<span class="sa-set__dur">{{ block.settings.duration | escape }}</span>{%- endif -%}
             </p>
             {%- liquid
@@ -65,8 +65,8 @@
                 assign yt_id = block.settings.youtube_url | split: 'youtu.be/' | last | split: 'v=' | last | split: '?' | first | split: '&' | first | strip
               endif
             -%}
-            <h3 class="sa-set__title"{% if yt_id != blank %} data-sa-yt-title="{{ yt_id | escape }}"{% endif %}>{{ block.settings.title | escape }}</h3>
-            {%- if block.settings.text != blank -%}<p class="sa-set__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+            <h3 class="sa-set__title"{% if yt_id != blank %} data-sa-yt-title="{{ yt_id | escape }}"{% endif %}>{% render 'sa-t', s: block.settings.title %}</h3>
+            {%- if block.settings.text != blank -%}<p class="sa-set__text">{% render 'sa-t', s: block.settings.text %}</p>{%- endif -%}
 
             {%- if has_audio -%}
               <audio class="sa-set__audio" controls preload="none" src="{{ block.settings.audio_url }}"></audio>
@@ -75,20 +75,20 @@
             <div class="sa-set__actions">
               {%- if has_audio -%}
                 <a class="button button--primary" href="{{ block.settings.audio_url }}" download>
-                  {{- section.settings.download_label | escape -}}
+                  {%- render 'sa-t', s: section.settings.download_label -%}
                 </a>
               {%- elsif product_url != blank -%}
                 <a class="button button--primary" href="{{ product_url }}">
-                  {{- section.settings.download_label | escape -}}
+                  {%- render 'sa-t', s: section.settings.download_label -%}
                 </a>
               {%- else -%}
                 <span class="button button--primary sa-set__disabled" aria-disabled="true">
-                  {{- section.settings.download_label | escape }} <span class="sa-set__soon-tag sa-pixel">{{ section.settings.soon_label | escape }}</span>
+                  {%- render 'sa-t', s: section.settings.download_label %} <span class="sa-set__soon-tag sa-pixel">{% render 'sa-t', s: section.settings.soon_label %}</span>
                 </span>
               {%- endif -%}
               {%- if block.settings.listen_url != blank -%}
                 <a class="button button--secondary" href="{{ block.settings.listen_url }}" target="_blank" rel="noopener">
-                  {{- section.settings.listen_label | escape -}}
+                  {%- render 'sa-t', s: section.settings.listen_label -%}
                 </a>
               {%- endif -%}
             </div>
@@ -97,7 +97,7 @@
       {%- endfor -%}
     </ol>
     {%- if section.settings.privacy_note != blank -%}
-      <div class="sa-media__note rte">{{ section.settings.privacy_note }}</div>
+      <div class="sa-media__note rte">{% render 'sa-t', s: section.settings.privacy_note, raw: true %}</div>
     {%- endif -%}
   </div>
 </div>

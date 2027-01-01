@@ -1,0 +1,36 @@
+{%- comment -%}
+  Sin Alma: shop texts in German and Spanish.
+  The texts in the theme editor stay English. In German or Spanish this looks the English text up in
+  locales/de.json / es.json (sa.copy.*, key = md5 of the text) and prints the translation. No entry
+  (e.g. after the English text was changed) = the text as it is, so nothing ever breaks or goes blank.
+  Translations live in docs/translations.json; docs/build-translations.py writes them into the locale files.
+
+  Params: s (text), d (fallback when s is blank), raw (true: text may contain HTML, print unescaped)
+{%- endcomment -%}
+{%- liquid
+  assign sa_out = s
+  if s == blank
+    assign sa_out = d
+  endif
+  if sa_out != blank and request.locale.iso_code != 'en'
+    assign sa_key = sa_out | strip_html | replace: '&amp;', '&' | strip | downcase | md5
+    assign sa_path = 'sa.copy.t' | append: sa_key | append: '_html'
+    assign sa_found = sa_path | t
+    unless sa_found contains 'ranslation missing'
+      assign sa_first = sa_out | slice: 0
+      assign sa_lower = sa_first | downcase
+      assign sa_out = sa_found
+      # "Games" and "games" share one entry: keep the capital letter of the English text.
+      if sa_first != sa_lower and raw != true
+        assign sa_first = sa_found | slice: 0
+        assign sa_upper = sa_first | upcase
+        assign sa_out = sa_found | replace_first: sa_first, sa_upper
+      endif
+    endunless
+    if raw and routes.root_url != '/'
+      assign sa_root = 'href="' | append: routes.root_url | append: '/'
+      assign sa_out = sa_out | replace: sa_root, 'href="/' | replace: 'href="/', sa_root
+    endif
+  endif
+-%}
+{%- if raw -%}{{ sa_out }}{%- else -%}{{ sa_out | escape }}{%- endif -%}

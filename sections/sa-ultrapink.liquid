@@ -10,10 +10,10 @@
 
 {%- assign first = section.blocks.first -%}
 <div class="sa-up color-{{ section.settings.color_scheme }}" id="sa-up-{{ section.id }}">
-  <div class="sa-up__stage" role="group" aria-roledescription="carousel" aria-label="{{ section.settings.heading | default: 'ultrapink' | escape }}">
+  <div class="sa-up__stage" role="group" aria-roledescription="carousel" aria-label="{% render 'sa-t', s: section.settings.heading, d: 'ultrapink' %}">
     <div class="sa-up__head">
-      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      {%- if section.settings.heading != blank -%}<h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>{%- endif -%}
     </div>
 
     <div class="sa-up__sheet" data-up-sheet role="group" aria-roledescription="slide"{% if first %} style="--up-still: url('{{ 'sa-up-' | append: first.settings.track_id | append: '.jpg' | asset_url }}')"{% endif %}>
@@ -22,25 +22,25 @@
         <img class="sa-up__still" data-up-still src="{{ 'sa-up-' | append: first.settings.track_id | append: '.jpg' | asset_url }}" alt="" width="1280" height="720" loading="lazy" draggable="false">
       {%- endif -%}
       <canvas class="sa-up__canvas" aria-hidden="true"></canvas>
-      <button type="button" class="sa-up__play" data-up-play aria-label="Play"><span class="sa-up__icon" aria-hidden="true"></span></button>
+      <button type="button" class="sa-up__play" data-up-play aria-label="{% render 'sa-t', s: 'Play' %}"><span class="sa-up__icon" aria-hidden="true"></span></button>
     </div>
 
     <div class="sa-up__controls">
       <div class="sa-up__deck">
-        <button type="button" class="sa-up__arrow" data-up-prev aria-label="Previous track">‹</button>
+        <button type="button" class="sa-up__arrow" data-up-prev aria-label="{% render 'sa-t', s: 'Previous track' %}">‹</button>
         <div class="sa-up__now">
           <p class="sa-up__line" aria-live="polite"><span class="sa-up__num sa-pixel" data-up-num>01</span> <strong class="sa-up__title" data-up-title>{{ first.settings.title | escape }}</strong></p>
           <div class="sa-up__bar" data-up-bar aria-hidden="true"><i></i></div>
           <p class="sa-up__meta sa-pixel"><span data-up-note></span><span data-up-time></span></p>
         </div>
-        <button type="button" class="sa-up__arrow" data-up-next aria-label="Next track">›</button>
+        <button type="button" class="sa-up__arrow" data-up-next aria-label="{% render 'sa-t', s: 'Next track' %}">›</button>
       </div>
 
       <ol class="sa-up__thumbs" role="list" data-up-thumbs>
         {%- for block in section.blocks -%}
           {%- assign still = 'sa-up-' | append: block.settings.track_id -%}
           <li>
-            <button type="button" class="sa-up__thumb" data-up-thumb data-id="{{ block.settings.track_id }}" data-title="{{ block.settings.title | escape }}" data-src="{{ 'sa-up-teaser-' | append: block.settings.track_id | append: '.mp3' | asset_url }}" data-still="{{ still | append: '.jpg' | asset_url }}" aria-label="Play {{ block.settings.title | escape }}" {{ block.shopify_attributes }}>
+            <button type="button" class="sa-up__thumb" data-up-thumb data-id="{{ block.settings.track_id }}" data-title="{% render 'sa-t', s: block.settings.title %}" data-src="{{ 'sa-up-teaser-' | append: block.settings.track_id | append: '.mp3' | asset_url }}" data-still="{{ still | append: '.jpg' | asset_url }}" aria-label="{% render 'sa-t', s: 'Play' %} {% render 'sa-t', s: block.settings.title %}" {{ block.shopify_attributes }}>
               <img src="{{ still | append: '-thumb.jpg' | asset_url }}" alt="" width="320" height="180" loading="lazy" draggable="false">
             </button>
           </li>

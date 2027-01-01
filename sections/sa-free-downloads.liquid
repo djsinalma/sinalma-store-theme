@@ -44,17 +44,17 @@
       <div class="sa-vault__layout">
         <div class="sa-vault__intro">
           {%- if section.settings.eyebrow != blank -%}
-            <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+            <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>
           {%- endif -%}
-          <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+          <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>
           {%- if section.settings.text != blank -%}
-            <div class="sa-vault__text rte">{{ section.settings.text }}</div>
+            <div class="sa-vault__text rte">{% render 'sa-t', s: section.settings.text, raw: true %}</div>
           {%- endif -%}
 
           <div class="sa-vault__locked-ui">
             <input type="hidden" name="contact[tags]" value="newsletter,free-download{% if section.settings.tag != blank %},{{ section.settings.tag | escape }}{% endif %}">
             <div class="sa-vault__field">
-              <label class="sa-vault__label sa-pixel" for="SaVaultEmail-{{ section.id }}">{{ section.settings.email_label | escape }}</label>
+              <label class="sa-vault__label sa-pixel" for="SaVaultEmail-{{ section.id }}">{% render 'sa-t', s: section.settings.email_label %}</label>
               <div class="sa-vault__row">
                 <input
                   id="SaVaultEmail-{{ section.id }}"
@@ -72,7 +72,7 @@
                   {% endif %}
                 >
                 <button type="submit" class="button button--primary sa-vault__submit" name="commit">
-                  {{- section.settings.button_label | escape -}}
+                  {%- render 'sa-t', s: section.settings.button_label -%}
                 </button>
               </div>
               {%- if form.errors -%}
@@ -83,12 +83,12 @@
               {%- endif -%}
             </div>
             {%- if section.settings.consent != blank -%}
-              <div class="sa-vault__consent rte">{{ section.settings.consent }}</div>
+              <div class="sa-vault__consent rte">{% render 'sa-t', s: section.settings.consent, raw: true %}</div>
             {%- endif -%}
           </div>
 
           <div class="sa-vault__unlocked-ui" role="status">
-            <p class="sa-vault__success sa-pixel">{{ section.settings.success_text | escape }}</p>
+            <p class="sa-vault__success sa-pixel">{% render 'sa-t', s: section.settings.success_text %}</p>
           </div>
         </div>
 
@@ -105,7 +105,7 @@
                   {%- endif -%}
                 </a>
                 <span class="sa-dl__info">
-                  <span class="sa-dl__type sa-pixel">{{ section.settings.product_label | escape }}</span>
+                  <span class="sa-dl__type sa-pixel">{% render 'sa-t', s: section.settings.product_label %}</span>
                   <a class="sa-dl__title" href="{{ product.url }}">{{ product.title | escape }}</a>
                   <span class="sa-dl__text">
                     {%- if product.price == 0 -%}free{%- else -%}{{ product.price | money }}{%- endif -%}
@@ -113,7 +113,7 @@
                 </span>
                 <span class="sa-dl__action">
                   <a class="sa-dl__link button button--secondary button--small" href="{{ product.url }}">
-                    {{- section.settings.product_link_label | escape -}}
+                    {%- render 'sa-t', s: section.settings.product_link_label -%}
                   </a>
                 </span>
               </li>
@@ -130,19 +130,19 @@
                 {%- endif -%}
               </span>
               <span class="sa-dl__info">
-                <span class="sa-dl__type sa-pixel">{{ block.settings.type_label | escape }}</span>
-                <span class="sa-dl__title">{{ block.settings.title | escape }}</span>
+                <span class="sa-dl__type sa-pixel">{% render 'sa-t', s: block.settings.type_label %}</span>
+                <span class="sa-dl__title">{% render 'sa-t', s: block.settings.title %}</span>
                 {%- if block.settings.text != blank -%}
-                  <span class="sa-dl__text">{{ block.settings.text | escape }}</span>
+                  <span class="sa-dl__text">{% render 'sa-t', s: block.settings.text %}</span>
                 {%- endif -%}
               </span>
               <span class="sa-dl__action">
                 <span class="sa-dl__lock sa-pixel">
-                  <span aria-hidden="true">&#9632;</span> locked
+                  <span aria-hidden="true">&#9632;</span> {% render 'sa-t', s: 'locked' %}
                 </span>
                 {%- if block.settings.url != blank -%}
                   <a class="sa-dl__link button button--secondary button--small" href="{{ block.settings.url }}" download target="_blank" rel="noopener">
-                    {{- block.settings.link_label | default: 'download' | escape -}}
+                    {%- render 'sa-t', s: block.settings.link_label, d: 'download' -%}
                   </a>
                 {%- endif -%}
               </span>
@@ -161,7 +161,7 @@
         {%- if game_count > 0 -%}
           <div class="sa-vault__games">
             {%- if section.settings.games_label != blank -%}
-              <p class="sa-vault__games-label sa-pixel">{{ section.settings.games_label | escape }}</p>
+              <p class="sa-vault__games-label sa-pixel">{% render 'sa-t', s: section.settings.games_label %}</p>
             {%- endif -%}
             <ul class="sa-games-mini" role="list">
               {%- for block in section.blocks -%}
@@ -173,18 +173,18 @@
                     {%- elsif block.settings.icon_asset != blank -%}
                       <img src="{{ block.settings.icon_asset | asset_url }}" alt="" loading="lazy" width="640" height="230">
                     {%- else -%}
-                      <span class="sa-pixel">{{ block.settings.title | escape }}</span>
+                      <span class="sa-pixel">{% render 'sa-t', s: block.settings.title %}</span>
                     {%- endif -%}
                   {%- endcapture -%}
                   {%- if block.settings.url != blank -%}
-                    <a class="sa-game-mini__link" href="{{ block.settings.url }}" target="_blank" rel="noopener" aria-label="{{ block.settings.title | escape }}">
+                    <a class="sa-game-mini__link" href="{{ block.settings.url }}" target="_blank" rel="noopener" aria-label="{% render 'sa-t', s: block.settings.title %}">
                       <span class="sa-game-mini__icon">{{ game_icon }}</span>
-                      <span class="sa-game-mini__play sa-pixel" aria-hidden="true">{{ section.settings.games_play_label | escape }}</span>
+                      <span class="sa-game-mini__play sa-pixel" aria-hidden="true">{% render 'sa-t', s: section.settings.games_play_label %}</span>
                     </a>
                   {%- else -%}
-                    <span class="sa-game-mini__link is-soon" aria-label="{{ block.settings.title | escape }}">
+                    <span class="sa-game-mini__link is-soon" aria-label="{% render 'sa-t', s: block.settings.title %}">
                       <span class="sa-game-mini__icon">{{ game_icon }}</span>
-                      <span class="sa-game-mini__play sa-pixel" aria-hidden="true">soon</span>
+                      <span class="sa-game-mini__play sa-pixel" aria-hidden="true">{% render 'sa-t', s: 'soon' %}</span>
                     </span>
                   {%- endif -%}
                 </li>

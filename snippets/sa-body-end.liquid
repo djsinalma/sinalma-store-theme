@@ -11,5 +11,15 @@
     addedText: {{ settings.sa_added_text | default: '+1 UP' | json }},
     secretText: {{ settings.sa_secret_text | default: 'SIN MODE UNLOCKED' | json }}
   };
+  {%- if request.locale.iso_code != 'en' -%}
+    {%- comment -%} Texts that scripts put on the page (radio, posters, video buttons). {%- endcomment -%}
+    {%- assign sa_js = 'Previous track~Next track~Radio~Effects~Vibration~Sound settings~sin radio~Sound off. Open sound settings~Sound on. Open sound settings~Sound (M = mute, N = next track)~Unmute~Mute all~off~on air · live from berlin~muted~radio off~tune in~Muted.~The radio is paused while something else plays.~Radio off. Turn it up or tap the boombox to tune in.~Tuning in…~this one is still in the oven, try another~teaser~Play~Pause~Poster~of~YOU WON' | split: '~' %}
+    window.sinAlma.words = {
+      {%- for w in sa_js -%}
+        {%- capture sa_w -%}{%- render 'sa-t', s: w, raw: true -%}{%- endcapture -%}
+        {{ w | json }}: {{ sa_w | strip | json }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    };
+  {%- endif %}
 </script>
 <script src="{{ 'sinalma.js' | asset_url }}" defer="defer"></script>

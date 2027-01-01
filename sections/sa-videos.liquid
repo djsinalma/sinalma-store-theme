@@ -19,9 +19,9 @@
 >
   <div class="page-width section-{{ section.id }}-padding">
     <div class="sa-media__head">
-      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
-      {%- if section.settings.text != blank -%}<div class="sa-media__text rte">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>{%- endif -%}
+      <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>
+      {%- if section.settings.text != blank -%}<div class="sa-media__text rte">{% render 'sa-t', s: section.settings.text, raw: true %}</div>{%- endif -%}
     </div>
 
     {%- render 'sa-youtube',
@@ -63,7 +63,7 @@
     {%- endif -%}
 
     {%- if section.settings.privacy_note != blank -%}
-      <div class="sa-media__note rte">{{ section.settings.privacy_note }}</div>
+      <div class="sa-media__note rte">{% render 'sa-t', s: section.settings.privacy_note, raw: true %}</div>
     {%- endif -%}
   </div>
 </div>
