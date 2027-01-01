@@ -17,6 +17,7 @@ Based on Shopify's Dawn 16.2.0, restyled with a retro arcade / racing look in th
 | `templates/product.digital.json` | Product template for downloads (no shipping tabs, withdrawal note) |
 | `snippets/sa-head.liquid`, `assets/sinalma.css` | Brand fonts, colors, global arcade styling |
 | `snippets/sa-body-end.liquid`, `assets/sinalma.js` | Micro-interactions: "+1 UP" on add to cart, card tilt, BPM needle, vault unlock, secret code `sinalma` |
+| `snippets/sa-a11y-head.liquid`, `snippets/sa-a11y-switch.liquid`, `assets/sa-a11y.css`, `assets/sa-a11y.js` | Accessibility switch next to the flags (more contrast, larger text, no animations). Off by default; texts in `locales/*.json` > `sa_a11y` |
 
 Brand settings live in **Theme settings > Sin Alma brand** (main site link, colors, font file URLs, arcade extras).
 

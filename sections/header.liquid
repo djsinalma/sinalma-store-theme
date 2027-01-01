@@ -277,6 +277,7 @@
       {%- if section.settings.enable_language_selector -%}
         {%- render 'sa-lang', id: 'HeaderLanguageSmallForm', style: 'menu' -%}
       {%- endif -%}
+      {%- render 'sa-a11y-switch' -%}
       {% render 'header-search', input_id: 'Search-In-Modal' %}
 
       {%- if shop.customer_accounts_enabled -%}
