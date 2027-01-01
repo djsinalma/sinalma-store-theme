@@ -431,8 +431,8 @@ const ICON_PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5
 const ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z" fill="currentColor"/></svg>';
 // The Sin Radio boombox (the sound button). Pure HTML/CSS so it stays crisp from a phone corner to a TV.
 const BOOMBOX = '<span class="fx-bb__ant" aria-hidden="true"></span><span class="fx-bb__handle" aria-hidden="true"></span>'
-  + '<span class="fx-bb__body" aria-hidden="true"><span class="fx-bb__spk"><i></i></span>'
-  + '<span class="fx-bb__mid"><span class="fx-bb__brand">sin radio</span><span class="fx-bb__lcd"><b class="fx-bb__led"></b><span class="fx-bb__txt"><span></span></span></span>'
+  + '<span class="fx-bb__body"><span class="fx-bb__spk"><i></i></span>'
+  + '<span class="fx-bb__mid"><span class="fx-bb__brand" aria-hidden="true">sin radio</span><span class="fx-bb__lcd" aria-hidden="true"><b class="fx-bb__led"></b><span class="fx-bb__txt"><span></span></span></span>'
   + '<span class="fx-bb__keys"></span></span>'
   + '<span class="fx-bb__spk"><i></i></span></span>';
 

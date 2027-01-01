@@ -90,7 +90,10 @@
     var title = root.querySelector('[data-sa-games-title]');
     var pageUrl = location.origin + location.pathname;
 
-    function open(btn, room) {
+    var back = root.querySelector('[data-sa-games-close]');
+    var opener = null;
+
+    function open(btn, room, byHand) {
       var slug = btn.getAttribute('data-game');
       var share = pageUrl + '?game=' + encodeURIComponent(slug);
       var src = new URL(btn.getAttribute('data-url'), location.href);
@@ -103,16 +106,20 @@
       title.textContent = btn.getAttribute('data-title');
       grid.hidden = true;
       stage.hidden = false;
+      frame.title = btn.getAttribute('data-title');
+      opener = btn;
       stage.scrollIntoView({ block: 'start' });
+      if (byHand) back.focus({ preventScroll: true });
     }
     root.querySelectorAll('[data-sa-game-play]').forEach(function (btn) {
-      btn.addEventListener('click', function () { open(btn); });
+      btn.addEventListener('click', function () { open(btn, '', true); });
     });
-    root.querySelector('[data-sa-games-close]').addEventListener('click', function () {
+    back.addEventListener('click', function () {
       frame.src = 'about:blank';
       stage.hidden = true;
       grid.hidden = false;
       history.replaceState(null, '', pageUrl);
+      if (opener) opener.focus();
     });
 
     var params = new URLSearchParams(location.search);

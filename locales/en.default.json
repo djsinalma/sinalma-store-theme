@@ -736,5 +736,11 @@
       "t06a6c44f8bec2b13687b05acc60858b9_html": "all merch →",
       "tc98c5843d2e9a8acbf834d7a6f2c4d7f_html": "all links"
     }
+  },
+  "sa_a11y": {
+    "title": "Accessibility",
+    "contrast": "More contrast",
+    "text": "Larger text",
+    "calm": "No animations"
   }
 }

@@ -39,7 +39,7 @@
   {%- endif -%}
 
   <div class="sa-gslide__viewport" role="region" aria-roledescription="carousel" aria-label="{% render 'sa-t', s: section.settings.heading, d: 'games' %}">
-    <ul class="sa-gslide__track" role="list" data-sa-gslide-track>
+    <div class="sa-gslide__track" data-sa-gslide-track>
       {%- for block in section.blocks -%}
         {%- liquid
           assign b = block.settings
@@ -50,7 +50,7 @@
           endif
           assign bg_key = b.bg_asset | default: slug
         -%}
-        <li class="sa-gslide__slide{% if b.shots != blank %} sa-gslide__slide--shots{% endif %}" id="sa-gslide-{{ section.id }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ section.blocks.size }}: {% render 'sa-t', s: b.title %}" {{ block.shopify_attributes }}>
+        <div class="sa-gslide__slide{% if b.shots != blank %} sa-gslide__slide--shots{% endif %}" id="sa-gslide-{{ section.id }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ section.blocks.size }}: {% render 'sa-t', s: b.title %}" {{ block.shopify_attributes }}>
           <div class="sa-gslide__bg" aria-hidden="true">
             {%- if b.image != blank -%}
               {{ b.image | image_url: width: 1920 | image_tag: widths: '960, 1440, 1920', sizes: '100vw', loading: 'lazy', class: 'sa-gslide__img', alt: '' }}
@@ -100,16 +100,16 @@
               <span class="sa-gslide__soon sa-pixel">{% render 'sa-t', s: 'coming soon' %}</span>
             {%- endif -%}
           </div>
-        </li>
+        </div>
       {%- endfor -%}
-    </ul>
+    </div>
 
     {%- if section.blocks.size > 1 -%}
       <button type="button" class="sa-gslide__arrow sa-gslide__arrow--prev" data-sa-gslide-prev aria-label="{% render 'sa-t', s: 'Previous game' %}">‹</button>
       <button type="button" class="sa-gslide__arrow sa-gslide__arrow--next" data-sa-gslide-next aria-label="{% render 'sa-t', s: 'Next game' %}">›</button>
-      <div class="sa-gslide__dots" role="tablist" aria-label="{% render 'sa-t', s: 'Choose a game' %}">
+      <div class="sa-gslide__dots" role="group" aria-label="{% render 'sa-t', s: 'Choose a game' %}">
         {%- for block in section.blocks -%}
-          <button type="button" class="sa-gslide__dot sa-pixel" role="tab" data-sa-gslide-dot="{{ forloop.index0 }}" aria-controls="sa-gslide-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+          <button type="button" class="sa-gslide__dot sa-pixel" data-sa-gslide-dot="{{ forloop.index0 }}" aria-controls="sa-gslide-{{ section.id }}-{{ forloop.index }}" aria-label="{% render 'sa-t', s: block.settings.title %}"{% if forloop.first %} aria-current="true"{% endif %}>
             <span class="sa-gslide__dot-label">{% render 'sa-t', s: block.settings.title %}</span>
             <span class="sa-gslide__dot-bar"><i></i></span>
           </button>
@@ -127,7 +127,7 @@
     var slides = Array.prototype.slice.call(track.children);
     var dots = Array.prototype.slice.call(root.querySelectorAll('[data-sa-gslide-dot]'));
     if (slides.length < 2) {
-      slides.forEach(function (s) { var a = s.querySelector('a'); if (a) a.removeAttribute('tabindex'); });
+      slides.forEach(function (s) { s.querySelectorAll('a').forEach(function (a) { a.removeAttribute('tabindex'); }); });
       return;
     }
     var interval = Math.max(3, parseInt(root.getAttribute('data-interval'), 10) || 7) * 1000;
@@ -140,10 +140,10 @@
         var on = n === i;
         s.classList.toggle('is-active', on);
         s.setAttribute('aria-hidden', on ? 'false' : 'true');
-        var a = s.querySelector('a'); if (a) a.tabIndex = on ? 0 : -1;
+        s.querySelectorAll('a').forEach(function (a) { a.tabIndex = on ? 0 : -1; });
       });
       dots.forEach(function (d, n) {
-        d.setAttribute('aria-selected', n === i ? 'true' : 'false');
+        if (n === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
         d.classList.toggle('is-active', n === i);
       });
       restartBar();
@@ -192,7 +192,7 @@
         visible = entries[0].isIntersecting; restartBar(); schedule();
       }, { threshold: 0.35 }).observe(root);
     }
-    reduce.addEventListener && reduce.addEventListener('change', schedule);
+    reduce.addEventListener && reduce.addEventListener('change', function () { restartBar(); schedule(); });
     document.addEventListener('shopify:block:select', function (e) {
       var i = slides.indexOf(e.target);
       if (i > -1) { setPaused(true); go(i); }

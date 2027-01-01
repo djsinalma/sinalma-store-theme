@@ -2,7 +2,7 @@
 (() => {
   const cfg = (window.sinAlma = window.sinAlma || {});
   const T = (w) => (cfg.words && cfg.words[w]) || w; // German / Spanish, see snippets/sa-body-end.liquid
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---- Language flags on small screens: a tap elsewhere or Escape closes the menu ---- */
@@ -30,7 +30,7 @@
 
   /* ---- Sparks + "+1 UP" when something lands in the cart ------------------- */
   const burst = (x, y, label) => {
-    if (reduceMotion) return;
+    if (reduceMotionMq.matches) return;
     if (label) {
       const t = document.createElement('div');
       t.className = 'sa-plus-one';
@@ -69,10 +69,10 @@
   );
 
   /* ---- Subtle 3D tilt on product cards (desktop only) ---------------------- */
-  if (finePointer && !reduceMotion) {
+  if (finePointer) {
     document.addEventListener('pointermove', (e) => {
       const card = e.target.closest && e.target.closest('.card-wrapper');
-      if (!card) return;
+      if (!card || reduceMotionMq.matches) return;
       const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
@@ -102,13 +102,14 @@
       if (out) out.textContent = String(Math.round(bpm)).padStart(3, '0');
       if (needle) needle.style.setProperty('--sa-needle', `${-90 + ((bpm - min) / (max - min)) * 180}deg`);
     };
-    if (reduceMotion) {
-      set((min + max) / 2);
-      return;
-    }
     let bpm = min;
     let target = max;
     const tick = () => {
+      if (reduceMotionMq.matches) {
+        set((min + max) / 2);
+        reduceMotionMq.addEventListener('change', () => requestAnimationFrame(tick), { once: true });
+        return;
+      }
       bpm += (target - bpm) * 0.04;
       if (Math.abs(target - bpm) < 0.6) target = min + Math.random() * (max - min);
       set(bpm);
@@ -158,7 +159,6 @@
   });
 
   /* ---- Hero video loop: still image for reduced motion, pause when off screen -------- */
-  const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('[data-sa-motion-video]').forEach((video) => {
     const apply = () => {
       if (reduceMotionMq.matches) {
@@ -215,15 +215,17 @@
     let last = null;
     let strokes = 0;
 
-    const reveal = (animate) => {
+    const reveal = (animate, bySkip) => {
       if (revealed) return;
       revealed = true;
       try { localStorage.setItem(storeKey, '1'); } catch (e) {}
       const done = () => {
         try { window.getSelection().removeAllRanges(); } catch (e) {}
         card.classList.add('is-revealed');
+        if (prize) prize.inert = false;
         const input = card.querySelector('input[type="email"]');
         if (input && animate && !('noFocus' in card.dataset)) input.focus({ preventScroll: true });
+        else if (bySkip && prize) { prize.tabIndex = -1; prize.focus({ preventScroll: true }); }
       };
       if (animate && !reduceMotionMq.matches) {
         foil.classList.add('is-clearing');
@@ -238,6 +240,10 @@
     try {
       if (localStorage.getItem(storeKey) === '1') { reveal(false); return; }
     } catch (e) {}
+
+    // Under the foil nothing can be tabbed to or read out; the "reveal" button opens it without scratching.
+    const prize = foil.previousElementSibling;
+    if (prize) prize.inert = true;
 
     const paint = () => {
       const r = foil.getBoundingClientRect();
@@ -351,7 +357,7 @@
     foil.addEventListener('pointerleave', end);
 
     const skip = card.querySelector('[data-sa-scratch-skip]');
-    if (skip) skip.addEventListener('click', () => reveal(true));
+    if (skip) skip.addEventListener('click', () => reveal(true, true));
   });
 
   /* ---- Click-to-load YouTube + set players ---------------------------------------- */
@@ -364,6 +370,7 @@
       frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       btn.replaceWith(frame);
+      frame.focus();
     });
   });
   // Featured video: muted autoplay loop once near the viewport, with a sound toggle.
@@ -398,8 +405,17 @@
         if (on) { cmd('unMute'); cmd('setVolume', [100]); cmd('playVideo'); } else { cmd('mute'); }
       });
     }
+    let io;
+    reduceMotionMq.addEventListener('change', () => {
+      if (!reduceMotionMq.matches) return;
+      if (io) io.disconnect();
+      holder.remove();
+      frameBox.classList.remove('is-autoplaying');
+      if (playBtn) playBtn.hidden = false;
+      if (sound) sound.hidden = true;
+    });
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
+      io = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
       }, { rootMargin: '300px 0px' });
       io.observe(frameBox);

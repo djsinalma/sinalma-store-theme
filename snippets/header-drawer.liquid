@@ -166,6 +166,7 @@
                 {%- endif -%}
               </div>
             {%- endif -%}
+            {%- render 'sa-a11y-switch', context: 'drawer' -%}
             {% if show_social_links %}
               <ul class="list list-social list-unstyled" role="list">
                 {%- if settings.social_twitter_link != blank -%}

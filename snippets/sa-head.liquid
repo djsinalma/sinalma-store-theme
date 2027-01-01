@@ -7,6 +7,7 @@
   Content > Files in Shopify admin and paste the URLs in
   Theme settings > Sin Alma brand. Until then the free fallbacks are used.
 {%- endcomment -%}
+{%- render 'sa-a11y-head' -%}
 {%- style -%}
   {%- if settings.sa_display_font_url != blank -%}
     @font-face {
@@ -159,3 +160,4 @@
 {%- endif -%}
 {{ 'sa-press-start-2p.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {{ 'sinalma.css' | asset_url | stylesheet_tag }}
+{{ 'sa-a11y.css' | asset_url | stylesheet_tag }}

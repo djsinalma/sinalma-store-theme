@@ -128,7 +128,7 @@
           {%- if spot_product.media.size > 1 -%}
             {{ spot_product.media[1] | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 46vw, 90vw', loading: 'lazy', class: 'sa-spot__img sa-spot__img--alt', alt: '' }}
           {%- endif -%}
-          <span class="sa-spot__tag sa-pixel">{% render 'sa-t', s: s.spotlight_badge, d: 'new drop' %}</span>
+          <span class="sa-spot__tag sa-pixel" aria-hidden="true">{% render 'sa-t', s: s.spotlight_badge, d: 'new drop' %}</span>
         </a>
       {%- else -%}
         <div class="sa-spot__media sa-spot__media--soon">

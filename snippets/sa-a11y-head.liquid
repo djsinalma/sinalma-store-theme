@@ -1,0 +1,52 @@
+{%- comment -%}
+  Sin Alma · accessibility switch, part 1: applies the visitor's saved choices before the page paints.
+  Classes on <html>: sa-a11y-contrast, sa-a11y-text, sa-a11y-calm (styles: assets/sa-a11y.css).
+  "calm" also answers every prefers-reduced-motion check in the scripts with yes, so all
+  animations that already respect the system setting respect this switch too.
+  Nothing changes for visitors who never touch the switch. Load before all other theme scripts.
+{%- endcomment -%}
+<script>
+  (function () {
+    var KEY = 'sa-a11y', MODES = ['contrast', 'text', 'calm'], root = document.documentElement, on = [];
+    try { on = (localStorage.getItem(KEY) || '').split(',').filter(function (m) { return MODES.indexOf(m) > -1; }); } catch (e) {}
+    var has = function (m) { return on.indexOf(m) > -1; };
+    var paint = function () { MODES.forEach(function (m) { root.classList.toggle('sa-a11y-' + m, has(m)); }); };
+    paint();
+
+    var native = window.matchMedia.bind(window), lists = [];
+    window.matchMedia = function (query) {
+      var mq = native(query);
+      if (!/^\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*$/.test(query)) return mq;
+      var subs = [];
+      var list = {
+        media: mq.media,
+        onchange: null,
+        get matches() { return mq.matches || has('calm'); },
+        addEventListener: function (type, fn) { if (type === 'change' && subs.indexOf(fn) < 0) subs.push(fn); },
+        removeEventListener: function (type, fn) { subs = subs.filter(function (s) { return s !== fn; }); },
+        addListener: function (fn) { this.addEventListener('change', fn); },
+        removeListener: function (fn) { this.removeEventListener('change', fn); }
+      };
+      var fire = function () {
+        var e = { type: 'change', media: list.media, matches: list.matches, target: list };
+        if (list.onchange) list.onchange(e);
+        subs.slice().forEach(function (fn) { if (typeof fn === 'function') fn.call(list, e); else if (fn) fn.handleEvent(e); });
+      };
+      mq.addEventListener && mq.addEventListener('change', fire);
+      lists.push(fire);
+      return list;
+    };
+
+    window.saA11y = {
+      has: has,
+      set: function (mode, value) {
+        if (MODES.indexOf(mode) < 0 || has(mode) === !!value) return;
+        on = on.filter(function (m) { return m !== mode; });
+        if (value) on.push(mode);
+        try { if (on.length) localStorage.setItem(KEY, on.join(',')); else localStorage.removeItem(KEY); } catch (e) {}
+        paint();
+        if (mode === 'calm') lists.forEach(function (fire) { fire(); });
+      }
+    };
+  })();
+</script>

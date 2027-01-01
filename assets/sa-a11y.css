@@ -1,0 +1,134 @@
+/* ==========================================================================
+   SIN ALMA · accessibility
+   1. the switch itself   2. keyboard focus   3. more contrast   4. larger text   5. no animations
+   Sections 3 to 5 only apply once a visitor turns them on (classes on <html>).
+   ========================================================================== */
+
+/* ---------- 1. Switch ------------------------------------------------------ */
+.sa-a11y { position: relative; }
+.sa-a11y__btn {
+  display: grid; place-items: center;
+  width: 4.4rem; height: 4.4rem; padding: 0;
+  border: 0; background: none; color: rgb(var(--color-foreground)); cursor: pointer;
+}
+.sa-a11y__btn svg { width: 2rem; height: 2rem; }
+.sa-a11y__btn:hover, .sa-a11y__btn[aria-expanded='true'] { color: var(--sa-pink); }
+.sa-a11y__panel { color: #fff; }
+.sa-a11y--header .sa-a11y__panel {
+  position: absolute; z-index: 5; top: calc(100% + 0.6rem); right: 0;
+  width: max-content; min-width: 25rem; max-width: 90vw; padding: 1.4rem 1.8rem;
+  background: var(--sa-bg); border: 0.2rem solid var(--sa-pink);
+}
+.sa-a11y--header .sa-a11y__panel[hidden] { display: none; }
+.sa-a11y__title { margin: 0 0 0.6rem; font-size: 1.3rem; line-height: 1.4; color: var(--sa-pink); }
+.sa-a11y__row { display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 4rem; font-size: 1.5rem; line-height: 1.3; cursor: pointer; }
+.sa-a11y__input[type='checkbox'] {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0;
+  width: 4.2rem; height: 2.4rem; border: 0.2rem solid #b4b4b4; border-radius: 1.2rem; background: transparent; cursor: pointer;
+}
+.sa-a11y__input::before { content: ''; position: absolute; top: 0.3rem; left: 0.3rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #b4b4b4; transition: left 0.15s; }
+.sa-a11y__input:checked { background: var(--sa-pink); border-color: var(--sa-pink); }
+.sa-a11y__input:checked::before { left: 2.1rem; background: var(--sa-bg); }
+.sa-a11y--drawer { width: 100%; padding: 1.2rem 0; }
+.sa-a11y--drawer .sa-a11y__row { max-width: 21rem; } /* stays clear of the radio */
+@media screen and (max-width: 989px) { .sa-a11y--header { display: none; } }
+
+/* ---------- 2. Keyboard focus: only visible while tabbing ------------------- */
+:is(a, button, summary, input, select, textarea, iframe, [tabindex='0']):focus-visible {
+  outline: 0.3rem solid var(--sa-cyan);
+  outline-offset: 0.3rem;
+}
+:is(.focus-inset, .card__heading a, .disclosure__link, .list-menu__item, .sa-video__play, .sa-games__frame):focus-visible { outline-offset: -0.3rem; }
+.card__heading a:focus-visible { outline: 0; }
+.card__heading a:focus-visible::after { outline: 0.3rem solid var(--sa-cyan); outline-offset: 0.3rem; }
+/* The scratch foil hides what is below it from the keyboard too, until it is revealed */
+.sa-scratch__skip:focus-visible { outline-offset: 0; }
+/* Pages that slide the sticky header over the element in focus */
+html { scroll-padding-top: calc(var(--header-height, 0px) + 1rem); }
+
+/* ---------- 3. More contrast ------------------------------------------------- */
+html.sa-a11y-contrast {
+  --sa-pink: #ff8ccb;
+  --sa-pink-rgb: 255, 140, 203;
+  --sa-bg: #000;
+  --sa-grey: #dedede;
+  --sa-cyan: #6bedff;
+  --sa-line: rgba(255, 255, 255, 0.6);
+  --sa-card: #000;
+  background: #000;
+}
+html.sa-a11y-contrast :is(body, .color-scheme-1, .color-scheme-2, .color-scheme-5) {
+  --color-background: 0, 0, 0;
+  --gradient-background: #000;
+  --color-foreground: 255, 255, 255;
+  --color-background-contrast: 90, 90, 90;
+  --color-button: 255, 140, 203;
+  --color-button-text: 0, 0, 0;
+  --color-secondary-button: 0, 0, 0;
+  --color-secondary-button-text: 255, 255, 255;
+  --color-link: 255, 255, 255;
+  --color-badge-foreground: 255, 255, 255;
+  --color-badge-background: 0, 0, 0;
+  color: #fff;
+}
+html.sa-a11y-contrast :is(.color-scheme-3, .color-scheme-4) {
+  --color-background: 255, 140, 203;
+  --gradient-background: #ff8ccb;
+  --color-foreground: 0, 0, 0;
+  --color-button: 0, 0, 0;
+  --color-button-text: 255, 255, 255;
+  --color-link: 0, 0, 0;
+  --color-badge-foreground: 0, 0, 0;
+  --color-badge-background: 255, 140, 203;
+  color: #000;
+}
+/* No decoration over or behind words */
+html.sa-a11y-contrast :is(.sa-scanlines, .sa-game__scan, .sa-spot__scan, .sa-hero__hud) { display: none; }
+html.sa-a11y-contrast body :is(h1, h2, h3, h4, p, li, a, span, strong, .rte, .price, .card__heading) { text-shadow: none !important; }
+/* Photos stay, but dark enough to read on */
+html.sa-a11y-contrast :is(.sa-pagebg__photo, .sa-spot__bg, .sa-gslide__bg, .sa-vault__bg, .sa-hero__bg, .sa-coast) { opacity: 0.25; }
+html.sa-a11y-contrast :is(.sa-hero, .sa-spot, .sa-gslide__slide, .sa-vault, .sa-pagebg) { background: #000; }
+/* Dimmed text at full strength */
+html.sa-a11y-contrast :is(p, li, label, .rte, .caption, .caption-large, .caption-with-letter-spacing, .footer, .footer a, .copyright__content, .copyright__content a, .list-menu__item, .menu-drawer__menu-item, .product__description, .field__label, .totals__total, .cart-items th, .disclosure__button, .facets__heading, .facets__label, .product-count__text, .select__select) { opacity: 1; }
+html.sa-a11y-contrast :is(.color-scheme-1, .color-scheme-2) :is(p, li, label:not(input + label), .rte, .caption, .caption-large, .footer-block__details-content, .copyright__content, .copyright__content a, .list-menu__item, .menu-drawer__menu-item, .field__label, .totals__total, th, .disclosure__button, .facets__heading, .facets__label, .product-count__text, .select__select):not(.sa-pixel, .sa-eyebrow, .announcement-bar__message, .sa-a11y__title, [class*='error']) { color: #fff; }
+html.sa-a11y-contrast :is(.sa-gslide__dot, .sa-gslide__meta, .sa-gslide__desc, .sa-scratch__prize-text, .sa-recipe__signup-text, .sa-recipe__subtitle, .sa-spot__text, .sa-game__desc, .sa-game__meta, .sa-dl__text, .sa-hero__press) { color: #fff; }
+html.sa-a11y-contrast .sa-gslide__btn.button--primary { --color-button: 255, 140, 203; --color-button-text: 0, 0, 0; }
+/* Links look like links, controls have edges */
+html.sa-a11y-contrast :is(.rte a, .footer a, .underlined-link, .sa-gslide__all, .sa-spot__more) { text-decoration: underline; text-underline-offset: 0.3rem; }
+html.sa-a11y-contrast :is(.sa-chip, .sa-mainsite-link, .sa-vault__input, .sa-dl, .sa-game, .quantity, .field__input, .select__select, .sa-gslide__arrow) { border-color: #fff; }
+html.sa-a11y-contrast :is(.sa-mainsite-link, .sa-gslide__arrow) { background: #000; color: #fff; }
+html.sa-a11y-contrast :is(.sa-vault__input, .field__input)::placeholder { color: #dedede; }
+html.sa-a11y-contrast .button--secondary { box-shadow: 0 0 0 0.2rem #fff; }
+html.sa-a11y-contrast :is([aria-disabled='true'], [disabled], .is-disabled) { opacity: 1; }
+
+/* ---------- 4. Larger text ----------------------------------------------------- */
+/* Everything is sized in rem, so the page grows as if zoomed; the pixel font, hard to read small, gives way. */
+html.sa-a11y-text { font-size: calc(var(--font-body-scale) * 75%) !important; --sa-font-pixel: var(--sa-font-body); }
+html.sa-a11y-text :is(.sa-pixel, .sa-eyebrow, .badge, .button, .price-item, .announcement-bar__message, .sa-mainsite-link, .footer-block__heading, .copyright__content, .cart-notification__heading, .product__text, .caption, .caption-large, .caption-with-letter-spacing, .sa-vault__consent, .sa-media__note, .sa-gslide__num, .sa-gslide__tag, .sa-gslide__meta, .sa-gslide__all, .sa-dl__type, .sa-dl__text, .sa-video__meta) { font-size: 1.4rem !important; letter-spacing: 0.02em; }
+html.sa-a11y-text .cart-count-bubble { font-size: 1rem; }
+
+/* ---------- 5. No animations ------------------------------------------------------ */
+/* Near-zero duration instead of "none": entrance animations still end in their visible state. */
+html.sa-a11y-calm,
+html.sa-a11y-calm *:not(.fx *),
+html.sa-a11y-calm *::before,
+html.sa-a11y-calm *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html.sa-a11y-calm .fx * { animation: none !important; transition: none !important; }
+html.sa-a11y-calm .scroll-trigger { opacity: 1 !important; transform: none !important; }
+html.sa-a11y-calm .card-wrapper .card { transform: none !important; }
+html.sa-a11y-calm .card-wrapper:hover .card__media img { transform: none; }
+html.sa-a11y-calm .sa-marquee__track { width: auto; flex-wrap: wrap; white-space: normal; }
+html.sa-a11y-calm .sa-marquee__group { flex-wrap: wrap; width: 100%; justify-content: center; }
+html.sa-a11y-calm :is(.sa-marquee__group + .sa-marquee__group, .sa-marquee__dup) { display: none; }
+html.sa-a11y-calm :is(.sa-recipe__bubble, .sa-sun__leak, .sa-coast__birds) { display: none; }
+
+/* The second copy of the ticker text only exists for the endless loop */
+.sa-marquee__dup { display: contents; }
+html.sa-a11y-calm .sa-marquee__dup { display: none; }
