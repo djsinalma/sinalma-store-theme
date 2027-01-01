@@ -62,15 +62,15 @@
 -%}
 
 {%- if parent or use_types -%}
-  <nav class="sa-chips page-width section-{{ section.id }}-padding" aria-label="{{ section.settings.label | escape }}">
+  <nav class="sa-chips page-width section-{{ section.id }}-padding" aria-label="{% render 'sa-t', s: section.settings.label %}">
     <ul class="sa-chips__list" role="list">
       {%- if parent -%}
-        <li><a class="sa-chip{% if parent.url == collection.url %} is-active{% endif %}" href="{{ parent.url }}"{% if parent.url == collection.url %} aria-current="page"{% endif %}>{{ section.settings.all_label | escape }}</a></li>
+        <li><a class="sa-chip{% if parent.url == collection.url %} is-active{% endif %}" href="{{ parent.url }}"{% if parent.url == collection.url %} aria-current="page"{% endif %}>{% render 'sa-t', s: section.settings.all_label %}</a></li>
         {%- for child in parent.links -%}
           <li><a class="sa-chip{% if child.url == collection.url %} is-active{% endif %}" href="{{ child.url }}"{% if child.url == collection.url %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
         {%- endfor -%}
       {%- else -%}
-        <li><a class="sa-chip{% if active_type == blank %} is-active{% endif %}" href="{{ collection.url }}">{{ section.settings.all_label | escape }}</a></li>
+        <li><a class="sa-chip{% if active_type == blank %} is-active{% endif %}" href="{{ collection.url }}">{% render 'sa-t', s: section.settings.all_label %}</a></li>
         {%- for t in collection.all_types -%}
           {%- if t != blank -%}
             <li><a class="sa-chip{% if active_type == t %} is-active{% endif %}" href="{{ collection.url }}?filter.p.product_type={{ t | url_encode }}">{{ t | downcase | escape }}</a></li>

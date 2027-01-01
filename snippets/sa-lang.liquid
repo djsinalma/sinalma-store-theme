@@ -1,0 +1,48 @@
+{%- comment -%}
+  Sin Alma: language picker with small flags. Shows one flag per language that is published in
+  Shopify (Settings > Languages), so it stays hidden while the shop has only one language.
+  Works without JavaScript: every flag is a button that submits Shopify's localization form.
+
+  Params:
+  - id: unique form id
+  - style: 'row' (flags side by side), 'menu' (current flag, opens the others; small screens),
+           'named' (flags with the language name; menu drawer)
+{%- endcomment -%}
+{%- if localization.available_languages.size > 1 -%}
+  {%- assign sa_current = localization.language.iso_code -%}
+  {%- capture sa_flags -%}
+    {%- for language in localization.available_languages -%}
+      <li>
+        <button
+          type="submit"
+          name="locale_code"
+          value="{{ language.iso_code }}"
+          class="sa-lang__btn{% if language.iso_code == sa_current %} is-active{% endif %}"
+          lang="{{ language.iso_code }}"
+          title="{{ language.endonym_name | capitalize | escape }}"
+          aria-label="{{ language.endonym_name | capitalize | escape }}"
+          {% if language.iso_code == sa_current %}
+            aria-current="true"
+          {% endif %}
+        >
+          {%- render 'sa-flag', code: language.iso_code -%}
+          {%- if style == 'named' -%}<span>{{ language.endonym_name | capitalize | escape }}</span>{%- endif -%}
+        </button>
+      </li>
+    {%- endfor -%}
+  {%- endcapture -%}
+  <div class="sa-lang sa-lang--{{ style }}">
+    {%- form 'localization', id: id -%}
+      {%- if style == 'menu' -%}
+        <details class="sa-lang__menu" data-sa-lang>
+          <summary class="header__icon sa-lang__btn is-active" aria-label="{{ 'localization.language_label' | t }}: {{ localization.language.endonym_name | capitalize | escape }}">
+            {%- render 'sa-flag', code: sa_current -%}
+          </summary>
+          <ul class="sa-lang__list" role="list">{{ sa_flags }}</ul>
+        </details>
+      {%- else -%}
+        <ul class="sa-lang__list" role="list" aria-label="{{ 'localization.language_label' | t }}">{{ sa_flags }}</ul>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+{%- endif -%}

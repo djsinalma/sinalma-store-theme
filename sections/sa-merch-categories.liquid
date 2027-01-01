@@ -41,11 +41,11 @@
     -%}
     {%- if section.settings.show_nav and nav_titles.size > 1 -%}
       <div class="sa-merch__top">
-      <nav class="sa-chips sa-merch__chips" aria-label="Categories">
+      <nav class="sa-chips sa-merch__chips" aria-label="{% render 'sa-t', s: 'Categories' %}">
         <ul class="sa-chips__list" role="list">
           {%- for nav_title in nav_titles -%}
             {%- assign nav_title = nav_title | strip -%}
-            <li><a class="sa-chip{% if forloop.first %} is-active{% endif %}" href="#{{ nav_title | handleize }}">{{ nav_title | escape }}</a></li>
+            <li><a class="sa-chip{% if forloop.first %} is-active{% endif %}" href="#{{ nav_title | handleize }}">{% render 'sa-t', s: nav_title %}</a></li>
           {%- endfor -%}
         </ul>
       </nav>
@@ -96,8 +96,8 @@
           {%- render 'sa-spotlight', block: block, spot_product: spot_product, spot_found: spot_found, grid_id: grid_id -%}
         {%- endif -%}
         <div class="sa-merch__head" id="{{ grid_id }}">
-          <h2 class="sa-heading h2">{{ block.settings.title | escape }}</h2>
-          {%- if block.settings.text != blank -%}<p class="sa-merch__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+          <h2 class="sa-heading h2">{% render 'sa-t', s: block.settings.title %}</h2>
+          {%- if block.settings.text != blank -%}<p class="sa-merch__text">{% render 'sa-t', s: block.settings.text %}</p>{%- endif -%}
         </div>
         <ul class="grid product-grid grid--2-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop sa-merch__grid" role="list">
           {%- for product in collection.products limit: 50 -%}
@@ -147,10 +147,10 @@
                 <div class="sa-soon-card">
                   <div class="sa-soon-card__media" aria-hidden="true">
                     <span class="sa-soon-card__glyph">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-                    <span class="sa-soon-card__tape sa-pixel">{{ section.settings.soon_label | escape }}</span>
+                    <span class="sa-soon-card__tape sa-pixel">{% render 'sa-t', s: section.settings.soon_label %}</span>
                   </div>
-                  <p class="sa-soon-card__title">{{ item | strip | escape }}</p>
-                  <p class="sa-soon-card__meta sa-pixel">{{ section.settings.soon_label | escape }}</p>
+                  <p class="sa-soon-card__title">{% render 'sa-t', s: item %}</p>
+                  <p class="sa-soon-card__meta sa-pixel">{% render 'sa-t', s: section.settings.soon_label %}</p>
                 </div>
               </li>
             {%- endfor -%}

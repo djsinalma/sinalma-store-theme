@@ -8,19 +8,19 @@
     <div class="sa-mainsite__grid">
       <div class="sa-mainsite__bio">
         {%- if section.settings.eyebrow != blank -%}
-          <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>
         {%- endif -%}
-        <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
-        <div class="rte sa-mainsite__text">{{ section.settings.text }}</div>
+        <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>
+        <div class="rte sa-mainsite__text">{% render 'sa-t', s: section.settings.text, raw: true %}</div>
         <div class="sa-mainsite__buttons">
           {%- if section.settings.site_label != blank -%}
             <a class="button button--primary" href="{{ section.settings.site_url | default: settings.sa_main_site_url }}">
-              {{- section.settings.site_label | escape -}}
+              {%- render 'sa-t', s: section.settings.site_label -%}
             </a>
           {%- endif -%}
           {%- if section.settings.booking_label != blank -%}
             <a class="button button--secondary" href="{{ section.settings.booking_url }}">
-              {{- section.settings.booking_label | escape -}}
+              {%- render 'sa-t', s: section.settings.booking_label -%}
             </a>
           {%- endif -%}
         </div>
@@ -29,9 +29,9 @@
       <div class="sa-mainsite__release">
         <div class="sa-cassette">
           <div class="sa-cassette__label">
-            <span class="sa-pixel sa-cassette__tag">{{ section.settings.release_tag | escape }}</span>
+            <span class="sa-pixel sa-cassette__tag">{% render 'sa-t', s: section.settings.release_tag %}</span>
             <span class="sa-cassette__title">{{ section.settings.release_title | escape }}</span>
-            <span class="sa-cassette__sub">{{ section.settings.release_sub | escape }}</span>
+            <span class="sa-cassette__sub">{% render 'sa-t', s: section.settings.release_sub %}</span>
           </div>
           {%- if section.settings.release_image != blank -%}
             <div class="sa-cassette__art">
@@ -46,10 +46,10 @@
           {%- endif -%}
           <div class="sa-cassette__actions">
             {%- if section.settings.listen_url != blank -%}
-              <a class="sa-cassette__btn sa-pixel" href="{{ section.settings.listen_url }}" target="_blank" rel="noopener">&#9654; listen</a>
+              <a class="sa-cassette__btn sa-pixel" href="{{ section.settings.listen_url }}" target="_blank" rel="noopener">&#9654; {% render 'sa-t', s: 'listen' %}</a>
             {%- endif -%}
             {%- if section.settings.watch_url != blank -%}
-              <a class="sa-cassette__btn sa-pixel" href="{{ section.settings.watch_url }}" target="_blank" rel="noopener">&#9673; watch</a>
+              <a class="sa-cassette__btn sa-pixel" href="{{ section.settings.watch_url }}" target="_blank" rel="noopener">&#9673; {% render 'sa-t', s: 'watch' %}</a>
             {%- endif -%}
           </div>
         </div>

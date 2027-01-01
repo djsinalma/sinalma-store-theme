@@ -6,15 +6,15 @@
 {{ 'section-main-page.css' | asset_url | stylesheet_tag }}
 
 <div class="page-width page-width--narrow sa-legal section-{{ section.id }}-padding">
-  <p class="sa-eyebrow">legal</p>
-  <h1 class="main-page-title page-title h1">{{ page.title | escape }}</h1>
+  <p class="sa-eyebrow">{% render 'sa-t', s: 'legal' %}</p>
+  <h1 class="main-page-title page-title h1">{% render 'sa-t', s: page.title %}</h1>
   {%- if section.settings.show_draft_note -%}
-    <p class="sa-legal-note">{{ section.settings.draft_note | escape }}</p>
+    <p class="sa-legal-note">{% render 'sa-t', s: section.settings.draft_note %}</p>
   {%- endif -%}
   <div class="rte">
     {{ page.content }}
   </div>
-  <p class="sa-legal__updated">Last updated: {{ page.published_at | date: '%d.%m.%Y' }}</p>
+  <p class="sa-legal__updated">{% render 'sa-t', s: 'Last updated' %}: {{ page.published_at | date: '%d.%m.%Y' }}</p>
 </div>
 
 {%- style -%}

@@ -6,7 +6,7 @@
 
 <section
   class="sa-hero color-{{ section.settings.color_scheme }} sa-hero--{{ section.settings.height }}"
-  aria-label="{{ section.settings.eyebrow | default: shop.name | escape }}"
+  aria-label="{% render 'sa-t', s: section.settings.eyebrow, d: shop.name %}"
 >
   {%- liquid
     assign sa_photo = false
@@ -165,13 +165,13 @@
     {%- if section.settings.show_hud -%}
       <div class="sa-hero__hud sa-pixel" aria-hidden="true">
         <div class="sa-hud__item">
-          <span class="sa-hud__label">{{ section.settings.hud_left_label }}</span>
-          <span class="sa-hud__value">{{ section.settings.hud_left_value }}</span>
+          <span class="sa-hud__label">{% render 'sa-t', s: section.settings.hud_left_label, raw: true %}</span>
+          <span class="sa-hud__value">{% render 'sa-t', s: section.settings.hud_left_value, raw: true %}</span>
         </div>
         {%- if section.settings.hud_center_label != blank or section.settings.hud_center_value != blank -%}
         <div class="sa-hud__item sa-hud__item--center">
-          <span class="sa-hud__label">{{ section.settings.hud_center_label }}</span>
-          <span class="sa-hud__value sa-hud__value--blink">{{ section.settings.hud_center_value }}</span>
+          <span class="sa-hud__label">{% render 'sa-t', s: section.settings.hud_center_label, raw: true %}</span>
+          <span class="sa-hud__value sa-hud__value--blink">{% render 'sa-t', s: section.settings.hud_center_value, raw: true %}</span>
         </div>
         {%- endif -%}
         <div class="sa-hud__item sa-hud__item--right sa-bpm" data-sa-bpm data-min="136" data-max="160">
@@ -188,11 +188,11 @@
 
     <div class="sa-hero__content">
       {%- if section.settings.eyebrow != blank -%}
-        <p class="sa-eyebrow">{{ section.settings.eyebrow }}</p>
+        <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow, raw: true %}</p>
       {%- endif -%}
 
       {%- if section.settings.heading != blank -%}
-        <h2 class="sa-hero__heading h0">{{ section.settings.heading }}</h2>
+        <h2 class="sa-hero__heading h0">{% render 'sa-t', s: section.settings.heading, raw: true %}</h2>
       {%- else -%}
         <h2 class="sa-hero__logo">
           <img
@@ -206,7 +206,7 @@
       {%- endif -%}
 
       {%- if section.settings.text != blank -%}
-        <div class="sa-hero__text rte">{{ section.settings.text }}</div>
+        <div class="sa-hero__text rte">{% render 'sa-t', s: section.settings.text, raw: true %}</div>
       {%- endif -%}
 
       {%- if section.settings.button_label_1 != blank or section.settings.button_label_2 != blank -%}
@@ -215,31 +215,31 @@
             <a
               class="button button--primary"
               {% if section.settings.button_link_1 != blank %}
-                href="{{ section.settings.button_link_1 }}"
+                href="{% render 'sa-url', u: section.settings.button_link_1 %}"
               {% else %}
                 role="link" aria-disabled="true"
               {% endif %}
             >
-              {{- section.settings.button_label_1 | escape -}}
+              {%- render 'sa-t', s: section.settings.button_label_1 -%}
             </a>
           {%- endif -%}
           {%- if section.settings.button_label_2 != blank -%}
             <a
               class="button button--secondary"
               {% if section.settings.button_link_2 != blank %}
-                href="{{ section.settings.button_link_2 }}"
+                href="{% render 'sa-url', u: section.settings.button_link_2 %}"
               {% else %}
                 role="link" aria-disabled="true"
               {% endif %}
             >
-              {{- section.settings.button_label_2 | escape -}}
+              {%- render 'sa-t', s: section.settings.button_label_2 -%}
             </a>
           {%- endif -%}
         </div>
       {%- endif -%}
 
       {%- if section.settings.press_start != blank -%}
-        <p class="sa-hero__press sa-pixel" aria-hidden="true">{{ section.settings.press_start }}</p>
+        <p class="sa-hero__press sa-pixel" aria-hidden="true">{% render 'sa-t', s: section.settings.press_start, raw: true %}</p>
       {%- endif -%}
     </div>
   </div>

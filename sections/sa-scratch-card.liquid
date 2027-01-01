@@ -36,27 +36,27 @@
     <div class="page-width section-{{ section.id }}-padding">
       <div class="sa-scratch__head">
         {%- if section.settings.eyebrow != blank -%}
-          <p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          <p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>
         {%- endif -%}
-        <h2 class="sa-heading h1">{{ section.settings.heading | escape }}</h2>
+        <h2 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h2>
         {%- if section.settings.text != blank -%}
-          <div class="sa-scratch__text rte">{{ section.settings.text }}</div>
+          <div class="sa-scratch__text rte">{% render 'sa-t', s: section.settings.text, raw: true %}</div>
         {%- endif -%}
       </div>
 
       <div class="sa-scratch__card">
         <div class="sa-scratch__prize">
           <span class="sa-scratch__burst" aria-hidden="true"></span>
-          <p class="sa-scratch__won sa-pixel">{{ section.settings.prize_label | escape }}</p>
-          <p class="sa-scratch__prize-title">{{ section.settings.prize_title | escape }}</p>
+          <p class="sa-scratch__won sa-pixel">{% render 'sa-t', s: section.settings.prize_label %}</p>
+          <p class="sa-scratch__prize-title">{% render 'sa-t', s: section.settings.prize_title %}</p>
 
           <div class="sa-scratch__form-ui">
             {%- if section.settings.prize_text != blank -%}
-              <p class="sa-scratch__prize-text">{{ section.settings.prize_text | escape }}</p>
+              <p class="sa-scratch__prize-text">{% render 'sa-t', s: section.settings.prize_text %}</p>
             {%- endif -%}
             <input type="hidden" name="contact[accepts_marketing]" value="true">
             <input type="hidden" name="contact[tags]" value="newsletter,{{ section.settings.tag | escape }}">
-            <label class="visually-hidden" for="SaScratchEmail-{{ section.id }}">Email</label>
+            <label class="visually-hidden" for="SaScratchEmail-{{ section.id }}">{% render 'sa-t', s: 'Email' %}</label>
             <div class="sa-scratch__row">
               <input
                 id="SaScratchEmail-{{ section.id }}"
@@ -74,7 +74,7 @@
                 {% endif %}
               >
               <button type="submit" class="button button--primary sa-scratch__submit" name="commit">
-                {{- section.settings.button_label | escape -}}
+                {%- render 'sa-t', s: section.settings.button_label -%}
               </button>
             </div>
             {%- if form.errors -%}
@@ -84,19 +84,19 @@
               </p>
             {%- endif -%}
             {%- if section.settings.consent != blank -%}
-              <div class="sa-scratch__consent rte">{{ section.settings.consent }}</div>
+              <div class="sa-scratch__consent rte">{% render 'sa-t', s: section.settings.consent, raw: true %}</div>
             {%- endif -%}
           </div>
 
           <div class="sa-scratch__sent-ui" role="status">
-            <p class="sa-scratch__sent sa-pixel">{{ section.settings.success_text | escape }}</p>
+            <p class="sa-scratch__sent sa-pixel">{% render 'sa-t', s: section.settings.success_text %}</p>
             <div class="sa-scratch__downloads">
               <a class="button button--primary" href="{{ 'sa-sin-libre-recipe-card.jpg' | asset_url }}" download="sin-libre-recipe.jpg" target="_blank" rel="noopener">
-                {{- section.settings.recipe_link_label | escape -}}
+                {%- render 'sa-t', s: section.settings.recipe_link_label -%}
               </a>
               {%- if section.settings.wallpaper_url != blank -%}
-                <a class="button button--secondary" href="{{ section.settings.wallpaper_url }}" target="_blank" rel="noopener">
-                  {{- section.settings.wallpaper_link_label | escape -}}
+                <a class="button button--secondary" href="{% render 'sa-url', u: section.settings.wallpaper_url %}" target="_blank" rel="noopener">
+                  {%- render 'sa-t', s: section.settings.wallpaper_link_label -%}
                 </a>
               {%- endif -%}
             </div>
@@ -107,16 +107,16 @@
           <div class="sa-scratch__foil" data-sa-scratch-foil>
             <canvas class="sa-scratch__canvas" data-sa-scratch-canvas aria-hidden="true"></canvas>
             <div class="sa-scratch__foil-fallback" aria-hidden="true">
-              <span class="sa-pixel">{{ section.settings.foil_title | escape }}</span>
-              <span>{{ section.settings.foil_text | escape }}</span>
+              <span class="sa-pixel">{% render 'sa-t', s: section.settings.foil_title %}</span>
+              <span>{% render 'sa-t', s: section.settings.foil_text %}</span>
             </div>
             <button type="button" class="sa-scratch__skip sa-pixel" data-sa-scratch-skip>
-              {{- section.settings.skip_label | escape -}}
+              {%- render 'sa-t', s: section.settings.skip_label -%}
             </button>
           </div>
           <template data-sa-scratch-labels>
-            <span data-title>{{ section.settings.foil_title | escape }}</span>
-            <span data-text>{{ section.settings.foil_text | escape }}</span>
+            <span data-title>{% render 'sa-t', s: section.settings.foil_title %}</span>
+            <span data-text>{% render 'sa-t', s: section.settings.foil_text %}</span>
           </template>
         {%- endunless -%}
       </div>

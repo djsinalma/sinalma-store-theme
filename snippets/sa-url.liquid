@@ -1,0 +1,17 @@
+{%- comment -%}
+  Sin Alma: keeps shop links in the visitor's language ("/collections/free" -> "/de/collections/free").
+  External links, anchors and links that already carry the language stay as they are.
+  Params: u (address)
+{%- endcomment -%}
+{%- liquid
+  assign sa_first = u | slice: 0
+  assign sa_second = u | append: '  ' | slice: 1
+  if routes.root_url != '/' and sa_first == '/' and sa_second != '/'
+    assign sa_root = routes.root_url | append: '/'
+    assign sa_head = u | append: '/' | slice: 0, sa_root.size
+    if sa_head != sa_root
+      assign u = routes.root_url | append: u
+    endif
+  endif
+-%}
+{{- u | escape -}}

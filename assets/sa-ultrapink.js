@@ -7,6 +7,8 @@
 // Songs are the teaser snippets assets/sa-up-teaser-<track>.mp3 (already levelled to the same loudness).
 // While a poster plays, Sin Radio pauses ("sa-radio:hold" event, see snippets/sa-radio.liquid) and comes back afterwards.
 
+const T = (w) => window.sinAlma?.words?.[w] || w; // German / Spanish, see snippets/sa-body-end.liquid
+
 const VERT = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 // Swiping: a wave of liquid chrome rolls through, one poster in front of it, the next one behind it.
@@ -387,20 +389,20 @@ export async function start(root, cfg) {
   const go = { to: -1, k: 0, dir: 1, goal: 0, drag: false }; // running change of poster
   let queued = 0, shown = 0; // shown: the track named under the poster (changes as soon as a change starts)
 
-  const player = new Player({ state: ui, ended: () => step(1, true), error: () => { $('[data-up-note]').textContent = 'this one is still in the oven, try another'; } });
+  const player = new Player({ state: ui, ended: () => step(1, true), error: () => { $('[data-up-note]').textContent = T('this one is still in the oven, try another'); } });
   const wrap = (i) => (i + N) % N;
 
   function hold(on) { if (hold.on !== on) { hold.on = on; document.dispatchEvent(new CustomEvent('sa-radio:hold', { detail: on })); } }
   function ui() {
     const it = items[shown], p = player.playing;
     root.classList.toggle('is-playing', p); root.classList.toggle('is-busy', !!player.busy);
-    root.querySelectorAll('[data-up-play]').forEach((b) => b.setAttribute('aria-label', `${p ? 'Pause' : 'Play'} ${it.title}`));
+    root.querySelectorAll('[data-up-play]').forEach((b) => b.setAttribute('aria-label', `${T(p ? 'Pause' : 'Play')} ${it.title}`));
     hold(p); if (p) wake();
   }
   function label(i = cur) {
     shown = i; const it = items[i];
-    $('[data-up-title]').textContent = it.title; $('[data-up-num]').textContent = String(i + 1).padStart(2, '0'); $('[data-up-note]').textContent = 'teaser';
-    sheet.setAttribute('aria-label', `Poster ${i + 1} of ${N}: ${it.title}`);
+    $('[data-up-title]').textContent = it.title; $('[data-up-num]').textContent = String(i + 1).padStart(2, '0'); $('[data-up-note]').textContent = T('teaser');
+    sheet.setAttribute('aria-label', `${T('Poster')} ${i + 1} ${T('of')} ${N}: ${it.title}`);
     thumbs.forEach((b, n) => { b.classList.toggle('is-active', n === i); if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     const b = thumbs[i], bar = b.closest('[data-up-thumbs]'); bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: reduce.matches ? 'auto' : 'smooth' });
     ui();

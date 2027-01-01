@@ -5,7 +5,7 @@
 
 {%- capture items -%}
   {%- for block in section.blocks -%}
-    <span class="sa-marquee__item" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</span>
+    <span class="sa-marquee__item" {{ block.shopify_attributes }}>{% render 'sa-t', s: block.settings.text %}</span>
     <span class="sa-marquee__sep" aria-hidden="true">{{ section.settings.separator | escape }}</span>
   {%- endfor -%}
 {%- endcapture -%}
@@ -15,7 +15,7 @@
   style="--sa-marquee-speed: {{ section.settings.speed }}s;"
 >
   <p class="visually-hidden">
-    {%- for block in section.blocks -%}{{ block.settings.text | escape }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}
+    {%- for block in section.blocks -%}{% render 'sa-t', s: block.settings.text %}{% unless forloop.last %}, {% endunless %}{%- endfor -%}
   </p>
   <div class="sa-marquee__track sa-pixel" aria-hidden="true">
     <div class="sa-marquee__group">{{ items }}{{ items }}</div>

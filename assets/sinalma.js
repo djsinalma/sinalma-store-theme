@@ -1,8 +1,17 @@
 /* SIN ALMA · micro-interactions. Small, dependency-free, respects reduced motion. */
 (() => {
   const cfg = (window.sinAlma = window.sinAlma || {});
+  const T = (w) => (cfg.words && cfg.words[w]) || w; // German / Spanish, see snippets/sa-body-end.liquid
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---- Language flags on small screens: a tap elsewhere or Escape closes the menu ---- */
+  document.querySelectorAll('[data-sa-lang]').forEach((menu) => {
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+  });
 
   /* ---- Toast -------------------------------------------------------------- */
   const toastEl = document.querySelector('.sa-toast');
@@ -219,7 +228,7 @@
       if (animate && !reduceMotionMq.matches) {
         foil.classList.add('is-clearing');
         const r = card.getBoundingClientRect();
-        burst(r.left + r.width / 2, r.top + r.height / 2, 'YOU WON');
+        burst(r.left + r.width / 2, r.top + r.height / 2, T('YOU WON'));
         setTimeout(done, 450);
       } else {
         done();
@@ -408,7 +417,7 @@
         const t = (d.title || '').replace(/^\s*sin\s*alma\s*[-–|:]\s*/i, '');
         el.textContent = t;
         const btn = el.closest('.sa-video, .sa-set')?.querySelector('[data-sa-yt]');
-        if (btn) { btn.dataset.title = t; btn.setAttribute('aria-label', 'Play ' + t); }
+        if (btn) { btn.dataset.title = t; btn.setAttribute('aria-label', T('Play') + ' ' + t); }
       })
       .catch(() => { el.hidden = true; });
   });

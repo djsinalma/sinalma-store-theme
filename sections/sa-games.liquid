@@ -9,9 +9,9 @@
 <div class="sa-games color-{{ section.settings.color_scheme }} gradient" data-sa-games>
   <div class="page-width section-{{ section.id }}-padding">
     <div class="sa-games__head">
-      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
-      <h1 class="sa-heading h1">{{ section.settings.heading | escape }}</h1>
-      {%- if section.settings.text != blank -%}<div class="sa-games__text rte">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if section.settings.eyebrow != blank -%}<p class="sa-eyebrow">{% render 'sa-t', s: section.settings.eyebrow %}</p>{%- endif -%}
+      <h1 class="sa-heading h1">{% render 'sa-t', s: section.settings.heading %}</h1>
+      {%- if section.settings.text != blank -%}<div class="sa-games__text rte">{% render 'sa-t', s: section.settings.text, raw: true %}</div>{%- endif -%}
     </div>
 
     <ul class="sa-games__grid" role="list">
@@ -22,33 +22,33 @@
             {%- if block.settings.image != blank -%}
               {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', class: 'sa-game__img', alt: block.settings.title }}
             {%- elsif block.settings.slug == 'sinlash' -%}
-              <img class="sa-game__mark" src="{{ 'sa-sinlash-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="220" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-sinlash-logo.svg' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="640" height="220" loading="lazy">
             {%- elsif block.settings.slug == 'never-have-i-ever-sinned' -%}
-              <img class="sa-game__mark" src="{{ 'sa-nhies-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="230" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-nhies-logo.svg' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="640" height="230" loading="lazy">
             {%- elsif block.settings.slug == 'sin-tonic' -%}
-              <img class="sa-game__mark" src="{{ 'sa-sintonic-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="236" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-sintonic-logo.svg' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="640" height="236" loading="lazy">
             {%- elsif block.settings.slug == 'kinkrank' -%}
-              <img class="sa-game__mark" src="{{ 'sa-kinkrank-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="250" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-kinkrank-logo.svg' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="640" height="250" loading="lazy">
             {%- elsif block.settings.slug == 'sin-speed' -%}
-              <img class="sa-game__mark" src="{{ 'sa-sinspeed-logo.png' | asset_url }}" alt="{{ block.settings.title | escape }}" width="1280" height="235" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-sinspeed-logo.png' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="1280" height="235" loading="lazy">
             {%- elsif block.settings.slug == 'paradice' -%}
-              <img class="sa-game__mark" src="{{ 'sa-paradice-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="751" height="291" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-paradice-logo.svg' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="751" height="291" loading="lazy">
             {%- elsif block.settings.slug == 'pick-your-sin' -%}
-              <img class="sa-game__mark sa-game__mark--tall" src="{{ 'sa-pickyoursin-logo.png' | asset_url }}" alt="{{ block.settings.title | escape }}" width="718" height="543" loading="lazy">
+              <img class="sa-game__mark sa-game__mark--tall" src="{{ 'sa-pickyoursin-logo.png' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="718" height="543" loading="lazy">
             {%- elsif block.settings.slug == 'glitter-gladiator' -%}
-              <img class="sa-game__mark sa-game__mark--tall" src="{{ 'sa-glittergladiator-logo.png' | asset_url }}" alt="{{ block.settings.title | escape }}" width="900" height="601" loading="lazy">
+              <img class="sa-game__mark sa-game__mark--tall" src="{{ 'sa-glittergladiator-logo.png' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="900" height="601" loading="lazy">
             {%- elsif block.settings.slug == 'sinners-cup' -%}
-              <img class="sa-game__mark" src="{{ 'sa-sinnerscup-logo.svg' | asset_url }}" alt="{{ block.settings.title | escape }}" width="640" height="430" loading="lazy">
+              <img class="sa-game__mark" src="{{ 'sa-sinnerscup-logo.svg' | asset_url }}" alt="{% render 'sa-t', s: block.settings.title %}" width="640" height="430" loading="lazy">
             {%- else -%}
-              <span class="sa-game__logo">{{ block.settings.title | escape }}</span>
+              <span class="sa-game__logo">{% render 'sa-t', s: block.settings.title %}</span>
             {%- endif -%}
             <span class="sa-game__scan" aria-hidden="true"></span>
           </div>
           <div class="sa-game__body">
-            <h2 class="sa-game__title">{{ block.settings.title | escape }}</h2>
-            {%- if block.settings.tagline != blank -%}<p class="sa-game__tag sa-pixel">{{ block.settings.tagline | escape }}</p>{%- endif -%}
-            {%- if block.settings.description != blank -%}<p class="sa-game__desc">{{ block.settings.description | escape }}</p>{%- endif -%}
-            {%- if block.settings.meta != blank -%}<p class="sa-game__meta sa-pixel">{{ block.settings.meta | escape }}</p>{%- endif -%}
+            <h2 class="sa-game__title">{% render 'sa-t', s: block.settings.title %}</h2>
+            {%- if block.settings.tagline != blank -%}<p class="sa-game__tag sa-pixel">{% render 'sa-t', s: block.settings.tagline %}</p>{%- endif -%}
+            {%- if block.settings.description != blank -%}<p class="sa-game__desc">{% render 'sa-t', s: block.settings.description %}</p>{%- endif -%}
+            {%- if block.settings.meta != blank -%}<p class="sa-game__meta sa-pixel">{% render 'sa-t', s: block.settings.meta %}</p>{%- endif -%}
             {%- if game_url != blank -%}
               <button
                 type="button"
@@ -56,10 +56,10 @@
                 data-sa-game-play
                 data-game="{{ block.settings.slug | default: block.settings.title | handleize }}"
                 data-url="{{ game_url | escape }}"
-                data-title="{{ block.settings.title | escape }}"
-              >{{ block.settings.button_label | escape }}</button>
+                data-title="{% render 'sa-t', s: block.settings.title %}"
+              >{% render 'sa-t', s: block.settings.button_label %}</button>
             {%- else -%}
-              <span class="sa-game__soon sa-pixel">coming soon</span>
+              <span class="sa-game__soon sa-pixel">{% render 'sa-t', s: 'coming soon' %}</span>
             {%- endif -%}
           </div>
         </li>
@@ -68,12 +68,12 @@
 
     <div class="sa-games__stage" data-sa-games-stage hidden>
       <div class="sa-games__bar">
-        <button type="button" class="sa-games__back sa-pixel" data-sa-games-close>&lt; all games</button>
+        <button type="button" class="sa-games__back sa-pixel" data-sa-games-close>&lt; {% render 'sa-t', s: 'all games' %}</button>
         <span class="sa-games__now sa-pixel" data-sa-games-title></span>
-        <a class="sa-games__full sa-pixel" data-sa-games-full href="#" target="_blank" rel="noopener">fullscreen</a>
+        <a class="sa-games__full sa-pixel" data-sa-games-full href="#" target="_blank" rel="noopener">{% render 'sa-t', s: 'fullscreen' %}</a>
       </div>
       <div class="sa-games__frame-wrap">
-        <iframe class="sa-games__frame" data-sa-games-frame title="Game" allow="clipboard-write; web-share; fullscreen; gamepad" loading="lazy"></iframe>
+        <iframe class="sa-games__frame" data-sa-games-frame title="{% render 'sa-t', s: 'game' %}" allow="clipboard-write; web-share; fullscreen; gamepad" loading="lazy"></iframe>
       </div>
     </div>
   </div>
